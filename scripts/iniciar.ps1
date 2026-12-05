@@ -58,8 +58,10 @@ foreach ($c in $componentes | Where-Object { $_.nombre -notin @("broker", "auten
 }
 
 if (-not $SinVigilante) {
+    # Comillas explícitas: Start-Process de PowerShell 5.1 une los argumentos con espacios SIN citarlos, y
+    # con una carpeta como "TP DSI" el -File recibía "...\TP" y el vigilante moría al instante (exit -196608).
     $v = Start-Process -FilePath "powershell" -WindowStyle Hidden -PassThru `
-        -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $PSScriptRoot "vigilante.ps1"))
+        -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ('"{0}"' -f (Join-Path $PSScriptRoot "vigilante.ps1")))
     $v.Id | Set-Content (Join-Path $DirPids "vigilante.pid")
     Write-Host "Vigilante activo (reinicio automático). Eventos en logs\vigilante.json" -ForegroundColor Cyan
 }
