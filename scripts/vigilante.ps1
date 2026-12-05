@@ -1,4 +1,4 @@
-# =============================================================================
+﻿# =============================================================================
 #  DonaTrack - vigilante: monitoreo proactivo con reinicio automático (Entrega 6)
 #  Lo lanza iniciar.ps1 en segundo plano. También se puede correr a mano:
 #     .\scripts\vigilante.ps1 [-Intervalo 15] [-FallosParaReiniciar 3]

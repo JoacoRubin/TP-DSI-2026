@@ -1,4 +1,4 @@
-# Funciones compartidas por iniciar.ps1, vigilante.ps1 y detener.ps1 (se cargan con ". .\comun.ps1").
+﻿# Funciones compartidas por iniciar.ps1, vigilante.ps1 y detener.ps1 (se cargan con ". .\comun.ps1").
 
 $script:Raiz = Split-Path -Parent $PSScriptRoot
 $script:DirPids = Join-Path $script:Raiz "logs\pids"
@@ -49,7 +49,9 @@ function Detener-Componente([string]$nombre) {
     $id = Get-PidComponente $nombre
     # taskkill /T: mata el ÁRBOL. Stop-Process sólo mataba el java.exe de Logística y dejaba vivo su
     # mongod.exe embebido, con la base tomada: el arranque siguiente de Logística fallaba.
-    if (Test-ProcesoVivo $id) { & taskkill.exe /PID $id /T /F 2>&1 | Out-Null }
+    # "Continue" local: en PowerShell 5.1 con "Stop" (vigilante.ps1), cualquier línea de taskkill en
+    # stderr (p. ej. un hijo que ya terminó) cortaría el script.
+    if (Test-ProcesoVivo $id) { & { $ErrorActionPreference = "Continue"; & taskkill.exe /PID $id /T /F 2>&1 | Out-Null } }
     Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $script:DirPids "$nombre.pid")
 }
 
@@ -59,7 +61,7 @@ function Detener-MongodHuerfanos {
     Get-CimInstance Win32_Process -Filter "Name = 'mongod.exe'" -ErrorAction SilentlyContinue |
         Where-Object { $_.CommandLine -match 'data[\\/]logistica[\\/]mongo' } |
         ForEach-Object {
-            & taskkill.exe /PID $_.ProcessId /T /F 2>&1 | Out-Null
+            & { $ErrorActionPreference = "Continue"; & taskkill.exe /PID $_.ProcessId /T /F 2>&1 | Out-Null }
             Write-Host "Detenido mongod huérfano (PID $($_.ProcessId))"
         }
 }

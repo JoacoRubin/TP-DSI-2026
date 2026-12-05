@@ -1,4 +1,4 @@
-# =============================================================================
+﻿# =============================================================================
 #  DonaTrack - arranque local en Windows (PowerShell)
 #  Uso:  .\scripts\iniciar.ps1                  (compila si hace falta, levanta todo y el vigilante)
 #        .\scripts\iniciar.ps1 -Recompilar
@@ -14,7 +14,10 @@ Set-Location $Raiz
 New-Item -ItemType Directory -Force -Path "$Raiz\logs" | Out-Null
 
 # JDK 21 o 22: con 23+ todo compila, pero el broker Artemis falla al arrancar ("getSubject is not supported").
-$versionJava = (& $Java -version 2>&1 | Select-Object -First 1).ToString()
+# Windows PowerShell 5.1 (el de Windows 11): con "Stop", redirigir el stderr de un ejecutable (2>&1)
+# lo convierte en error y corta el script, y java -version siempre escribe en stderr. Por eso se baja
+# a "Continue" sólo dentro de este bloque. (PowerShell 7 no tiene el problema.)
+$versionJava = & { $ErrorActionPreference = "Continue"; (& $Java -version 2>&1 | Select-Object -First 1).ToString() }
 if ($versionJava -match '"(\d+)' -and ([int]$Matches[1] -lt 21 -or [int]$Matches[1] -ge 23)) {
     Write-Host "DonaTrack necesita JDK 21 o 22 y se encontró: $versionJava" -ForegroundColor Red
     Write-Host "Configurá JAVA_HOME con un JDK 21 (con 23+ el broker Artemis no arranca)." -ForegroundColor Red
