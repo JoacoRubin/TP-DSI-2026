@@ -25,7 +25,7 @@ Internet ──HTTPS──► Caddy ──► front ──► autenticacion · d
 | Todo en `localhost` | Cada servicio se llama por su nombre en la red interna de Docker (`http://donaciones:8081`) |
 | MongoDB embebido (flapdoodle) | Contenedor `mongo:7.0.14` (perfil `mongo`) |
 | H2 en `./data` | H2 en un volumen de Docker por servicio (sobrevive a reinicios y actualizaciones) |
-| `scripts/vigilante.*` relanza procesos caídos | `restart: unless-stopped` + healthchecks de Docker |
+| `scripts/vigilante.*` relanza procesos caídos | `restart: unless-stopped`: Docker relanza el contenedor si el proceso termina. Los healthchecks ordenan el arranque y muestran el estado (`ps`), pero un contenedor *unhealthy* que sigue vivo no se reinicia solo (eso lo haría un orquestador como Kubernetes) |
 | HTTP en el puerto 8080 | HTTPS en el 443; cookie de sesión `Secure`; el front lee la IP real de `X-Forwarded-For` (el rate limiting sigue contando por cliente) |
 | Secretos de desarrollo | Secretos aleatorios generados en `despliegue/.env` (no se sube al repositorio) |
 
@@ -116,7 +116,7 @@ Todos los comandos, desde la carpeta `TP-DSI-2026` en la VM:
 | Reiniciar un servicio | `docker compose -f despliegue/docker-compose.yml restart logistica` |
 | Detener todo (conserva datos) | `docker compose -f despliegue/docker-compose.yml down` |
 | Empezar de cero (**borra los datos**) | `docker compose -f despliegue/docker-compose.yml down -v` |
-| Probar el reinicio automático | `docker kill donatrack-donaciones-1` y a los segundos `ps` lo muestra de nuevo arriba |
+| Probar el reinicio automático | `docker exec donatrack-donaciones-1 kill 1` (el proceso Java termina como en una caída) y a los ~15 s `ps` lo muestra de nuevo *healthy*. Ojo: `docker kill` o `docker stop` **no** sirven para probarlo, porque Docker los toma como una parada manual y respeta la decisión |
 
 ## Problemas frecuentes
 

@@ -5,7 +5,9 @@
 #  hablan por la red interna de Docker usando el nombre del servicio como host.
 #  Uso normal: ./despliegue/desplegar.sh  (construye la imagen y ejecuta este archivo).
 #
-#  restart + healthcheck reemplazan al vigilante de scripts/: Docker relanza un contenedor caído.
+#  restart: unless-stopped reemplaza al vigilante de scripts/: si el proceso Java termina (caída),
+#  Docker relanza el contenedor (~15 s, verificado). Los healthchecks ordenan el arranque (depends_on)
+#  y muestran el estado; un contenedor "unhealthy" que sigue vivo no se reinicia solo.
 # =============================================================================
 name: donatrack
 
