@@ -1,5 +1,6 @@
 package ar.utn.donatrack.logistica.compartido.infrastructure;
 
+import ar.utn.donatrack.soporte.archivos.FormatoImagen;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -30,6 +31,29 @@ class IlustracionDemoTest {
         String svg = generar("Frazadas");
 
         assertThat(svg).startsWith("<svg").contains("Frazadas", "#2563eb", "<title>");
+    }
+
+    @Test
+    void laEscenaMuestraElArticuloEntregadoYNoSiempreLaMismaCaja() throws Exception {
+        assertThat(generar("Frazadas")).contains("data-objeto=\"frazadas\"");
+        assertThat(generar("Sillas")).contains("data-objeto=\"sillas\"");
+        assertThat(generar("Microondas")).contains("data-objeto=\"caja\"");
+    }
+
+    @Test
+    void laFotoDeUnaEntregaDemoEsLaFotoRealDelArticulo() throws Exception {
+        AlmacenFotos fotos = new AlmacenFotos(directorio.toString());
+
+        assertThat(fotos.guardarFotoDemo("demo-1", "Frazadas", "#0b4a8b")).isEqualTo("/api/fotos/demo-1.jpg");
+        assertThat(FormatoImagen.detectar(Files.readAllBytes(fotos.resolver("demo-1.jpg")))).contains(FormatoImagen.JPEG);
+    }
+
+    @Test
+    void siElArticuloNoTieneFotoRealLaEntregaUsaLaEscenaIlustrada() throws Exception {
+        AlmacenFotos fotos = new AlmacenFotos(directorio.toString());
+
+        assertThat(fotos.guardarFotoDemo("demo-2", "Microondas", "#0b4a8b")).isEqualTo("/api/fotos/demo-2.svg");
+        assertThat(Files.readString(fotos.resolver("demo-2.svg"), StandardCharsets.UTF_8)).contains("data-objeto=\"caja\"");
     }
 
     @Test

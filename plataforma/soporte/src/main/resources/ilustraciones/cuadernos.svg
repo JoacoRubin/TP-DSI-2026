@@ -1,0 +1,5 @@
+<rect x="84" y="36" width="112" height="152" rx="6" fill="#f5b800" transform="rotate(9 140 112)"/>
+<rect x="50" y="42" width="112" height="154" rx="6" fill="#0b4a8b"/>
+<g fill="#ffffff" stroke-width="2"><circle cx="50" cy="60" r="5"/><circle cx="50" cy="80" r="5"/><circle cx="50" cy="100" r="5"/><circle cx="50" cy="120" r="5"/><circle cx="50" cy="140" r="5"/><circle cx="50" cy="160" r="5"/><circle cx="50" cy="180" r="5"/></g>
+<rect x="76" y="68" width="66" height="36" rx="3" fill="#ffffff"/>
+<path d="M84 80 H134 M84 92 H120" stroke-width="2"/>

@@ -29,6 +29,12 @@
                         <span class="remito-numero" th:if="${u.id != null and #strings.length(u.id) > 28}"
                               th:text="'N.º ' + ${#strings.toUpperCase(#strings.substring(u.id, 28))}"></span>
                     </header>
+                    <th:block th:with="b=${u.bienes == null or #lists.isEmpty(u.bienes) ? null : u.bienes[0]}">
+                        <div class="remito-foto" th:if="${b != null and b.fotoUrl != null}">
+                            <img th:src="@{/fotos/donaciones/{n}(n=${#strings.substringAfter(b.fotoUrl, '/api/fotos/')})}"
+                                 th:alt="'Foto de ' + ${b.descripcion}" width="420" height="276">
+                        </div>
+                    </th:block>
                     <dl class="remito-datos">
                         <dt>Contenido</dt><dd th:text="${u.descripcionCorta}">Donación</dd>
                         <dt>Registrada</dt><dd th:text="${@fmt.fecha(u.registradaEn)}">—</dd>

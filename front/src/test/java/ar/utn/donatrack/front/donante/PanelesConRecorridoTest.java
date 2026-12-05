@@ -61,7 +61,9 @@ class PanelesConRecorridoTest {
     void elDonanteVeSuUltimaDonacionEnElCamion() throws Exception {
         when(donaciones.get("/api/donaciones?tamanio=5")).thenReturn(Map.of("elementos", List.of(Map.of(
                 "id", "00000000-0000-0000-0000-0000000f0012", "descripcionCorta", "20 unidades de Frazadas",
-                "registradaEn", "2026-11-20T12:00:00Z", "estado", "EN_TRASLADO", "estadoEtiqueta", "En traslado"))));
+                "registradaEn", "2026-11-20T12:00:00Z", "estado", "EN_TRASLADO", "estadoEtiqueta", "En traslado",
+                "bienes", List.of(Map.of("descripcion", "Frazadas de polar", "cantidad", 20,
+                        "fotoUrl", "/api/fotos/demo-bien-12.svg"))))));
         when(incentivos.get("/api/donantes/{id}/metricas", "d1")).thenReturn(Map.of("totalDonaciones", 12,
                 "totalBienes", 230, "organizacionesAyudadas", 5, "categoria", "Transformadora"));
 
@@ -69,6 +71,7 @@ class PanelesConRecorridoTest {
 
         assertThat(html).contains("Tu última donación", "20 unidades de Frazadas", "N.º 000F0012",
                 "aria-current=\"step\" class=\"actual\">Camión</li>", ">12<", ">230<", ">5<", "Transformadora");
+        assertThat(html).contains("src=\"/fotos/donaciones/demo-bien-12.svg\"", "alt=\"Foto de Frazadas de polar\"");
         assertThat(html).doesNotContain("📦", "🚚");
     }
 

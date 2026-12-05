@@ -1,0 +1,8 @@
+<path d="M66 54 L88 40 H170 L148 54 Z" fill="#e05a43"/>
+<path d="M148 54 L170 40 V182 L148 196 Z" fill="#9e2f1e"/>
+<path d="M66 54 H148 V196 H66 Z" fill="#c8402a"/>
+<rect x="74" y="96" width="66" height="44" rx="4" fill="#ffffff"/>
+<text x="107" y="125" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="17" fill="#c8402a" stroke="none">PURÉ</text>
+<circle cx="194" cy="174" r="22" fill="#c8402a"/>
+<path d="M194 152 l-6 -8 l6 3 l6 -3 z" fill="#3a7d44" stroke-width="2"/>
+<path d="M184 166 q4 -6 10 -6" fill="none" stroke="#ffffff" stroke-width="3"/>

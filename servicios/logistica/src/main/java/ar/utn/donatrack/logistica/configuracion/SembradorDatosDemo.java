@@ -59,7 +59,7 @@ class SembradorDatosDemo implements ApplicationRunner {
         List<DonacionDemo> entregadas = HISTORIA.stream().filter(DonacionDemo::entregada).toList();
         for (int i = 0; i < entregadas.size(); i++) {
             DonacionDemo d = entregadas.get(i);
-            String foto = fotos.guardarSvg("demo-" + d.id() + ".svg", d.subcategoria(), COLORES[i % COLORES.length]);
+            String foto = fotos.guardarFotoDemo("demo-" + d.id(), d.subcategoria(), COLORES[i % COLORES.length]);
             entregas.guardar(historica(d, foto));
         }
         log.info("Datos demo de logística: 2 camiones y {} entregas históricas", entregadas.size());

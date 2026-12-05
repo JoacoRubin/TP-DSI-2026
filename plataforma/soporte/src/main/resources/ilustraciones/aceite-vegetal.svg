@@ -1,0 +1,6 @@
+<rect x="106" y="10" width="28" height="16" rx="3" fill="#0b4a8b"/>
+<path d="M110 26 H130 V48 Q164 62 164 96 V186 a10 10 0 0 1 -10 10 H86 a10 10 0 0 1 -10 -10 V96 Q76 62 110 48 Z" fill="#f7d154"/>
+<path d="M86 70 Q100 62 112 60" fill="none" stroke="#ffffff" stroke-width="5"/>
+<rect x="76" y="112" width="88" height="52" fill="#0b4a8b"/>
+<text x="120" y="144" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="17" fill="#ffffff" stroke="none">ACEITE</text>
+<path d="M96 156 q8-10 16 0 q8 10 16 0" fill="none" stroke="#f5b800" stroke-width="2"/>

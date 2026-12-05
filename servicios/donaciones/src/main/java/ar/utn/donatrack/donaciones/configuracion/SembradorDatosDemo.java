@@ -15,6 +15,7 @@ import ar.utn.donatrack.donaciones.compartido.domain.Coordenadas;
 import ar.utn.donatrack.donaciones.compartido.domain.Direccion;
 import ar.utn.donatrack.contratos.demo.DatosDemo.DonacionDemo;
 import ar.utn.donatrack.contratos.demo.DatosDemo.DonanteDemo;
+import ar.utn.donatrack.donaciones.compartido.infrastructure.AlmacenFotos;
 import ar.utn.donatrack.donaciones.donaciones.domain.Bien;
 import ar.utn.donatrack.donaciones.donaciones.domain.CambioEstado;
 import ar.utn.donatrack.donaciones.donaciones.domain.Donacion;
@@ -63,16 +64,23 @@ class SembradorDatosDemo implements ApplicationRunner {
     private final EntidadRepositorio entidades;
     private final NecesidadRepositorio necesidades;
     private final DonacionRepositorio donaciones;
+    private final AlmacenFotos fotos;
     private final Clock reloj;
 
     SembradorDatosDemo(CatalogoRepositorio catalogo, DonanteRepositorio donantes, EntidadRepositorio entidades,
-                       NecesidadRepositorio necesidades, DonacionRepositorio donaciones, Clock reloj) {
+                       NecesidadRepositorio necesidades, DonacionRepositorio donaciones, AlmacenFotos fotos, Clock reloj) {
         this.catalogo = catalogo;
         this.donantes = donantes;
         this.entidades = entidades;
         this.necesidades = necesidades;
         this.donaciones = donaciones;
+        this.fotos = fotos;
         this.reloj = reloj;
+    }
+
+    /** El bien con su foto, como si se la hubieran sacado al recibirlo en el depósito. */
+    private Bien bien(DonacionDemo d) {
+        return new Bien(d.bien(), d.cantidad(), fotos.guardarFotoDemo("demo-bien-" + d.id(), d.subcategoria(), d.bien()));
     }
 
     private static Subcategoria sub(String nombre) {
@@ -180,14 +188,14 @@ class SembradorDatosDemo implements ApplicationRunner {
                         "Venció antes de poder asignarse"));
         return new Donacion(d.id(), d.cargaId(), d.donanteId(), "Donación de " + d.categoria().toLowerCase(),
                 sub(d.subcategoria()).id(), d.subcategoria(), d.categoria(), d.unidad(), vencimiento(d), estadoUso(d, c),
-                List.of(new Bien(d.bien(), d.cantidad(), null)), d.cantidad() * 0.5, d.cantidad() * 0.01,
+                List.of(bien(d)), d.cantidad() * 0.5, d.cantidad() * 0.01,
                 EstadoDonacion.VENCIDA, null, null, null, null, registrada, historial);
     }
 
     private Donacion enDeposito(DonacionDemo d, Catalogo c) {
         return Donacion.registrar(d.id(), d.cargaId(), d.donanteId(), "Donación de " + d.categoria().toLowerCase(),
                 sub(d.subcategoria()).id(), d.subcategoria(), d.categoria(), d.unidad(), vencimiento(d), estadoUso(d, c),
-                List.of(new Bien(d.bien(), d.cantidad(), null)), d.cantidad() * 0.5, d.cantidad() * 0.01,
+                List.of(bien(d)), d.cantidad() * 0.5, d.cantidad() * 0.01,
                 ADMIN_EMAIL, d.registradaEn(reloj));
     }
 
@@ -202,7 +210,7 @@ class SembradorDatosDemo implements ApplicationRunner {
                 new CambioEstado(EstadoDonacion.EN_TRASLADO, EstadoDonacion.ENTREGADA, entregada, "entidad", "Recepción confirmada"));
         return new Donacion(d.id(), d.cargaId(), d.donanteId(), "Donación de " + d.categoria().toLowerCase(),
                 sub(d.subcategoria()).id(), d.subcategoria(), d.categoria(), d.unidad(), vencimiento(d), estadoUso(d, c),
-                List.of(new Bien(d.bien(), d.cantidad(), null)), d.cantidad() * 0.5, d.cantidad() * 0.01,
+                List.of(bien(d)), d.cantidad() * 0.5, d.cantidad() * 0.01,
                 EstadoDonacion.ENTREGADA, null, d.entregadaA(), d.patente(), entregada, registrada, historial);
     }
 }

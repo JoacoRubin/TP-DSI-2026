@@ -1,0 +1,7 @@
+<path d="M96 40 V22 H144 V40" fill="none" stroke-width="5"/>
+<rect x="44" y="38" width="152" height="158" rx="14" fill="#dce8f6"/>
+<rect x="44" y="66" width="152" height="40" fill="#0b4a8b"/>
+<text x="120" y="93" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="17" fill="#ffffff" stroke="none">PAÑALES</text>
+<path d="M84 126 H156 Q152 176 120 180 Q88 176 84 126 Z" fill="#ffffff"/>
+<rect x="78" y="124" width="16" height="12" rx="3" fill="#f5b800" stroke-width="2"/>
+<rect x="146" y="124" width="16" height="12" rx="3" fill="#f5b800" stroke-width="2"/>

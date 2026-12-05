@@ -2,6 +2,7 @@ package ar.utn.donatrack.logistica.compartido.infrastructure;
 
 import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import ar.utn.donatrack.soporte.archivos.FormatoImagen;
+import ar.utn.donatrack.soporte.ilustraciones.IlustracionesDemo;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
@@ -66,11 +67,28 @@ public class AlmacenFotos {
     }
 
     /**
-     * Usado por los datos demo: una ilustración de la entrega (cajas, camión y la entidad) con el rótulo de lo
+     * Usado por los datos demo: la foto real del artículo entregado o, si no hay, la escena ilustrada de
+     * {@link #guardarSvg}. {@code base} es el nombre sin extensión; la extensión la decide qué se guardó.
+     */
+    public String guardarFotoDemo(String base, String subcategoria, String color) {
+        var foto = IlustracionesDemo.fotoReal(subcategoria);
+        if (foto.isEmpty()) {
+            return guardarSvg(base + ".svg", subcategoria, color);
+        }
+        try {
+            Files.write(directorio.resolve(base + ".jpg"), foto.get());
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+        return "/api/fotos/" + base + ".jpg";
+    }
+
+    /**
+     * Usado por los datos demo: una ilustración de la entrega (lo entregado, el camión y la entidad) con el rótulo de lo
      * entregado. El texto se escapa: un SVG abierto directamente ejecuta los scripts que contenga.
      */
     public String guardarSvg(String nombre, String texto, String color) {
-        String rotulo = escaparXml(texto);
+        String rotulo = IlustracionesDemo.escapar(texto);
         String tinte = color.matches("#[0-9a-fA-F]{6}") ? color : "#0b4a8b";
         String svg = """
                 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
@@ -78,12 +96,7 @@ public class AlmacenFotos {
                   <rect width="640" height="420" fill="%1$s"/>
                   <rect x="0" y="300" width="640" height="120" fill="#000000" opacity=".12"/>
                   <path d="M40 300h560" stroke="#ffffff" stroke-opacity=".35" stroke-width="3" stroke-dasharray="14 12"/>
-                  <g transform="translate(70 180)">
-                    <rect x="0" y="40" width="80" height="80" rx="6" fill="#b5854b" stroke="#6b4a22" stroke-width="3"/>
-                    <rect x="70" y="64" width="64" height="56" rx="6" fill="#c99a62" stroke="#6b4a22" stroke-width="3"/>
-                    <rect x="20" y="0" width="66" height="44" rx="6" fill="#d8b07c" stroke="#6b4a22" stroke-width="3"/>
-                    <path d="M53 34s-12-7-12-15a6.5 6.5 0 0 1 12-3 6.5 6.5 0 0 1 12 3c0 8-12 15-12 15z" fill="#f5b800"/>
-                  </g>
+                  <g transform="translate(28 122) scale(.88)">%3$s</g>
                   <g transform="translate(250 210)">
                     <rect x="0" y="0" width="130" height="70" rx="8" fill="#ffffff"/>
                     <path d="M130 18h38l24 28v24h-62z" fill="#e2e8f0"/>
@@ -99,18 +112,13 @@ public class AlmacenFotos {
                   </g>
                   <rect x="40" y="340" width="560" height="56" rx="4" fill="#ffffff"/>
                   <text x="320" y="377" font-family="system-ui, sans-serif" font-weight="700" font-size="24" text-anchor="middle" fill="#0f172a">%2$s</text>
-                </svg>""".formatted(tinte, rotulo);
+                </svg>""".formatted(tinte, rotulo, IlustracionesDemo.objeto(texto));
         try {
             Files.writeString(directorio.resolve(nombre), svg, StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
         return "/api/fotos/" + nombre;
-    }
-
-    private static String escaparXml(String texto) {
-        return texto == null ? "" : texto.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-                .replace("\"", "&quot;").replace("'", "&apos;");
     }
 
     public Path resolver(String nombre) {

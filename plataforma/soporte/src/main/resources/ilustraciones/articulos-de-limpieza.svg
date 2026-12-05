@@ -1,0 +1,6 @@
+<rect x="124" y="14" width="30" height="18" rx="4" fill="#0b4a8b"/>
+<path d="M128 32 H150 V50 Q186 60 186 100 V186 a10 10 0 0 1 -10 10 H82 a10 10 0 0 1 -10 -10 V84 Q72 54 104 48 H128 Z" fill="#ffffff"/>
+<path d="M80 76 Q80 58 104 56 H118 V96 H80 Z" fill="#dce8f6"/>
+<rect x="72" y="116" width="114" height="54" fill="#7fa6d3"/>
+<text x="129" y="149" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="14" fill="#1c2430" stroke="none">LAVANDINA</text>
+<g fill="#ffffff" stroke-width="2"><circle cx="40" cy="120" r="12"/><circle cx="52" cy="92" r="8"/><circle cx="30" cy="80" r="6"/></g>

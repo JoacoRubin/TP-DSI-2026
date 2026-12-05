@@ -268,6 +268,11 @@ tr:last-child td { border-bottom: 0; }
 .remito-datos dd { margin: 0; font-weight: 600; }
 .remito-foto { position: relative; min-height: 2.5rem; margin-bottom: var(--e-5); }
 .remito-foto img { margin-bottom: 0; }
+
+/* Bienes de una donación: la foto que se tomó al recibirlos en el depósito, y debajo qué y cuánto. */
+.bienes { list-style: none; margin: 0 0 var(--e-5); padding: 0; display: grid; gap: var(--e-4); }
+.foto-bien { display: block; width: 100%; max-width: 360px; height: auto; margin-bottom: var(--e-2);
+  border: 1px solid var(--c-borde-suave); border-radius: 4px; }
 .remito-sello { position: absolute; right: -.6rem; bottom: -1rem; transform: rotate(-6deg); margin: 0;
   border: 2px solid var(--c-primario); color: var(--c-primario); border-radius: var(--r-chico); padding: .15rem .6rem;
   font-family: var(--f-titulos); font-weight: 700; font-size: .95rem; background: rgb(255 255 255 / .9); }

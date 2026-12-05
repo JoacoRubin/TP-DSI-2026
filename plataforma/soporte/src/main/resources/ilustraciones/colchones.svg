@@ -1,0 +1,7 @@
+<path d="M20 110 L62 78 H222 L180 110 Z" fill="#dce8f6"/>
+<path d="M20 110 H180 V176 H20 Z" fill="#ffffff"/>
+<path d="M180 110 L222 78 V144 L180 176 Z" fill="#b9cfe8"/>
+<path d="M20 132 H180 M20 154 H180" stroke="#7fa6d3" stroke-width="2"/>
+<g fill="#7fa6d3" stroke="none"><circle cx="70" cy="96" r="3"/><circle cx="110" cy="96" r="3"/><circle cx="150" cy="96" r="3"/><circle cx="190" cy="96" r="3"/><circle cx="90" cy="86" r="3"/><circle cx="130" cy="86" r="3"/><circle cx="170" cy="86" r="3"/></g>
+<rect x="28" y="182" width="18" height="14" fill="#083766"/>
+<rect x="156" y="182" width="18" height="14" fill="#083766"/>

@@ -1,0 +1,6 @@
+<path d="M66 44 Q120 34 174 44 L184 188 Q120 202 56 188 Z" fill="#fff6e6"/>
+<path d="M92 44 L120 22 L148 44 Z" fill="#b5854b"/>
+<path d="M108 34 H132" stroke-width="4"/>
+<rect x="72" y="66" width="96" height="34" rx="4" fill="#f5b800"/>
+<text x="120" y="89" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="14" fill="#1c2430" stroke="none">LENTEJAS</text>
+<g stroke-width="1.5"><ellipse cx="80" cy="150" rx="8" ry="5" fill="#b5854b"/><ellipse cx="100" cy="160" rx="8" ry="5" fill="#c99a62"/><ellipse cx="122" cy="150" rx="8" ry="5" fill="#b5854b"/><ellipse cx="144" cy="162" rx="8" ry="5" fill="#c99a62"/><ellipse cx="162" cy="148" rx="8" ry="5" fill="#b5854b"/><ellipse cx="90" cy="176" rx="8" ry="5" fill="#b5854b"/><ellipse cx="114" cy="178" rx="8" ry="5" fill="#c99a62"/><ellipse cx="138" cy="180" rx="8" ry="5" fill="#b5854b"/><ellipse cx="160" cy="176" rx="8" ry="5" fill="#c99a62"/><ellipse cx="110" cy="132" rx="8" ry="5" fill="#c99a62"/><ellipse cx="134" cy="128" rx="8" ry="5" fill="#b5854b"/></g>

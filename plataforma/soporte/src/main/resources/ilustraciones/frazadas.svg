@@ -1,0 +1,7 @@
+<rect x="28" y="150" width="184" height="44" rx="14" fill="#0b4a8b"/>
+<path d="M60 150 V194 M180 150 V194" stroke="#7fa6d3" stroke-width="5"/>
+<rect x="38" y="108" width="168" height="44" rx="14" fill="#f5b800"/>
+<path d="M70 108 V152 M174 108 V152" stroke="#ffffff" stroke-width="5"/>
+<rect x="48" y="66" width="152" height="44" rx="14" fill="#7fa6d3"/>
+<path d="M80 66 V110 M168 66 V110" stroke="#0b4a8b" stroke-width="5"/>
+<path d="M48 88 Q40 88 40 100" fill="none" stroke-width="2"/>

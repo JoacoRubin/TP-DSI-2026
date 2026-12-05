@@ -1,0 +1,5 @@
+<rect x="96" y="96" width="120" height="64" rx="28" fill="#f5b800"/>
+<rect x="30" y="122" width="130" height="68" rx="30" fill="#dce8f6"/>
+<rect x="44" y="132" width="102" height="44" rx="20" fill="#ffffff" stroke-width="2"/>
+<text x="95" y="160" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="16" fill="#0b4a8b" stroke="none">JABÓN</text>
+<g fill="#ffffff" stroke-width="2"><circle cx="70" cy="80" r="16"/><circle cx="104" cy="56" r="10"/><circle cx="58" cy="40" r="7"/><circle cx="150" cy="70" r="8"/></g>

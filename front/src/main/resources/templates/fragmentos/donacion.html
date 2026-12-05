@@ -17,11 +17,11 @@
             <div th:if="${d.patenteEntrega != null}"><dt class="suave chico">Camión</dt><dd th:text="${d.patenteEntrega}"></dd></div>
         </dl>
         <h3>Bienes</h3>
-        <ul>
+        <ul class="bienes">
             <li th:each="b : ${d.bienes}">
+                <img th:if="${b.fotoUrl != null}" class="foto-bien" width="640" height="420" loading="lazy"
+                     th:src="@{/fotos/donaciones/{n}(n=${#strings.substringAfter(b.fotoUrl, '/api/fotos/')})}" th:alt="'Foto de ' + ${b.descripcion}">
                 <span th:text="${b.cantidad} + ' × ' + ${b.descripcion}"></span>
-                <img th:if="${b.fotoUrl != null}" th:src="@{/fotos/donaciones/{n}(n=${#strings.substringAfter(b.fotoUrl, '/api/fotos/')})}" th:alt="'Foto de ' + ${b.descripcion}"
-                     style="max-width:160px;border-radius:8px;margin:.5rem 0">
             </li>
         </ul>
     </section>
