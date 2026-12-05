@@ -53,6 +53,13 @@
             <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Sólo tests: lee las plantillas como HTML para verificar reglas de accesibilidad (AccesibilidadTest) -->
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>1.18.3</version>
+            <scope>test</scope>
+        </dependency>
         <!-- Rate limiting en el borde (token bucket) + cache acotada de clientes -->
         <dependency>
             <groupId>com.bucket4j</groupId>

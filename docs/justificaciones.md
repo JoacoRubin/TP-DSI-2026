@@ -55,7 +55,7 @@
 * **Front (BFF)**: `AutorizacionPorRolTest` cruza cada rol con cada sección (403 si no corresponde, login si no hay sesión, CSRF obligatorio); `FormularioRegistroTest` valida el formulario y el cuerpo que viaja a Donaciones. Se verificó que el test falla si se afloja una regla de seguridad.
 * **E2E manual automatizado** contra el sistema corriendo: login por rol, matchmaking, asignación, planificación con callback, inicio de ruta, GPS, seguimiento con filtro de privacidad, recepción con foto, comprobante, incentivos, importación de 20.000 filas, activación de cuenta.
 
-Total: **382 tests automatizados en Java** (`./mvnw test`) y 4 de JavaScript (`node --test front/src/test/js`). Qué requisito respalda cada uno: [matriz de requisitos](matriz-requisitos.md).
+Total: **407 tests automatizados en Java** (verificado el 05/12/2026 en Windows 11 + JDK 21: 0 fallas) (`./mvnw test`) y 4 de JavaScript (`node --test front/src/test/js`). Qué requisito respalda cada uno: [matriz de requisitos](matriz-requisitos.md).
 
 ## 5. Respuestas a las preguntas de discusión
 

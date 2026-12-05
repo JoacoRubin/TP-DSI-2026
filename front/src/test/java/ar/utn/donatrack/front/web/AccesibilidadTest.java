@@ -1,0 +1,371 @@
+package ar.utn.donatrack.front.web;
+
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.parser.Parser;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Entrega 4, "Consideraciones para el maquetado": WCAG 2.1 AA, hit área de 48×48, foco visible,
+ * layout adaptable y tokens de diseño. Revisa las 50 plantillas Thymeleaf y la hoja de estilos.
+ * <p>
+ * Cubre lo que se puede verificar sin un navegador: estructura semántica, nombres accesibles de
+ * campos, botones, enlaces e imágenes, contraste de los tokens de color y reglas de CSS. No reemplaza
+ * una prueba con lector de pantalla ni una auditoría manual (orden de foco, textos que se entiendan).
+ * Cada falla lista la plantilla y el elemento, para que sea fácil de corregir.
+ */
+class AccesibilidadTest {
+
+    static final Path PLANTILLAS = Path.of("src/main/resources/templates");
+    static final Path CSS = Path.of("src/main/resources/static/css/donatrack.css");
+
+    /** Plantilla → documento, leídas una sola vez. */
+    static final Map<String, Document> DOCUMENTOS = new LinkedHashMap<>();
+    static String css;
+
+    @BeforeAll
+    static void leer() throws IOException {
+        try (Stream<Path> archivos = Files.walk(PLANTILLAS)) {
+            archivos.filter(p -> p.toString().endsWith(".html")).sorted().forEach(p -> {
+                try {
+                    String nombre = PLANTILLAS.relativize(p).toString().replace('\\', '/');
+                    // Parser HTML (no XML): igual que el navegador, tolera las etiquetas th:block.
+                    DOCUMENTOS.put(nombre, Jsoup.parse(Files.readString(p, StandardCharsets.UTF_8), "", Parser.htmlParser()));
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+            });
+        }
+        css = Files.readString(CSS, StandardCharsets.UTF_8);
+    }
+
+    static boolean esPagina(String plantilla) {
+        return !plantilla.startsWith("fragmentos/");
+    }
+
+    // ================================================================== estructura (WCAG 1.3.1, 2.4.1, 3.1.1)
+
+    @Test
+    void seLeyeronTodasLasPlantillas() {
+        assertThat(DOCUMENTOS).hasSizeGreaterThanOrEqualTo(50);
+    }
+
+    @Test
+    void elLayoutDeclaraIdiomaViewportYEnlaceParaSaltarAlContenido() {
+        Document layout = DOCUMENTOS.get("fragmentos/layout.html");
+
+        assertThat(layout.selectFirst("html").attr("lang")).as("3.1.1 idioma de la página").startsWith("es");
+        assertThat(layout.selectFirst("meta[name=viewport]")).as("layout adaptable en móviles").isNotNull();
+        assertThat(layout.selectFirst("meta[name=viewport]").attr("content"))
+                .as("1.4.4: no bloquear el zoom").doesNotContain("user-scalable=no").doesNotContain("maximum-scale=1");
+        Element saltar = layout.selectFirst("body > a");
+        assertThat(saltar).as("2.4.1: el primer elemento del body es el enlace para saltar bloques").isNotNull();
+        assertThat(saltar.attr("href")).isEqualTo("#contenido");
+        assertThat(layout.selectFirst("nav[aria-label]")).as("la navegación principal tiene nombre").isNotNull();
+    }
+
+    @Test
+    void cadaPaginaTieneUnUnicoMainDestinoDelEnlaceParaSaltar() {
+        List<String> problemas = new ArrayList<>();
+        DOCUMENTOS.forEach((plantilla, doc) -> {
+            if (!esPagina(plantilla)) {
+                return;
+            }
+            var mains = doc.select("main");
+            if (mains.size() != 1 || !mains.first().id().equals("contenido")) {
+                problemas.add(plantilla + ": tiene " + mains.size() + " <main> (se espera uno con id=\"contenido\")");
+            }
+        });
+        assertThat(problemas).isEmpty();
+    }
+
+    @Test
+    void cadaPaginaTieneUnTituloPrincipalH1() {
+        List<String> problemas = new ArrayList<>();
+        DOCUMENTOS.forEach((plantilla, doc) -> {
+            if (esPagina(plantilla) && doc.select("main h1, main [th\\:replace*=encabezado], main [th\\:insert*=encabezado]").isEmpty()) {
+                problemas.add(plantilla + ": no tiene <h1> en el contenido principal");
+            }
+        });
+        assertThat(problemas).as("2.4.6 / 1.3.1: encabezado principal").isEmpty();
+    }
+
+    // ================================================================== nombres accesibles (WCAG 1.1.1, 4.1.2)
+
+    @Test
+    void todasLasImagenesTienenTextoAlternativo() {
+        List<String> problemas = new ArrayList<>();
+        DOCUMENTOS.forEach((plantilla, doc) -> {
+            for (Element img : doc.select("img")) {
+                if (!img.hasAttr("alt") && !img.hasAttr("th:alt") && !img.attr("th:attr").contains("alt=")) {
+                    problemas.add(plantilla + ": " + resumen(img));
+                }
+            }
+            for (Element svg : doc.select("svg")) {
+                boolean decorativo = "true".equals(svg.attr("aria-hidden"));
+                boolean conNombre = svg.hasAttr("aria-label") || svg.hasAttr("th:aria-label")
+                        || svg.hasAttr("aria-labelledby") || svg.selectFirst("title") != null;
+                boolean dentroDeAlgoConNombre = svg.parents().stream().anyMatch(p -> p.hasAttr("aria-label")
+                        || p.hasAttr("th:aria-label") || "true".equals(p.attr("aria-hidden")));
+                if (!decorativo && !conNombre && !dentroDeAlgoConNombre) {
+                    problemas.add(plantilla + ": <svg> sin aria-hidden ni nombre accesible " + resumen(svg));
+                }
+            }
+        });
+        assertThat(problemas).as("1.1.1: imágenes con alt (o alt=\"\" si son decorativas)").isEmpty();
+    }
+
+    static final Set<String> TIPOS_SIN_ETIQUETA = Set.of("hidden", "submit", "button", "reset", "image");
+
+    @Test
+    void todosLosCamposDeFormularioTienenEtiqueta() {
+        List<String> problemas = new ArrayList<>();
+        DOCUMENTOS.forEach((plantilla, doc) -> {
+            for (Element campo : doc.select("input, select, textarea")) {
+                if (campo.tagName().equals("input") && TIPOS_SIN_ETIQUETA.contains(campo.attr("type").toLowerCase())) {
+                    continue;
+                }
+                if (campo.hasAttr("th:fragment")) {
+                    continue; // fragmento con id por parámetro: se controla donde se lo usa (th:replace)
+                }
+                if (!tieneEtiqueta(campo, doc)) {
+                    problemas.add(plantilla + ": " + resumen(campo));
+                }
+            }
+        });
+        assertThat(problemas).as("1.3.1 / 3.3.2 / 4.1.2: cada campo con <label> o aria-label").isEmpty();
+    }
+
+    static boolean tieneEtiqueta(Element campo, Document doc) {
+        for (String a : List.of("aria-label", "th:aria-label", "aria-labelledby", "title", "th:title")) {
+            if (!campo.attr(a).isBlank()) {
+                return true;
+            }
+        }
+        if (campo.attr("th:attr").contains("aria-label")) {
+            return true;
+        }
+        if (campo.parents().stream().anyMatch(p -> p.tagName().equals("label"))) {
+            return true; // <label>Texto <input></label>
+        }
+        // Uso de un fragmento: th:replace="~{fragmentos/x :: selector('subcategoria', ...)}" → el primer
+        // argumento literal es el id que recibe el campo; tiene que haber un <label for> con ese id.
+        Matcher fragmento = Pattern.compile("::\\s*\\w+\\(\\s*'([^']+)'").matcher(campo.attr("th:replace") + campo.attr("th:insert"));
+        if (fragmento.find() && !doc.select("label[for=" + fragmento.group(1) + "]").isEmpty()) {
+            return true;
+        }
+        // Filas que se agregan con JavaScript desde un <template>: al clonar, el script asigna
+        // id = "bien-N-<campo>" y label.htmlFor al mismo valor (admin/donacion-nueva.html).
+        String dinamico = campo.attr("data-campo");
+        if (!dinamico.isBlank() && campo.parents().stream().anyMatch(p -> p.tagName().equals("template"))
+                && !doc.select("template label[data-para=" + dinamico + "]").isEmpty()) {
+            return true;
+        }
+        // <label for="x"> ... <input id="x">, también con expresiones Thymeleaf (th:for="${id}" / th:id="${id}")
+        String id = campo.id();
+        String thId = campo.attr("th:id");
+        for (Element label : doc.select("label")) {
+            if ((!id.isBlank() && id.equals(label.attr("for")))
+                    || (!thId.isBlank() && thId.equals(label.attr("th:for")))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Test
+    void botonesYEnlacesTienenUnNombreQueSePuedaLeer() {
+        List<String> problemas = new ArrayList<>();
+        DOCUMENTOS.forEach((plantilla, doc) -> {
+            for (Element e : doc.select("button, a[href], a[th:href]")) {
+                if (!tieneNombre(e)) {
+                    problemas.add(plantilla + ": " + resumen(e));
+                }
+            }
+        });
+        assertThat(problemas).as("2.4.4 / 4.1.2: un botón o enlace sólo con ícono necesita aria-label").isEmpty();
+    }
+
+    static boolean tieneNombre(Element e) {
+        for (String a : List.of("aria-label", "th:aria-label", "aria-labelledby", "title", "th:title")) {
+            if (!e.attr(a).isBlank()) {
+                return true;
+            }
+        }
+        if (e.attr("th:attr").contains("aria-label")) {
+            return true;
+        }
+        // Texto generado por Thymeleaf (en el elemento o en un hijo visible)
+        if (e.hasAttr("th:text") || e.hasAttr("th:utext")) {
+            return true;
+        }
+        Element copia = e.clone();
+        copia.select("[aria-hidden=true]").remove();
+        if (!copia.select("[th:text], [th:utext], [th:replace], [th:insert]").isEmpty()) {
+            return true;
+        }
+        if (!copia.select("img[alt]").stream().filter(i -> !i.attr("alt").isBlank()).toList().isEmpty()) {
+            return true;
+        }
+        return !copia.text().replaceAll("\\[\\[.*?]]", "x").isBlank();
+    }
+
+    // ================================================================== contraste (WCAG 1.4.3 y 1.4.11)
+
+    /** Pares texto/fondo que usa la interfaz, con el mínimo de WCAG AA para texto normal (4.5:1). */
+    static final List<String[]> PARES_DE_TEXTO = List.of(
+            new String[]{"--c-texto", "--c-superficie"},
+            new String[]{"--c-texto", "--c-fondo"},
+            new String[]{"--c-texto-suave", "--c-superficie"},
+            new String[]{"--c-texto-suave", "--c-fondo"},
+            new String[]{"--c-primario", "--c-superficie"},
+            new String[]{"--c-primario", "--c-fondo"},
+            new String[]{"--c-primario", "--c-primario-suave"},
+            new String[]{"--c-superficie", "--c-primario"},        // texto blanco en botones primarios
+            new String[]{"--c-superficie", "--c-primario-oscuro"},
+            new String[]{"--c-sobre-oscuro", "--c-primario-oscuro"},
+            new String[]{"--c-acento-texto", "--c-acento"},       // el amarillo siempre con texto grafito
+            new String[]{"--c-exito", "--c-exito-suave"},
+            new String[]{"--c-error", "--c-error-suave"},
+            new String[]{"--c-aviso", "--c-aviso-suave"},
+            new String[]{"--c-info", "--c-info-suave"},
+            new String[]{"--c-exito", "--c-superficie"},
+            new String[]{"--c-error", "--c-superficie"},
+            new String[]{"--c-aviso", "--c-superficie"},
+            new String[]{"--c-info", "--c-superficie"});
+
+    @Test
+    void losParesDeColorDeTextoCumplenContrasteAA() {
+        Map<String, String> tokens = tokensDeColor();
+        List<String> problemas = new ArrayList<>();
+        for (String[] par : PARES_DE_TEXTO) {
+            double r = contraste(tokens.get(par[0]), tokens.get(par[1]));
+            if (r < 4.5) {
+                problemas.add("%s (%s) sobre %s (%s): %.2f:1".formatted(par[0], tokens.get(par[0]), par[1], tokens.get(par[1]), r));
+            }
+        }
+        assertThat(problemas).as("1.4.3: texto normal con contraste mínimo de 4.5:1").isEmpty();
+    }
+
+    @Test
+    void losBordesYElFocoSeDistinguenDelFondo() {
+        Map<String, String> tokens = tokensDeColor();
+        // Hallazgo de este test: el borde era #9ca3af (2.5:1) aunque el CSS decía "3:1".
+        assertThat(contraste(tokens.get("--c-borde"), tokens.get("--c-superficie")))
+                .as("1.4.11: bordes de campos contra blanco (3:1)").isGreaterThanOrEqualTo(3.0);
+        assertThat(contraste(tokens.get("--c-borde"), tokens.get("--c-fondo")))
+                .as("1.4.11: bordes de campos contra el fondo gris (3:1)").isGreaterThanOrEqualTo(3.0);
+        assertThat(contraste(tokens.get("--c-foco"), tokens.get("--c-superficie")))
+                .as("2.4.7 / 1.4.11: el anillo de foco contra el fondo (3:1)").isGreaterThanOrEqualTo(3.0);
+    }
+
+    @Test
+    void laFormulaDeContrasteEsLaDeWcag() {
+        assertThat(contraste("#000000", "#ffffff")).isCloseTo(21.0, org.assertj.core.data.Offset.offset(0.01));
+        assertThat(contraste("#777777", "#ffffff")).isCloseTo(4.48, org.assertj.core.data.Offset.offset(0.01));
+    }
+
+    static Map<String, String> tokensDeColor() {
+        Matcher raiz = Pattern.compile(":root\\s*\\{(.*?)}", Pattern.DOTALL).matcher(css);
+        assertThat(raiz.find()).as(":root con los tokens de diseño").isTrue();
+        Map<String, String> tokens = new LinkedHashMap<>();
+        Matcher m = Pattern.compile("(--c-[a-z-]+)\\s*:\\s*(#[0-9a-fA-F]{6})").matcher(raiz.group(1));
+        while (m.find()) {
+            tokens.put(m.group(1), m.group(2));
+        }
+        return tokens;
+    }
+
+    /** Razón de contraste de WCAG 2.x entre dos colores #rrggbb. */
+    static double contraste(String a, String b) {
+        double la = luminancia(a);
+        double lb = luminancia(b);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    }
+
+    static double luminancia(String hex) {
+        int rgb = Integer.parseInt(hex.substring(1), 16);
+        double r = canal((rgb >> 16) & 0xff);
+        double g = canal((rgb >> 8) & 0xff);
+        double b = canal(rgb & 0xff);
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+
+    static double canal(int c) {
+        double s = c / 255.0;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    }
+
+    // ================================================================== CSS: táctil, foco, movimiento, responsive
+
+    @Test
+    void elAreaTactilMinimaEsDe48pxYLaUsanLosControles() {
+        assertThat(css).as("token de hit área").containsPattern("--tactil:\\s*48px");
+        String selectoresConTactil = reglasQueUsan("var(--tactil)");
+        assertThat(selectoresConTactil).as("2.5.5 / Material: botones, campos, navegación y casillas")
+                .contains(".boton").contains("input").contains("select").contains("textarea")
+                .contains(".nav a").contains(".check");
+    }
+
+    @Test
+    void elFocoEsVisibleYSeRespetaElMovimientoReducido() {
+        assertThat(css).as("2.4.7: foco visible con contorno").containsPattern(":focus-visible\\s*\\{[^}]*outline:\\s*[1-9]");
+        // Quitar el contorno sólo vale en <main>: no es un control, recibe el foco por el enlace "Saltar al contenido".
+        List<String> sinContorno = new ArrayList<>();
+        Matcher regla = Pattern.compile("([^{}]+)\\{([^{}]*)}").matcher(css.replaceAll("/\\*.*?\\*/", ""));
+        while (regla.find()) {
+            for (String selector : regla.group(1).split(",")) {
+                String s = selector.trim();
+                if (s.matches(".*:focus(?!-).*") && regla.group(2).matches("(?s).*outline:\\s*(none|0)\\b.*") && !s.equals("main:focus")) {
+                    sinContorno.add(s);
+                }
+            }
+        }
+        assertThat(sinContorno).as("nunca quitar el contorno de foco de un control sin reemplazo").isEmpty();
+        assertThat(css).as("2.3.3: sin animaciones para quien lo pide").contains("@media (prefers-reduced-motion: reduce)");
+    }
+
+    @Test
+    void elLayoutSeAdaptaAMovilTabletYEscritorio() {
+        assertThat(css).as("móvil").containsPattern("@media \\(max-width:\\s*7\\d\\dpx\\)");
+        assertThat(css).as("tablet").containsPattern("@media \\((max|min)-width:\\s*(7[6-9]\\d|8\\d\\d)px\\)");
+        assertThat(css).as("escritorio").containsPattern("@media \\(min-width:\\s*9\\d\\dpx\\)");
+        assertThat(css).as("grillas fluidas").contains("display: grid").containsPattern("display:\\s*flex");
+    }
+
+    /** Selectores (unidos) de todas las reglas cuyo bloque contiene {@code valor}. */
+    static String reglasQueUsan(String valor) {
+        StringBuilder sb = new StringBuilder();
+        Matcher m = Pattern.compile("([^{}]+)\\{([^{}]*)}").matcher(css.replaceAll("/\\*.*?\\*/", ""));
+        while (m.find()) {
+            if (m.group(2).contains(valor)) {
+                sb.append(m.group(1).trim()).append(" | ");
+            }
+        }
+        return sb.toString();
+    }
+
+    static String resumen(Element e) {
+        String html = e.outerHtml().replaceAll("\\s+", " ");
+        int fin = html.indexOf('>');
+        return fin > 0 && fin < 160 ? html.substring(0, fin + 1) : html.substring(0, Math.min(160, html.length())) + "…";
+    }
+}

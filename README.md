@@ -125,7 +125,7 @@ Cada servicio sigue **Arquitectura Hexagonal** con estructura que "grita" el neg
 ## Tests
 
 ```bash
-./mvnw test        # 382 tests: dominio, casos de uso con fakes, e integración HTTP + JPA + seguridad (detalle: docs/justificaciones.md §4)
+./mvnw test        # 407 tests: dominio, casos de uso con fakes, integración HTTP + JPA + seguridad y accesibilidad (detalle: docs/justificaciones.md §4)
 ```
 
 ## Configuración para integraciones reales
