@@ -74,14 +74,14 @@ parcial · ❌ no implementado (decisión explícita, ver
 
 | # | Requerimiento | Implementación | Evidencia | Estado |
 |---|---|---|---|---|
-| 1 | Despliegue en la nube con acceso público | — | **pendiente por decisión del equipo**: el sistema corre en local (`scripts/iniciar.*`) | ❌ |
+| 1 | Despliegue en la nube con acceso público | [`despliegue/`](../despliegue/README.md): imagen Docker única, `docker-compose.yml` (8 componentes + MongoDB + Caddy con HTTPS automático), `desplegar.sh`; diagrama `docs/diagramas/despliegue-nube.puml` | **preparado, falta ejecutarlo**: crear la VM, correr `desplegar.sh` y anotar acá la URL pública. Sin probar todavía con Docker (no estaba instalado donde se escribió) | 🟡 |
 | 2 | Observabilidad: métricas, trazas y logs | módulo `plataforma/observabilidad`; stack Prometheus, Tempo, Loki, Alloy y Grafana en `infraestructura-local/observabilidad` | `ValoresObservabilidadTest`, `SinObservarActuatorTest`, `DonacionesApiIntegracionTest.exponeMetricasParaPrometheusEtiquetadasConElServicio`; stack validado en vivo: 7/7 targets, 260/260 líneas de log en Loki, trazas que cruzan servicios en Tempo ([detalle](observabilidad.md#validación-en-vivo-git-bash-24112026)) | ✅ |
-| 3 | Monitoreo proactivo y reinicio automático | `scripts/vigilante.*` con freno anti-bucle; alertas en `alertas.yml` | validado en Git Bash: `taskkill /F` a un servicio → el vigilante lo relanza; `detener.sh` apaga todo sin que el vigilante reviva nada; sin verificar: los scripts `.ps1` | 🟡 |
+| 3 | Monitoreo proactivo y reinicio automático | local: `scripts/vigilante.*` con freno anti-bucle; nube: `restart: unless-stopped` + healthcheck de cada contenedor (`despliegue/docker-compose.yml`); alertas en `alertas.yml` | validado en Git Bash: `taskkill /F` a un servicio → el vigilante lo relanza; `detener.sh` apaga todo sin que el vigilante reviva nada; sin verificar: los scripts `.ps1` | 🟡 |
 | 4 | Rate limiting | `front/limites` (Bucket4j: autenticación 10/min, GPS 60/min, general 300/min) | `LimiteSolicitudesTest`, `LimiteSolicitudesIntegracionTest.elLoginRepetidoDesdeLaMismaIpTermina429` | ✅ |
 | 5 | GraphQL en Logística (filtros dinámicos y selección de campos) | `logistica.graphqls`, `EntregasGraphQl` | `EntregasGraphQlTest.filtraDinamicamenteYDevuelveSoloLosCamposPedidos`, `BuscarEntregasMongoTest` | ✅ |
 | 6 | Bonus: registry + gateway | propuesta en `docs/arquitectura.md` §7 | no implementado | ❌ |
 | 7 | Bonus: Transactional Outbox para eventos de notificación | outbox en Donaciones para **comandos a Logística, notificaciones y eventos a Incentivos**, y en Incentivos para **avisos de misión cumplida y categoría** (`PublicadorColasConOutbox` + `DespachadorOutbox`) | `OutboxIncentivosTest`, `OutboxIncentivosJpaTest`, `OutboxColasTest`, `OutboxLogisticaTest`, `OutboxTransaccionalJpaTest` | ✅ |
-| E | Diagrama de despliegue actual | `docs/diagramas/despliegue.puml` | revisión documental | ✅ |
+| E | Diagrama de despliegue actual | `docs/diagramas/despliegue.puml` (local) y `docs/diagramas/despliegue-nube.puml` (nube) | revisión documental | ✅ |
 
 ## Correcciones de la auditoría, cada una con su prueba de regresión
 

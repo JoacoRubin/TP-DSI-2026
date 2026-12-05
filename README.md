@@ -13,7 +13,8 @@ misiones, insignias y ranking.
 | [`docs/modelo-dominio.md`](docs/modelo-dominio.md) | Diagramas de clases por servicio, estados, secuencia, DER físico por servicio y modelo documental |
 | [`docs/justificaciones.md`](docs/justificaciones.md) | Patrones, decisiones de modelado, UI/UX/WCAG, pruebas y **respuestas a las 6 preguntas de discusión** |
 | [`docs/matriz-requisitos.md`](docs/matriz-requisitos.md) | **Cada requerimiento de las 6 entregas → implementación, prueba que lo respalda y captura**, con lo pendiente marcado |
-| [`docs/diagramas/`](docs/diagramas) | Casos de uso y despliegue (PlantUML) |
+| [`docs/diagramas/`](docs/diagramas) | Casos de uso y despliegue local y en la nube (PlantUML) |
+| [`despliegue/README.md`](despliegue/README.md) | **Despliegue en la nube** paso a paso (VM + Docker Compose + HTTPS) |
 | [`docs/n8n/difusion-insignias.json`](docs/n8n/difusion-insignias.json) | Flujo low-code de difusión de insignias: genera la tarjeta y la publica localmente (ver [`docs/n8n/README.md`](docs/n8n/README.md)) |
 
 ---

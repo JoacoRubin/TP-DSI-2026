@@ -1,0 +1,12 @@
+# Contexto de build de despliegue/Dockerfile: sólo el código fuente.
+**/target/
+data/
+data-respaldo-*/
+logs/
+docs/
+*.pdf
+.git/
+.idea/
+.vscode/
+**/node_modules/
+despliegue/.env

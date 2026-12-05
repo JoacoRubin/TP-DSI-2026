@@ -7,6 +7,8 @@ logs/
 *.iml
 .vscode/
 .DS_Store
+# Secretos del despliegue en la nube (los genera despliegue/desplegar.sh)
+despliegue/.env
 # Claves RSA generadas en desarrollo
 **/claves/
 node_modules/

@@ -1,0 +1,205 @@
+# =============================================================================
+#  DonaTrack - despliegue en la nube (Entrega 6, req. 1)
+#
+#  Una VM Linux con Docker. Sólo Caddy publica puertos (80/443); los 8 componentes y MongoDB
+#  hablan por la red interna de Docker usando el nombre del servicio como host.
+#  Uso normal: ./despliegue/desplegar.sh  (construye la imagen y ejecuta este archivo).
+#
+#  restart + healthcheck reemplazan al vigilante de scripts/: Docker relanza un contenedor caído.
+# =============================================================================
+name: donatrack
+
+x-servicio: &servicio
+  image: donatrack/app:latest
+  pull_policy: never          # la imagen se construye en la VM (desplegar.sh), no se baja de un registry
+  restart: unless-stopped
+  volumes:
+    - logs:/app/logs          # logs/<servicio>.json (ECS), listos para Loki si se suma observabilidad
+
+x-entorno-comun: &entorno-comun
+  TZ: America/Argentina/Buenos_Aires
+  AUTH_URL: http://autenticacion:8085
+  SPRING_ARTEMIS_BROKERURL: tcp://broker:61616
+
+x-depende-base: &depende-base
+  broker: { condition: service_healthy }
+  autenticacion: { condition: service_healthy }
+
+services:
+
+  # --- Infraestructura ---------------------------------------------------------
+  broker:
+    <<: *servicio
+    environment:
+      COMPONENTE: broker
+      TZ: America/Argentina/Buenos_Aires
+    volumes: [datos-broker:/app/data, logs:/app/logs]
+    healthcheck: &salud
+      test: ["CMD", "curl", "-fs", "http://localhost:8161/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  mongo:
+    image: mongo:7.0.14
+    restart: unless-stopped
+    command: ["--wiredTigerCacheSizeGB", "0.25"]   # VM chica: acotar la caché de Mongo
+    volumes: [datos-mongo:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # --- Servicios de dominio ------------------------------------------------------
+  autenticacion:
+    <<: *servicio
+    environment:
+      <<: *entorno-comun
+      COMPONENTE: autenticacion
+      SECRETO_DONACIONES: ${SECRETO_DONACIONES:?falta en .env}
+      SECRETO_LOGISTICA: ${SECRETO_LOGISTICA:?falta en .env}
+      SECRETO_INCENTIVOS: ${SECRETO_INCENTIVOS:?falta en .env}
+      SECRETO_FRONT: ${SECRETO_FRONT:?falta en .env}
+    volumes: [datos-autenticacion:/app/data, logs:/app/logs]   # incluye las claves RSA que firman los JWT
+    depends_on:
+      broker: { condition: service_healthy }
+    healthcheck:
+      <<: *salud
+      test: ["CMD", "curl", "-fs", "http://localhost:8085/actuator/health"]
+
+  notificaciones:
+    <<: *servicio
+    environment:
+      <<: *entorno-comun
+      COMPONENTE: notificaciones
+      # Su application.yml no usa AUTH_URL para el JWKS: se pisa la propiedad completa.
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://autenticacion:8085/.well-known/jwks.json
+      EMAIL_MODO: ${EMAIL_MODO:-simulado}
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_REMITENTE: ${EMAIL_REMITENTE:-no-responder@donatrack.org}
+      TWILIO_MODO: ${TWILIO_MODO:-simulado}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_NUMERO_SMS: ${TWILIO_NUMERO_SMS:-}
+    volumes: [datos-notificaciones:/app/data, logs:/app/logs]
+    depends_on: *depende-base
+    healthcheck:
+      <<: *salud
+      test: ["CMD", "curl", "-fs", "http://localhost:8084/actuator/health"]
+
+  donaciones:
+    <<: *servicio
+    environment:
+      <<: *entorno-comun
+      COMPONENTE: donaciones
+      LOGISTICA_URL: http://logistica:8082
+      FRONT_URL: https://${DOMINIO:?falta en .env}   # enlaces en los correos (activación de cuenta)
+      SECRETO_DONACIONES: ${SECRETO_DONACIONES:?falta en .env}
+    volumes: [datos-donaciones:/app/data, logs:/app/logs]   # H2 + fotos de bienes
+    depends_on: *depende-base
+    healthcheck:
+      <<: *salud
+      test: ["CMD", "curl", "-fs", "http://localhost:8081/actuator/health"]
+
+  logistica:
+    <<: *servicio
+    environment:
+      <<: *entorno-comun
+      COMPONENTE: logistica
+      # local: carga los datos de demostración · mongo: MongoDB real en vez del embebido
+      SPRING_PROFILES_ACTIVE: local,mongo
+      MONGO_URI: mongodb://mongo:27017/donatrack_logistica
+      PLANIFICADOR_URL: http://planificador:8090
+      LOGISTICA_PUBLIC_URL: http://logistica:8082     # el planificador responde por la red interna
+      TOKEN_CALLBACK: ${TOKEN_CALLBACK:?falta en .env}
+      FRONT_URL: https://${DOMINIO:?falta en .env}    # enlace al mapa en el aviso de inicio de ruta
+    volumes: [datos-logistica:/app/data, logs:/app/logs]   # fotos de entregas (los datos van a Mongo)
+    depends_on:
+      <<: *depende-base
+      mongo: { condition: service_healthy }
+    healthcheck:
+      <<: *salud
+      test: ["CMD", "curl", "-fs", "http://localhost:8082/actuator/health"]
+      start_period: 240s
+
+  incentivos:
+    <<: *servicio
+    environment:
+      <<: *entorno-comun
+      COMPONENTE: incentivos
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL:-}
+    volumes: [datos-incentivos:/app/data, logs:/app/logs]
+    depends_on: *depende-base
+    healthcheck:
+      <<: *salud
+      test: ["CMD", "curl", "-fs", "http://localhost:8083/actuator/health"]
+
+  # Simulación del proveedor externo de planificación de rutas
+  planificador:
+    <<: *servicio
+    environment:
+      COMPONENTE: planificador
+      TZ: America/Argentina/Buenos_Aires
+    healthcheck:
+      <<: *salud
+      test: ["CMD", "curl", "-fs", "http://localhost:8090/actuator/health"]
+
+  # --- Cliente liviano (SSR / BFF) ---------------------------------------------
+  front:
+    <<: *servicio
+    environment:
+      COMPONENTE: front
+      TZ: America/Argentina/Buenos_Aires
+      AUTH_URL: http://autenticacion:8085
+      DONACIONES_URL: http://donaciones:8081
+      LOGISTICA_URL: http://logistica:8082
+      INCENTIVOS_URL: http://incentivos:8083
+      NOTIFICACIONES_URL: http://notificaciones:8084
+      SECRETO_FRONT: ${SECRETO_FRONT:?falta en .env}
+      # Detrás de Caddy: Tomcat toma la IP real y el esquema https de X-Forwarded-* (sólo si el
+      # proxy es de la red interna). Así el rate limiting cuenta por cliente y no por el proxy.
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: ${COOKIE_SEGURA:-true}
+      # Login con Google (bonus): agregar GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET acá y en .env.
+      # No dejarlas vacías: con la variable definida (aunque vacía) el front intenta activarlo.
+    depends_on:
+      autenticacion: { condition: service_healthy }
+      donaciones: { condition: service_healthy }
+      logistica: { condition: service_healthy }
+      incentivos: { condition: service_healthy }
+      notificaciones: { condition: service_healthy }
+    healthcheck:
+      <<: *salud
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]
+
+  # --- Entrada pública: HTTPS automático ----------------------------------------
+  caddy:
+    image: caddy:2.8.4
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMINIO: ${DOMINIO:?falta en .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-datos:/data          # certificados: no pedir uno nuevo en cada reinicio
+      - caddy-config:/config
+    depends_on:
+      front: { condition: service_healthy }
+
+volumes:
+  logs:
+  datos-broker:
+  datos-mongo:
+  datos-autenticacion:
+  datos-notificaciones:
+  datos-donaciones:
+  datos-logistica:
+  datos-incentivos:
+  caddy-datos:
+  caddy-config:

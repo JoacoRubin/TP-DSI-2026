@@ -1,0 +1,115 @@
+@startuml despliegue-nube
+title DonaTrack — Diagrama de despliegue (nube · Entrega 6)
+skinparam componentStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 50
+
+actor "Persona donante\nEntidad beneficiaria\nAdministración" as usuario
+actor "Chofer\n(celular, GPS del navegador)" as chofer
+
+node "Navegador" as nav {
+  artifact "HTML + CSS + JS\n(Leaflet)" as html
+}
+
+cloud "Internet" as inet
+
+node "VM Linux (Ubuntu 24.04, 2 vCPU / 4 GB)\nAzure for Students u Oracle Cloud" as vm {
+  node "Docker Engine" as docker {
+
+    node "contenedor caddy :80/:443\n(único con puertos públicos)" as ncaddy {
+      component "Caddy\nHTTPS Let's Encrypt\nbloquea /actuator" as caddy
+    }
+
+    frame "red interna donatrack_default" as red {
+      node "front :8080" as nfront {
+        component "front (SSR / BFF)\nThymeleaf" as front
+      }
+      node "autenticacion :8085" as nauth {
+        component "servicio-autenticacion\nJWT RS256 + JWKS" as auth
+      }
+      node "donaciones :8081" as ndon {
+        component "servicio-donaciones" as don
+      }
+      node "logistica :8082" as nlog {
+        component "servicio-logistica\n(GraphQL)" as log
+      }
+      node "incentivos :8083" as ninc {
+        component "servicio-incentivos" as inc
+      }
+      node "notificaciones :8084" as nnot {
+        component "servicio-notificaciones" as notif
+      }
+      node "broker :61616" as nbroker {
+        queue "Artemis (JMS)" as broker
+      }
+      node "planificador :8090" as nplan {
+        component "Planificador de rutas\n(simulación del proveedor)" as plan
+      }
+      node "mongo :27017" as nmongo {
+        database "MongoDB 7.0.14" as mongo
+      }
+    }
+
+    folder "Volúmenes Docker" as vols {
+      database "H2 autenticacion\n+ claves RSA" as vauth
+      database "H2 donaciones\n+ fotos" as vdon
+      database "H2 incentivos" as vinc
+      database "H2 notificaciones" as vnot
+      folder "fotos de entregas" as vlog
+      folder "datos broker" as vbro
+      folder "logs/*.json (ECS)" as vlogs
+    }
+  }
+}
+
+cloud "Servicios externos" {
+  component "sslip.io (DNS)" as dns
+  component "Let's Encrypt" as le
+  component "SMTP / Twilio" as prov
+  component "n8n (webhook)" as n8n
+  component "OpenStreetMap tiles" as osm
+}
+
+usuario --> nav
+chofer --> nav
+nav --> inet
+inet --> caddy : HTTPS 443
+nav ..> dns : resuelve <ip>.sslip.io
+nav ..> osm : tiles
+caddy ..> le : ACME (certificado)
+caddy --> front : HTTP + X-Forwarded-*
+
+front --> auth : REST
+front --> don : REST + JWT
+front --> log : REST + JWT
+front --> inc : REST + JWT
+front --> notif : REST + JWT
+
+don --> auth : REST (token de servicio)
+don --> log : REST (token de servicio)
+don --> broker
+log --> broker
+inc --> broker
+broker --> notif
+broker --> don
+broker --> inc
+
+log --> plan : POST lote (≤100)
+plan --> log : callback (X-Callback-Token)
+log --> mongo
+notif --> prov
+inc --> n8n
+
+auth --> vauth
+don --> vdon
+inc --> vinc
+notif --> vnot
+log --> vlog
+broker --> vbro
+
+note bottom of docker
+  restart: unless-stopped + healthcheck (/actuator/health)
+  reemplazan al vigilante local. Orden de arranque con
+  depends_on: broker → autenticacion → servicios → front → caddy.
+end note
+@enduml

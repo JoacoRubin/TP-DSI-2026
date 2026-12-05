@@ -1,0 +1,14 @@
+# Único punto de entrada público. Caddy obtiene y renueva solo el certificado HTTPS (Let's Encrypt)
+# para el dominio de .env. HTTPS no es un lujo: el GPS del celular del chofer
+# (navigator.geolocation) sólo funciona en páginas seguras.
+{$DOMINIO} {
+	encode zstd gzip
+	# /actuator (salud y métricas Prometheus) es para la red interna: desde internet no se ve.
+	# Además el front lo deja fuera del rate limiting, así que no conviene exponerlo.
+	respond /actuator* 404
+	reverse_proxy front:8080
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}

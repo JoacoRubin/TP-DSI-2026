@@ -165,7 +165,7 @@ sequenceDiagram
 
 | Tema | Estado actual (local) | Próximo paso |
 |---|---|---|
-| Despliegue | **Local** (decisión del equipo): JARs + `scripts/iniciar.*` + vigilante | Imagen Docker por servicio + `docker compose` en una VM, o PaaS (Render/Railway/Fly.io). **Pendiente**: el req. 1 de la E6 pide acceso público |
+| Despliegue | **Local**: JARs + `scripts/iniciar.*` + vigilante. **Nube** ([`despliegue/`](../despliegue/README.md)): VM Linux + `docker compose` (un contenedor por componente, MongoDB real, Caddy con HTTPS automático como única entrada pública; diagrama `diagramas/despliegue-nube.puml`) | Registry de imágenes + CI que despliegue en cada push; base gestionada (PostgreSQL / Atlas) |
 | Base relacional | H2 en archivo, modo PostgreSQL | Perfil `postgres` ya configurado (`SPRING_PROFILES_ACTIVE=postgres`); migraciones con Flyway |
 | MongoDB | Embebido (flapdoodle) | Perfil `mongo` con `MONGO_URI` (Atlas) |
 | Broker | Artemis embebido en proceso propio | Artemis/RabbitMQ gestionado (sólo cambia `spring.artemis.broker-url`) |
