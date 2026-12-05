@@ -1,0 +1,12 @@
+{
+  "name": "donatrack-recorrido-demo",
+  "private": true,
+  "type": "module",
+  "description": "Recorrido automático de DonaTrack para la presentación final: avanza un bloque por tecla.",
+  "scripts": {
+    "recorrido": "node recorrido.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}
