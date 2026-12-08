@@ -143,4 +143,13 @@ class HistoriaDemoTest {
         assertThat(DatosDemo.depositoDelCamion(DatosDemo.CAMION_1)).isEqualTo(Deposito.MEDRANO);
         assertThat(DatosDemo.depositoDelCamion(DatosDemo.CAMION_2)).isEqualTo(Deposito.MOZART);
     }
+
+    /** El recorrido de la presentación usa una donación de Ana en depósito y al único chofer demo, que es de Medrano. */
+    @Test
+    void anaTieneDonacionesEnElDepositoDeMedranoParaElRecorridoDeLaDemo() {
+        assertThat(DatosDemo.HISTORIA).filteredOn(d -> d.donanteId().equals(DatosDemo.DONANTE_ANA))
+                .filteredOn(d -> !d.entregada() && !d.vencida())
+                .extracting(DatosDemo.DonacionDemo::deposito)
+                .contains(Deposito.MEDRANO);
+    }
 }

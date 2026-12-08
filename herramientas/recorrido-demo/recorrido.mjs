@@ -118,6 +118,14 @@ async function preparar(navegador) {
     id: f.querySelector('a[href^="/donante/donaciones/"]').getAttribute('href').split('/')[3],
     descripcion: f.querySelector('td').innerText.split('\n')[0].trim(),
   })));
+  // El chofer demo maneja el camión AE123BC, que es de la sede Medrano: la planificación arma las rutas por sede,
+  // así que una donación de Mozart nunca le llegaría. La sede sale de la constancia ("recibidos en Medrano 951").
+  const enMedrano = [];
+  for (const d of enDeposito) {
+    await p.goto(`${URL_FRONT}/donante/donaciones/${d.id}/comprobante`);
+    if ((await p.content()).includes('Medrano 951')) enMedrano.push(d);
+  }
+  await p.goto(URL_FRONT + '/donante/donaciones');
   const propias = await p.$$eval('a[href^="/donante/donaciones/"]', as => as.map(a => a.getAttribute('href').split('/')[3]));
 
   // La donación del recorrido tiene que tener algún destino posible en el matchmaking.
@@ -126,7 +134,7 @@ async function preparar(navegador) {
     await p.goto(`${URL_FRONT}/admin/asignaciones/${id}`);
     return (await p.locator('form[action$="/confirmacion"]').count()) > 0;
   };
-  for (const d of enDeposito) {
+  for (const d of enMedrano) {
     if (!(await conDestino(d.id))) {
       await p.locator('form[action$="/evaluacion"] button').click();
       await hasta(() => conDestino(d.id), { intentos: 10 });
@@ -134,7 +142,7 @@ async function preparar(navegador) {
     if (await conDestino(d.id)) { estado.donacion = d.id; estado.descripcion = d.descripcion; break; }
   }
   if (!estado.donacion) {
-    throw new Error('Ana no tiene donaciones en depósito con destino posible: regenerá los datos demo (ver README).');
+    throw new Error('Ana no tiene donaciones en el depósito de Medrano con destino posible: regenerá los datos demo (ver README).');
   }
 
   await p.goto(URL_FRONT + '/admin/donaciones');
