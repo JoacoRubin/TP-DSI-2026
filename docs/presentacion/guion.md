@@ -21,7 +21,7 @@ Reemplacen "Integrante N" por los nombres. Cada speech tiene unas 430 palabras: 
 
 > Buenas, profe. Somos el grupo de DonaTrack y en veinte minutos le vamos a contar no solo qué hicimos, sino por qué lo diseñamos así, usando lo que vimos en la materia durante el año.
 >
-> Arranquemos por el problema. Una ONG recibe donaciones de personas y de empresas: alimentos, ropa, muebles, útiles. Por otro lado hay comedores, escuelas y merenderos que necesitan cosas concretas. Hoy ese cruce se hace a mano, con planillas, y el donante nunca sabe dónde terminó lo que dio. DonaTrack resuelve tres cosas: registra lo que entra al depósito, lo asigna a la entidad que más lo necesita y lo sigue hasta que llega, con el camión en el mapa.
+> Arranquemos por el problema. Una ONG recibe donaciones de personas y de empresas: alimentos, ropa, muebles, útiles. Por otro lado hay comedores, escuelas y merenderos que necesitan cosas concretas. Hoy ese cruce se hace a mano, con planillas, y el donante nunca sabe dónde terminó lo que dio. DonaTrack resuelve tres cosas: registra lo que entra a sus dos sedes de la UTN FRBA, Medrano 951 y el Campus Mozart 2300, lo asigna a la entidad que más lo necesita y lo sigue hasta que llega, con el camión en el mapa.
 >
 > Lo que ve en la otra pantalla es la portada. Ese remito es una entrega real de los datos de prueba: cuarenta paquetes de arroz para el merendero Los Pibitos, con la foto y el recorrido completo, desde el depósito hasta la entidad.
 >
@@ -89,7 +89,7 @@ Reemplacen "Integrante N" por los nombres. Cada speech tiene unas 430 palabras: 
 >
 > También aparece lo que Ambler llama **información de sombra**: los ids son UUID sustitutos, que el dominio usa pero que no son un dato del negocio. Y separamos el modelo de dominio del modelo JPA, así las anotaciones de la base no ensucian las reglas.
 >
-> Logística es distinta: usa **MongoDB**, una base documental. Fue la pregunta de la entrega 4, y la respuesta fue que sí, por la forma de los datos. Una ruta tiene paradas y cada parada tiene entregas: es un árbol que se lee y se escribe completo. En relacional serían tres JOINs para ver un camión. Y las posiciones del GPS se agregan al documento con una sola operación atómica.
+> Logística es distinta: usa **MongoDB**, una base documental. Fue la pregunta de la entrega 4, y la respuesta fue que sí, por la forma de los datos. Una ruta tiene paradas y cada parada tiene entregas: es un árbol que se lee y se escribe completo. En relacional serían tres JOINs para ver un camión. Y las posiciones del GPS se agregan al documento con una sola operación atómica. Como hay dos sedes, cada camión y cada entrega pertenecen a una: la planificación agrupa por sede y arma las rutas solo con los camiones de esa sede, saliendo desde su dirección.
 >
 > Ahora, ¿cómo se entera Donaciones de que el camión salió? Con mensajería. Logística publica el evento "ruta iniciada" en una cola y Donaciones lo consume. Es el patrón **Observer** llevado a sistemas distribuidos: el que publica no conoce a quién escucha.
 >
