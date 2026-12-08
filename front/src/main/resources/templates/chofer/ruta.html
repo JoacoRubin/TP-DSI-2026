@@ -92,7 +92,9 @@
             let simulacion = null;
             document.getElementById('simular').addEventListener('click', function () {
                 if (simulacion) { clearInterval(simulacion); simulacion = null; this.setAttribute('aria-pressed', 'false'); this.textContent = '🧪 Simular recorrido'; return; }
-                const puntos = [ [-34.5986, -58.4202] ].concat(ruta.paradas.map(p => [p.latitud, p.longitud]));
+                // Arranca en la sede de la que sale el camión (Medrano si la ruta no lo informa).
+                const salida = ruta.deposito ? [ruta.deposito.latitud, ruta.deposito.longitud] : [-34.5986, -58.4202];
+                const puntos = [ salida ].concat(ruta.paradas.map(p => [p.latitud, p.longitud]));
                 let tramo = 0, paso = 0; const pasos = 20;
                 simulacion = setInterval(() => {
                     if (tramo >= puntos.length - 1) { clearInterval(simulacion); simulacion = null; estado.textContent = 'Simulación completa: llegaste a la última parada.'; return; }

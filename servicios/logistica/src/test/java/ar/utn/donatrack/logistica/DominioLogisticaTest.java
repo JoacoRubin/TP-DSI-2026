@@ -167,4 +167,21 @@ class DominioLogisticaTest {
         }
         assertThat(r.recorrido()).hasSize(Ruta.MAX_RECORRIDO);
     }
+
+    /** Auditoría: el GPS simulado de una ruta de Mozart arrancaba en Medrano porque la ruta no sabía de qué sede salía. */
+    @Test
+    void unaRutaSaleDeLaSedeDeSuCamion() {
+        Entrega e = entregaDesde(Deposito.MOZART);
+        Parada p = Parada.de(1, e.entidadId(), e.destino(), List.of(e));
+        Camion deMozart = Camion.registrar(UUID.randomUUID(), "AF456DE", 20, 3, 3500, Deposito.MOZART);
+        assertThat(Ruta.planificar(UUID.randomUUID(), LocalDate.of(2026, 11, 17), deMozart, List.of(p), AHORA).deposito())
+                .isEqualTo(Deposito.MOZART);
+    }
+
+    @Test
+    void unaRutaGuardadaAntesDeLasDosSedesSaleDeMedrano() {
+        Ruta vieja = new Ruta(UUID.randomUUID(), LocalDate.of(2026, 11, 17), UUID.randomUUID(), "AE123BC", List.of(),
+                null, null, null, null, List.of(), AHORA, null);
+        assertThat(vieja.deposito()).isEqualTo(Deposito.MEDRANO);
+    }
 }

@@ -1,5 +1,6 @@
 package ar.utn.donatrack.logistica.compartido.infrastructure.persistencia;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.logistica.entregas.domain.DetalleDonacion;
 import ar.utn.donatrack.logistica.entregas.domain.Destino;
 import ar.utn.donatrack.logistica.entregas.domain.Entrega;
@@ -61,5 +62,16 @@ class PosicionConcurrenteMongoTest {
         Ruta final_ = rutas.buscar(guardada.id()).orElseThrow();
         assertThat(final_.ultimaPosicion()).isEqualTo(nueva);
         assertThat(final_.recorrido()).containsExactly(nueva);
+    }
+
+    @Test
+    void laSedeDeLaRutaSobreviveAlGuardado() {
+        Entrega e = Entrega.nueva(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "Ana", UUID.randomUUID(),
+                new Destino("Escuela", "x", -35, -58), new DetalleDonacion("Sillas", "Sillas", 1, "u"), 1, 1, inicio);
+        Ruta r = Ruta.planificar(UUID.randomUUID(), LocalDate.of(2026, 11, 24),
+                Camion.registrar(UUID.randomUUID(), "AF456DE", 20, 3, 3500, Deposito.MOZART),
+                List.of(Parada.de(1, e.entidadId(), e.destino(), List.of(e))), inicio);
+        rutas.guardar(r);
+        assertThat(rutas.buscar(r.id()).orElseThrow().deposito()).isEqualTo(Deposito.MOZART);
     }
 }

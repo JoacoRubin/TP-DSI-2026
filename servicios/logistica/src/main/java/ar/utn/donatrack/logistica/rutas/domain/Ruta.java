@@ -1,5 +1,6 @@
 package ar.utn.donatrack.logistica.rutas.domain;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import ar.utn.donatrack.logistica.flota.domain.Camion;
 
@@ -29,10 +30,12 @@ public class Ruta {
     private Posicion ultimaPosicion;
     private final List<Posicion> recorrido;
     private final Instant creadaEn;
+    /** Sede de la que sale el camión: de acá arranca el recorrido. */
+    private final Deposito deposito;
 
     public Ruta(UUID id, LocalDate fecha, UUID camionId, String patente, List<Parada> paradas, EstadoRuta estado,
                 Instant iniciadaEn, Instant finalizadaEn, Posicion ultimaPosicion, List<Posicion> recorrido,
-                Instant creadaEn) {
+                Instant creadaEn, Deposito deposito) {
         this.id = Objects.requireNonNull(id);
         this.fecha = fecha;
         this.camionId = camionId;
@@ -44,6 +47,7 @@ public class Ruta {
         this.ultimaPosicion = ultimaPosicion;
         this.recorrido = new ArrayList<>(recorrido == null ? List.of() : recorrido);
         this.creadaEn = creadaEn;
+        this.deposito = Deposito.oHistorico(deposito);
     }
 
     public static Ruta planificar(UUID id, LocalDate fecha, Camion camion, List<Parada> paradas, Instant ahora) {
@@ -51,7 +55,7 @@ public class Ruta {
             throw new ReglaDeNegocioException("Una ruta debe tener al menos una parada");
         }
         return new Ruta(id, fecha, camion.id(), camion.patente(), paradas, EstadoRuta.PLANIFICADA, null, null, null,
-                List.of(), ahora);
+                List.of(), ahora, camion.deposito());
     }
 
     /**
@@ -59,6 +63,10 @@ public class Ruta {
      * si el chofer lo confirma explícitamente: sin eso, las donaciones pasaban a "En traslado" un día antes
      * de lo planificado sin que nadie lo decidiera.
      */
+    public Deposito deposito() {
+        return deposito;
+    }
+
     public void exigirFechaParaIniciar(LocalDate hoy, boolean adelantoConfirmado) {
         if (hoy.isBefore(fecha) && !adelantoConfirmado) {
             throw new ReglaDeNegocioException("Esta ruta está planificada para el "

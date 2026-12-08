@@ -61,9 +61,13 @@ public final class Vistas {
     /** Vista pública (sin login): SIN datos del donante (Ley 25.326 de Protección de Datos Personales). */
     public record DepositoVista(String codigo, String nombre, String direccion, String barrio, double latitud,
                                 double longitud) {
+        public static DepositoVista de(ar.utn.donatrack.contratos.depositos.Deposito d) {
+            return new DepositoVista(d.name(), d.nombre(), d.direccion(), d.barrio(), d.latitud(), d.longitud());
+        }
+
         public static List<DepositoVista> todos() {
             return java.util.Arrays.stream(ar.utn.donatrack.contratos.depositos.Deposito.values())
-                    .map(d -> new DepositoVista(d.name(), d.nombre(), d.direccion(), d.barrio(), d.latitud(), d.longitud()))
+                    .map(DepositoVista::de)
                     .toList();
         }
     }
@@ -94,7 +98,7 @@ public final class Vistas {
 
     public record RutaVista(UUID id, LocalDate fecha, String patente, String estado, Instant iniciadaEn,
                             Instant finalizadaEn, PosicionVista ultimaPosicion, List<ParadaVista> paradas,
-                            List<double[]> recorrido, int totalEntregas) {
+                            List<double[]> recorrido, int totalEntregas, DepositoVista deposito) {
 
         /** Completa (para administración y chofer). */
         public static RutaVista de(Ruta r) {
@@ -117,7 +121,7 @@ public final class Vistas {
             return new RutaVista(r.id(), r.fecha(), r.patente(), r.estado().name(), r.iniciadaEn(), r.finalizadaEn(),
                     PosicionVista.de(r.ultimaPosicion()), paradas,
                     r.recorrido().stream().map(p -> new double[]{p.latitud(), p.longitud()}).toList(),
-                    r.entregaIds().size());
+                    r.entregaIds().size(), DepositoVista.de(r.deposito()));
         }
 
         private static boolean visible(Parada p, Actor actor) {
