@@ -1,5 +1,6 @@
 package ar.utn.donatrack.logistica.flota.application;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.contratos.errores.RecursoNoEncontradoException;
 import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import ar.utn.donatrack.logistica.flota.domain.Camion;
@@ -20,19 +21,25 @@ public class GestionarFlota {
         this.camiones = camiones;
     }
 
-    public Camion registrar(String patente, double volumenM3, double alturaM, double cargaKg) {
+    public Camion registrar(String patente, double volumenM3, double alturaM, double cargaKg, Deposito deposito) {
         String normalizada = Camion.normalizarPatente(patente);
         if (camiones.buscarPorPatente(normalizada).isPresent()) {
             throw new ReglaDeNegocioException("Ya existe un camión con patente " + normalizada);
         }
-        Camion c = Camion.registrar(UUID.randomUUID(), normalizada, volumenM3, alturaM, cargaKg);
+        Camion c = Camion.registrar(UUID.randomUUID(), normalizada, volumenM3, alturaM, cargaKg,
+                Deposito.oHistorico(deposito));
         camiones.guardar(c);
         return c;
     }
 
-    public Camion actualizar(UUID id, double volumenM3, double alturaM, double cargaKg, boolean activo) {
+    /** {@code deposito} null deja el camión donde está. */
+    public Camion actualizar(UUID id, double volumenM3, double alturaM, double cargaKg, boolean activo,
+                             Deposito deposito) {
         Camion c = buscar(id);
         c.actualizar(volumenM3, alturaM, cargaKg);
+        if (deposito != null) {
+            c.asignarADeposito(deposito);
+        }
         if (activo) {
             c.reactivar();
         } else {

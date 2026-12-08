@@ -1,5 +1,6 @@
 package ar.utn.donatrack.front.admin;
 
+import ar.utn.donatrack.front.web.CatalogoDepositos;
 import ar.utn.donatrack.front.api.Apis;
 import ar.utn.donatrack.front.api.ErrorApi;
 import ar.utn.donatrack.front.api.ServicioNoDisponible;
@@ -34,9 +35,11 @@ import java.util.UUID;
 class AdminController {
 
     private final Apis apis;
+    private final CatalogoDepositos depositos;
 
-    AdminController(Apis apis) {
+    AdminController(Apis apis, CatalogoDepositos depositos) {
         this.apis = apis;
+        this.depositos = depositos;
     }
 
     private static String mensaje(RuntimeException e) {
@@ -131,6 +134,7 @@ class AdminController {
         }
         model.addAttribute("buscar", buscar);
         model.addAttribute("categorias", apis.donaciones().lista("/api/categorias"));
+        model.addAttribute("depositos", depositos.todos());
         if (!model.containsAttribute("form")) {
             model.addAttribute("form", Map.of());
         }
@@ -169,6 +173,7 @@ class AdminController {
             Map<String, Object> cuerpo = new LinkedHashMap<>();
             cuerpo.put("donanteId", Formularios.texto(form, "donanteId"));
             cuerpo.put("descripcionGeneral", Formularios.texto(form, "descripcionGeneral"));
+            cuerpo.put("deposito", Formularios.texto(form, "deposito"));
             cuerpo.put("bienes", bienes);
             List<Map<String, Object>> resultado = apis.donaciones().postLista("/api/donaciones", cuerpo);
             Avisos.exito(ra, resultado.size() == 1 ? "Carga registrada: se generó 1 donación."

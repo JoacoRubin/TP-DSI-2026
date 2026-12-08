@@ -41,6 +41,14 @@
                 <h2 id="paso2">2. Bienes que trae al depósito</h2>
                 <div class="banner info">Cargá <strong>todos</strong> los bienes juntos: el sistema los separa automáticamente en
                     donaciones por subcategoría (y por vencimiento o estado nuevo/usado cuando corresponde).</div>
+                <div class="campo" th:unless="${#lists.isEmpty(depositos)}">
+                    <label for="deposito" class="obligatorio">Depósito donde se recibe</label>
+                    <select id="deposito" name="deposito" required aria-describedby="deposito-ayuda">
+                        <option th:each="d : ${depositos}" th:value="${d.codigo}" th:text="${d.nombre} + ' · ' + ${d.barrio}"
+                                th:selected="${d.codigo == form['deposito']}"></option>
+                    </select>
+                    <span id="deposito-ayuda" class="ayuda">Las donaciones quedan en ese depósito y el camión sale de ahí.</span>
+                </div>
                 <div class="campo">
                     <label for="descripcionGeneral">Descripción general</label>
                     <input id="descripcionGeneral" name="descripcionGeneral" th:value="${form['descripcionGeneral']}"

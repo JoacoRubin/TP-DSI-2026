@@ -29,9 +29,11 @@ public final class Vistas {
         return new Actor(Claims.usuario(auth), rol, Claims.referencia(auth).orElse(null));
     }
 
-    public record CamionVista(UUID id, String patente, double volumenM3, double alturaM, double cargaKg, boolean activo) {
+    public record CamionVista(UUID id, String patente, double volumenM3, double alturaM, double cargaKg, boolean activo,
+                              String deposito, String depositoNombre) {
         public static CamionVista de(Camion c) {
-            return new CamionVista(c.id(), c.patente(), c.volumenM3(), c.alturaM(), c.cargaKg(), c.activo());
+            return new CamionVista(c.id(), c.patente(), c.volumenM3(), c.alturaM(), c.cargaKg(), c.activo(),
+                    c.deposito().name(), c.deposito().nombre());
         }
     }
 
@@ -43,7 +45,7 @@ public final class Vistas {
                                String descripcion, String subcategoria, int cantidad, String unidad, double pesoKg,
                                double volumenM3, String estado, String estadoEtiqueta, UUID rutaId, String patente,
                                List<String> fotos, String motivoNoRecepcion, Instant entregadaEn, Instant creadaEn,
-                               List<HistorialVista> historial) {
+                               List<HistorialVista> historial, String deposito, String depositoNombre) {
         public static EntregaVista de(Entrega e) {
             return new EntregaVista(e.id(), e.donacionId(), e.donanteId(), e.donanteNombre(), e.entidadId(),
                     e.destino().entidadNombre(), e.destino().direccion(), e.destino().latitud(), e.destino().longitud(),
@@ -51,17 +53,29 @@ public final class Vistas {
                     e.detalle() == null ? 0 : e.detalle().cantidad(), e.detalle() == null ? null : e.detalle().unidad(),
                     e.pesoKg(), e.volumenM3(), e.estado().name(), e.estado().etiqueta(), e.rutaId(), e.patente(), e.fotos(),
                     e.motivoNoRecepcion(), e.entregadaEn(), e.creadaEn(),
-                    e.historial().stream().map(h -> new HistorialVista(h.estado().etiqueta(), h.fecha(), h.detalle())).toList());
+                    e.historial().stream().map(h -> new HistorialVista(h.estado().etiqueta(), h.fecha(), h.detalle())).toList(),
+                    e.deposito().name(), e.deposito().nombre());
         }
     }
 
     /** Vista pública (sin login): SIN datos del donante (Ley 25.326 de Protección de Datos Personales). */
+    public record DepositoVista(String codigo, String nombre, String direccion, String barrio, double latitud,
+                                double longitud) {
+        public static List<DepositoVista> todos() {
+            return java.util.Arrays.stream(ar.utn.donatrack.contratos.depositos.Deposito.values())
+                    .map(d -> new DepositoVista(d.name(), d.nombre(), d.direccion(), d.barrio(), d.latitud(), d.longitud()))
+                    .toList();
+        }
+    }
+
     public record EntregaPublicaVista(UUID id, String descripcion, String subcategoria, String entidadNombre,
-                                      double latitud, double longitud, Instant entregadaEn, List<String> fotos) {
+                                      double latitud, double longitud, Instant entregadaEn, List<String> fotos,
+                                      String deposito, String depositoNombre) {
         public static EntregaPublicaVista de(Entrega e) {
             return new EntregaPublicaVista(e.id(), e.detalle() == null ? null : e.detalle().descripcion(),
                     e.detalle() == null ? null : e.detalle().subcategoria(), e.destino().entidadNombre(),
-                    e.destino().latitud(), e.destino().longitud(), e.entregadaEn(), e.fotos());
+                    e.destino().latitud(), e.destino().longitud(), e.entregadaEn(), e.fotos(),
+                    e.deposito().name(), e.deposito().nombre());
         }
     }
 

@@ -1,5 +1,6 @@
 package ar.utn.donatrack.donaciones.donaciones.infrastructure.persistencia;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.donaciones.donaciones.domain.Bien;
 import ar.utn.donatrack.donaciones.donaciones.domain.CambioEstado;
 import ar.utn.donatrack.donaciones.donaciones.domain.Donacion;
@@ -101,6 +102,10 @@ public class DonacionJpa {
     private EstadoUso estadoUso;
     private double pesoKg;
     private double volumenM3;
+    /** Null en las filas anteriores a los dos depósitos: se leen como Medrano. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private Deposito deposito;
     private int cantidadTotal;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
@@ -136,6 +141,7 @@ public class DonacionJpa {
         j.estadoUso = d.estadoUso();
         j.pesoKg = d.pesoKg();
         j.volumenM3 = d.volumenM3();
+        j.deposito = d.deposito();
         j.cantidadTotal = d.cantidadTotal();
         j.estado = d.estado();
         j.necesidadId = d.necesidadId();
@@ -151,7 +157,7 @@ public class DonacionJpa {
     Donacion aDominio() {
         return new Donacion(id, cargaId, donanteId, descripcionGeneral, subcategoriaId, subcategoriaNombre,
                 categoriaNombre, unidad, fechaVencimiento, estadoUso, bienes.stream().map(BienJpa::aDominio).toList(),
-                pesoKg, volumenM3, estado, necesidadId, entidadId, patenteEntrega, entregadaEn, registradaEn,
+                pesoKg, volumenM3, deposito, estado, necesidadId, entidadId, patenteEntrega, entregadaEn, registradaEn,
                 historial.stream().map(CambioEstadoJpa::aDominio).toList());
     }
 }

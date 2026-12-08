@@ -30,6 +30,7 @@ public class FiltroPoliticaDeContenido extends OncePerRequestFilter {
 
     private static final String LEAFLET = "https://unpkg.com/leaflet@1.9.4/";
     private static final String TILES = "https://*.tile.openstreetmap.org";
+    private static final String STREET_VIEW = "https://www.google.com/maps/embed";
 
     private final SecureRandom azar = new SecureRandom();
 
@@ -46,6 +47,8 @@ public class FiltroPoliticaDeContenido extends OncePerRequestFilter {
                 "style-src 'self' 'unsafe-inline' " + LEAFLET,
                 "img-src 'self' data: blob: " + LEAFLET + " " + TILES,
                 "connect-src 'self'",
+                // Street View de las sedes en la portada: sólo el embed oficial de Google Maps.
+                "frame-src " + STREET_VIEW,
                 "font-src 'self'",
                 "object-src 'none'",
                 "base-uri 'self'",

@@ -153,6 +153,23 @@ class DonacionesApiIntegracionTest {
                 .andExpect(jsonPath("$.historial.length()").value(2));
     }
 
+    @Test
+    void laCargaQuedaEnElDepositoElegidoYUnDepositoInexistenteEsUn400() throws Exception {
+        String donanteId = registrarDonante("deposito" + UUID.randomUUID() + "@mail.com");
+        String carga = """
+                {"donanteId":"%s","deposito":"%s","bienes":[{"descripcion":"Silla","subcategoriaId":"%s","cantidad":3,"estadoUso":"USADO"}]}""";
+
+        mvc.perform(post("/api/donaciones").with(admin()).contentType(MediaType.APPLICATION_JSON)
+                        .content(carga.formatted(donanteId, "MOZART", sillas.id())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$[0].deposito").value("MOZART"))
+                .andExpect(jsonPath("$[0].depositoNombre").value("Campus Mozart 2300"));
+
+        mvc.perform(post("/api/donaciones").with(admin()).contentType(MediaType.APPLICATION_JSON)
+                        .content(carga.formatted(donanteId, "PACHECO", sillas.id())))
+                .andExpect(status().isBadRequest());
+    }
+
     /** Entrega final: los paneles muestran gráficos con las estadísticas de lo que cada actor puede ver. */
     @Test
     void lasEstadisticasDelDonanteSoloCuentanSusDonaciones() throws Exception {

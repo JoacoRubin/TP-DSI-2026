@@ -1,5 +1,6 @@
 package ar.utn.donatrack.contratos.demo;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -130,5 +131,16 @@ class HistoriaDemoTest {
                     .isAfter(d.registradaEn(reloj).atZone(zona).toLocalDate())
                     .isBefore(reloj.instant().atZone(zona).toLocalDate());
         });
+    }
+
+    /** La demo muestra los dos depósitos, y cada entrega sale del depósito de su camión (misma regla en ambos servicios). */
+    @Test
+    void lasDonacionesSeRepartenEntreLosDosDepositosSegunElCamion() {
+        assertThat(DatosDemo.HISTORIA).extracting(DatosDemo.DonacionDemo::deposito)
+                .contains(Deposito.MEDRANO, Deposito.MOZART);
+        assertThat(DatosDemo.HISTORIA).allSatisfy(d -> assertThat(d.deposito())
+                .isEqualTo(DatosDemo.depositoDelCamion(d.camion())));
+        assertThat(DatosDemo.depositoDelCamion(DatosDemo.CAMION_1)).isEqualTo(Deposito.MEDRANO);
+        assertThat(DatosDemo.depositoDelCamion(DatosDemo.CAMION_2)).isEqualTo(Deposito.MOZART);
     }
 }

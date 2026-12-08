@@ -1,5 +1,6 @@
 package ar.utn.donatrack.logistica.entregas.application;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.logistica.entregas.domain.DetalleDonacion;
 import ar.utn.donatrack.logistica.entregas.domain.Destino;
 import ar.utn.donatrack.logistica.entregas.domain.Entrega;
@@ -9,12 +10,16 @@ import ar.utn.donatrack.logistica.entregas.domain.EstadoEntrega;
 import java.time.Clock;
 import java.util.UUID;
 
-/** Donaciones avisa que una donación fue asignada. Idempotente por donación. */
+/**
+ * Donaciones avisa que una donación fue asignada. Idempotente por donación. {@code deposito} es dónde está la
+ * donación; un mensaje anterior a los dos depósitos llega sin él y se toma Medrano.
+ */
 public class CrearEntrega {
 
     public record Comando(UUID donacionId, UUID donanteId, String donanteNombre, UUID entidadId, String entidadNombre,
                           String direccion, double latitud, double longitud, String descripcion, String subcategoria,
-                          int cantidad, String unidad, double pesoKg, double volumenM3) {
+                          int cantidad, String unidad, double pesoKg, double volumenM3,
+                          Deposito deposito) {
     }
 
     private final EntregaRepositorio entregas;
@@ -32,6 +37,6 @@ public class CrearEntrega {
                         c.donanteId(), c.donanteNombre(), c.entidadId(),
                         new Destino(c.entidadNombre(), c.direccion(), c.latitud(), c.longitud()),
                         new DetalleDonacion(c.descripcion(), c.subcategoria(), c.cantidad(), c.unidad()),
-                        c.pesoKg(), c.volumenM3(), reloj.instant())));
+                        c.pesoKg(), c.volumenM3(), c.deposito(), reloj.instant())));
     }
 }

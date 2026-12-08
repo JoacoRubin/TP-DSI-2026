@@ -57,7 +57,8 @@ class ConfirmarAsignacionTest {
         entidades.guardar(escuela);
         Donacion base = donacion(SILLAS, "sillas", 10);
         donacion = Donacion.registrar(base.id(), base.cargaId(), ana.id(), "Sillas", SILLAS.id(), SILLAS.nombre(),
-                "Mobiliario", "unidades", null, null, base.bienes(), 5, 0.1, "admin", AHORA);
+                "Mobiliario", "unidades", null, null, base.bienes(), 5, 0.1,
+                ar.utn.donatrack.contratos.depositos.Deposito.MOZART, "admin", AHORA);
         donaciones.guardar(donacion);
         necesidad = extraordinaria(escuela, SILLAS, "sillas", 30);
         necesidades.guardar(necesidad);
@@ -87,6 +88,8 @@ class ConfirmarAsignacionTest {
         assertThat(logistica.solicitudes).singleElement().satisfies(s -> {
             assertThat(s.entidadNombre()).isEqualTo("Escuela Rural 10");
             assertThat(s.latitud()).isEqualTo(escuela.direccion().coordenadas().latitud());
+            assertThat(s.deposito()).as("el camión sale de donde está la donación")
+                    .isEqualTo(ar.utn.donatrack.contratos.depositos.Deposito.MOZART);
         });
         assertThat(notificador.deTipo("DONACION_ASIGNADA")).extracting(e -> e.destinatario().email())
                 .containsExactlyInAnyOrder("ana@mail.com", escuela.emailPrincipal());

@@ -106,7 +106,7 @@
   });
 
   // ------------------------------------------------------------------ mapas (Leaflet)
-  const ORIGEN = [-34.5986, -58.4202]; // depósito UTN Medrano
+  const ORIGEN = [-34.5986, -58.4202]; // centro inicial del mapa (sede Medrano); las rutas salen del depósito de cada camión
 
   DonaTrack.mapa = function (id, centro, zoom) {
     const m = L.map(id, { scrollWheelZoom: false }).setView(centro || ORIGEN, zoom || 10);

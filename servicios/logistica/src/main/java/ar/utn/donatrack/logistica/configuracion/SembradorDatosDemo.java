@@ -52,8 +52,8 @@ class SembradorDatosDemo implements ApplicationRunner {
         if (camiones.buscar(CAMION_1).isPresent()) {
             return;
         }
-        camiones.guardar(Camion.registrar(CAMION_1, CAMION_1_PATENTE, 18, 3.2, 3500));
-        camiones.guardar(Camion.registrar(CAMION_2, CAMION_2_PATENTE, 30, 3.8, 7000));
+        camiones.guardar(Camion.registrar(CAMION_1, CAMION_1_PATENTE, 18, 3.2, 3500, depositoDelCamion(CAMION_1)));
+        camiones.guardar(Camion.registrar(CAMION_2, CAMION_2_PATENTE, 30, 3.8, 7000, depositoDelCamion(CAMION_2)));
 
         // Una entrega por cada donación entregada de la historia compartida (mismos ids que Donaciones).
         List<DonacionDemo> entregadas = HISTORIA.stream().filter(DonacionDemo::entregada).toList();
@@ -76,7 +76,7 @@ class SembradorDatosDemo implements ApplicationRunner {
     private Entrega historica(DonacionDemo d, String foto) {
         Instant entregada = d.entregadaEn(reloj);
         return new Entrega(UUID.nameUUIDFromBytes(("entrega-" + d.id()).getBytes()), d.id(), d.donanteId(),
-                NOMBRES_DONANTES.get(d.donanteId()), d.entregadaA(), DESTINOS.get(d.entregadaA()),
+                NOMBRES_DONANTES.get(d.donanteId()), d.entregadaA(), DESTINOS.get(d.entregadaA()), d.deposito(),
                 new DetalleDonacion(d.titulo(), d.subcategoria(), d.cantidad(), d.unidad()),
                 20, 0.4, EstadoEntrega.ENTREGADA, null, d.camion(), d.patente(),
                 List.of(foto), null, entregada, entregada.minus(Duration.ofDays(2)),

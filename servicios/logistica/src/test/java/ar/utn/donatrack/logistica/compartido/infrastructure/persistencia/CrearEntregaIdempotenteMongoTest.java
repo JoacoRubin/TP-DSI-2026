@@ -49,7 +49,7 @@ class CrearEntregaIdempotenteMongoTest {
 
     private CrearEntrega.Comando comando(UUID donacionId) {
         return new CrearEntrega.Comando(donacionId, UUID.randomUUID(), "Ana", UUID.randomUUID(), "Escuela 12",
-                "Ruta 6 km 32", -35.05, -58.76, "6 unidades de Sillas", "Sillas", 6, "unidades", 30, 1.2);
+                "Ruta 6 km 32", -35.05, -58.76, "6 unidades de Sillas", "Sillas", 6, "unidades", 30, 1.2, null);
     }
 
     private Entrega nueva(UUID donacionId) {

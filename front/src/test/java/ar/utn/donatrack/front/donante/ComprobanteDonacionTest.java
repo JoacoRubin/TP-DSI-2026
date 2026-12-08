@@ -97,4 +97,13 @@ class ComprobanteDonacionTest {
         assertThat(html).contains("Constancia de donación", "En depósito", "todavía no fue asignada");
         verify(donaciones, never()).get(eq("/api/entidades/{id}"), any(Object[].class));
     }
+
+    @Test
+    void laConstanciaDiceEnQueSedeSeRecibioLaDonacion() throws Exception {
+        Map<String, Object> d = donacion("EN_DEPOSITO", "En depósito", null);
+        d.put("depositoNombre", "Campus Mozart 2300");
+        when(donaciones.get("/api/donaciones/{id}", ID)).thenReturn(d);
+
+        assertThat(comprobante()).contains("recibidos en <strong>Campus Mozart 2300</strong>");
+    }
 }

@@ -1,5 +1,6 @@
 package ar.utn.donatrack.donaciones.donaciones.domain;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +19,20 @@ class SegmentadorTest {
 
     private List<Donacion> segmentar(List<BienDeclarado> bienes) {
         return segmentador.segmentar(new CargaDonacion(donante, "Carga", bienes), "admin", HOY, AHORA);
+    }
+
+    @Test
+    void cadaDonacionQuedaEnElDepositoDondeEntroLaCarga() {
+        List<BienDeclarado> bienes = List.of(
+                new BienDeclarado("Silla de oficina", SILLAS.id(), 6, "unidades", null, EstadoUso.USADO, null, null, null),
+                new BienDeclarado("Mesa rectangular", MESAS.id(), 1, "unidades", null, EstadoUso.USADO, null, null, null));
+
+        List<Donacion> enCampus = segmentador.segmentar(new CargaDonacion(donante, "Carga", bienes, Deposito.MOZART),
+                "admin", HOY, AHORA);
+
+        assertThat(enCampus).extracting(Donacion::deposito).containsOnly(Deposito.MOZART);
+        assertThat(segmentar(bienes)).as("sin dato: el depósito histórico").extracting(Donacion::deposito)
+                .containsOnly(Deposito.MEDRANO);
     }
 
     @Test

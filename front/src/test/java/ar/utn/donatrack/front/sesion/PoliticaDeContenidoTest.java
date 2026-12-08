@@ -52,6 +52,15 @@ class PoliticaDeContenidoTest {
         assertThat(scriptSrc).doesNotContain("'unsafe-inline'", "'unsafe-eval'");
     }
 
+    /** La portada inserta Street View de cada sede: sólo se permite enmarcar el embed oficial de Google Maps. */
+    @Test
+    void soloSePuedenEnmarcarLasVistasOficialesDeGoogleMaps() throws Exception {
+        String politica = pagina().getHeader("Content-Security-Policy");
+
+        assertThat(politica).contains("frame-src https://www.google.com/maps/embed;");
+        assertThat(politica).contains("frame-ancestors 'none'");
+    }
+
     @Test
     void cadaPedidoTieneSuNonceYTodosLosScriptsDeLaPaginaLoLlevan() throws Exception {
         MockHttpServletResponse r = pagina();

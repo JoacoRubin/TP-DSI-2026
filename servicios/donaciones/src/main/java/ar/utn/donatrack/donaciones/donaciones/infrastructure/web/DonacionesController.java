@@ -1,5 +1,6 @@
 package ar.utn.donatrack.donaciones.donaciones.infrastructure.web;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.donaciones.compartido.infrastructure.AlmacenFotos;
 import ar.utn.donatrack.donaciones.compartido.infrastructure.web.DtosComunes.PaginaDto;
 import ar.utn.donatrack.donaciones.compartido.infrastructure.web.Solicitantes;
@@ -86,7 +87,9 @@ class DonacionesController {
         }
     }
 
-    record CargaRequest(@NotNull UUID donanteId, @Size(max = 1000) String descripcionGeneral, @NotEmpty List<@Valid BienRequest> bienes) {
+    /** {@code deposito}: dónde se recibió la carga; si no viene, el depósito histórico (Medrano). */
+    record CargaRequest(@NotNull UUID donanteId, @Size(max = 1000) String descripcionGeneral, @NotEmpty List<@Valid BienRequest> bienes,
+                        Deposito deposito) {
     }
 
     record CambioEstadoRequest(@NotNull EstadoDonacion estado, @Size(max = 1000) String motivo) {
@@ -105,7 +108,8 @@ class DonacionesController {
                          String categoria, UUID subcategoriaId, String subcategoria, String unidad, int cantidadTotal,
                          LocalDate fechaVencimiento, String estadoUso, double pesoKg, double volumenM3, String estado,
                          String estadoEtiqueta, UUID entidadId, UUID necesidadId, String patenteEntrega,
-                         Instant entregadaEn, Instant registradaEn, List<BienVista> bienes, List<CambioVista> historial) {
+                         Instant entregadaEn, Instant registradaEn, List<BienVista> bienes, List<CambioVista> historial,
+                         String deposito, String depositoNombre) {
         static DonacionVista de(Donacion d) {
             return new DonacionVista(d.id(), d.cargaId(), d.donanteId(), d.descripcionGeneral(), d.descripcionCorta(),
                     d.categoriaNombre(), d.subcategoriaId(), d.subcategoriaNombre(), d.unidad(), d.cantidadTotal(),
@@ -114,7 +118,8 @@ class DonacionesController {
                     d.entregadaEn(), d.registradaEn(),
                     d.bienes().stream().map(b -> new BienVista(b.descripcion(), b.cantidad(), b.fotoUrl())).toList(),
                     d.historial().stream().map(c -> new CambioVista(c.desde() == null ? null : c.desde().name(),
-                            c.hasta().name(), c.hasta().etiqueta(), c.fecha(), c.responsable(), c.motivo())).toList());
+                            c.hasta().name(), c.hasta().etiqueta(), c.fecha(), c.responsable(), c.motivo())).toList(),
+                    d.deposito().name(), d.deposito().nombre());
         }
     }
 
@@ -123,7 +128,7 @@ class DonacionesController {
     @Transactional
     List<DonacionVista> registrar(@Valid @RequestBody CargaRequest req, Authentication auth) {
         CargaDonacion carga = new CargaDonacion(req.donanteId(), req.descripcionGeneral(),
-                req.bienes().stream().map(BienRequest::aDominio).toList());
+                req.bienes().stream().map(BienRequest::aDominio).toList(), req.deposito());
         return registrarCarga.ejecutar(carga, Solicitantes.de(auth)).stream().map(DonacionVista::de).toList();
     }
 

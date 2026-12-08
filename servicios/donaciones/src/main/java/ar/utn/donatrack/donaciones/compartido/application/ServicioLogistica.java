@@ -1,5 +1,7 @@
 package ar.utn.donatrack.donaciones.compartido.application;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
+
 import java.util.UUID;
 
 /**
@@ -11,7 +13,7 @@ public interface ServicioLogistica {
     /**
      * Pide que la donación asignada se incluya en la próxima planificación de rutas. Lleva datos
      * desnormalizados (nombre de la entidad, dirección, descripción) para que Logística pueda
-     * mostrar mapas y comprobantes sin consultar a Donaciones.
+     * mostrar mapas y comprobantes sin consultar a Donaciones. {@code deposito}: de dónde sale el camión.
      */
     void solicitarEntrega(SolicitudEntrega solicitud);
 
@@ -20,6 +22,6 @@ public interface ServicioLogistica {
     record SolicitudEntrega(UUID donacionId, UUID donanteId, String donanteNombre, UUID entidadId,
                             String entidadNombre, String direccion, double latitud, double longitud,
                             String descripcion, String subcategoria, int cantidad, String unidad,
-                            double pesoKg, double volumenM3) {
+                            double pesoKg, double volumenM3, Deposito deposito) {
     }
 }

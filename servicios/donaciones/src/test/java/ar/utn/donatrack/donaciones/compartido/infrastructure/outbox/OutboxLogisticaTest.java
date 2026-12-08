@@ -1,5 +1,6 @@
 package ar.utn.donatrack.donaciones.compartido.infrastructure.outbox;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import ar.utn.donatrack.donaciones.compartido.application.ServicioLogistica;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -30,7 +31,8 @@ class OutboxLogisticaTest {
 
     private static ServicioLogistica.SolicitudEntrega solicitud(UUID donacionId) {
         return new ServicioLogistica.SolicitudEntrega(donacionId, UUID.randomUUID(), "Ana", UUID.randomUUID(),
-                "Escuela 12", "Ruta 6 km 32", -35.05, -58.76, "6 unidades de Sillas", "Sillas", 6, "unidades", 30, 1.2);
+                "Escuela 12", "Ruta 6 km 32", -35.05, -58.76, "6 unidades de Sillas", "Sillas", 6, "unidades", 30, 1.2,
+                Deposito.MOZART);
     }
 
     @Test
@@ -47,6 +49,19 @@ class OutboxLogisticaTest {
 
         assertThat(despachador.despachar()).isZero();
         assertThat(logistica.solicitadas).hasSize(1);
+    }
+
+    /** Un mensaje que quedó en la bandeja antes de los dos depósitos no trae el campo: llega null y Logística usa Medrano. */
+    @Test
+    void unMensajeEncoladoAntesDeLosDosDepositosSigueSiendoValido() throws Exception {
+        UUID donacionId = UUID.randomUUID();
+        String viejo = json.writeValueAsString(solicitud(donacionId)).replace(",\"deposito\":\"MOZART\"", "");
+        assertThat(viejo).doesNotContain("deposito");
+
+        ServicioLogistica.SolicitudEntrega leida = json.readValue(viejo, ServicioLogistica.SolicitudEntrega.class);
+
+        assertThat(leida.donacionId()).isEqualTo(donacionId);
+        assertThat(leida.deposito()).isNull();
     }
 
     @Test

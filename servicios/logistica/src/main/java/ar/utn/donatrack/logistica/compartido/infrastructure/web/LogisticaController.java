@@ -1,5 +1,6 @@
 package ar.utn.donatrack.logistica.compartido.infrastructure.web;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.contratos.errores.OperacionNoPermitidaException;
 import ar.utn.donatrack.logistica.compartido.application.Actor;
 import ar.utn.donatrack.logistica.compartido.infrastructure.AlmacenFotos;
@@ -257,7 +258,7 @@ class LogisticaController {
     // ================================================================ flota
 
     record CamionRequest(@NotBlank String patente, @Positive double volumenM3, @Positive double alturaM,
-                         @Positive double cargaKg, Boolean activo) {
+                         @Positive double cargaKg, Boolean activo, Deposito deposito) {
     }
 
     @GetMapping("/api/camiones")
@@ -268,7 +269,8 @@ class LogisticaController {
     @PostMapping("/api/camiones")
     @ResponseStatus(HttpStatus.CREATED)
     CamionVista registrarCamion(@Valid @RequestBody CamionRequest req) {
-        return CamionVista.de(flota.registrar(req.patente(), req.volumenM3(), req.alturaM(), req.cargaKg()));
+        return CamionVista.de(flota.registrar(req.patente(), req.volumenM3(), req.alturaM(), req.cargaKg(),
+                req.deposito()));
     }
 
     @GetMapping("/api/camiones/{id}")
@@ -279,7 +281,7 @@ class LogisticaController {
     @PutMapping("/api/camiones/{id}")
     CamionVista actualizarCamion(@PathVariable UUID id, @Valid @RequestBody CamionRequest req) {
         return CamionVista.de(flota.actualizar(id, req.volumenM3(), req.alturaM(), req.cargaKg(),
-                req.activo() == null || req.activo()));
+                req.activo() == null || req.activo(), req.deposito()));
     }
 
     @DeleteMapping("/api/camiones/{id}")
@@ -295,6 +297,12 @@ class LogisticaController {
                                                   @RequestParam(defaultValue = "200") int limite) {
         return consultas.entregadasRecientes(Math.min(dias, 3650), Math.min(limite, 500)).stream()
                 .map(EntregaPublicaVista::de).toList();
+    }
+
+    /** Depósitos donde se reciben donaciones y desde donde salen los camiones. */
+    @GetMapping("/api/publico/depositos")
+    List<Vistas.DepositoVista> depositos() {
+        return Vistas.DepositoVista.todos();
     }
 
     /** Métricas públicas reales (sin datos personales): cantidades, no listados. */

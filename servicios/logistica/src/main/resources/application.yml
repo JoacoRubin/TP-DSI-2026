@@ -29,10 +29,6 @@ donatrack:
     url-callback: ${LOGISTICA_PUBLIC_URL:http://localhost:8082}/api/planificaciones/callback
     token-callback: ${TOKEN_CALLBACK:token-callback-local-cambiar}
     url-seguimiento: ${FRONT_URL:http://localhost:8080}/seguimiento
-    deposito:
-      # UTN FRBA - Sede Medrano
-      latitud: -34.5986
-      longitud: -58.4202
   cron:
     planificacion: "0 0 2 * * *"
 

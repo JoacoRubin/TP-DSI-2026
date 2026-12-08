@@ -1,5 +1,6 @@
 package ar.utn.donatrack.logistica.flota.domain;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 
 import java.util.Objects;
@@ -21,8 +22,11 @@ public class Camion {
     private double alturaM;
     private double cargaKg;
     private boolean activo;
+    /** Depósito desde donde sale: el planificador sólo lo usa para las entregas de ese depósito. */
+    private Deposito deposito;
 
-    public Camion(UUID id, String patente, double volumenM3, double alturaM, double cargaKg, boolean activo) {
+    public Camion(UUID id, String patente, double volumenM3, double alturaM, double cargaKg, boolean activo,
+                  Deposito deposito) {
         this.id = Objects.requireNonNull(id);
         this.patente = normalizarPatente(patente);
         validarCapacidades(volumenM3, alturaM, cargaKg);
@@ -30,10 +34,24 @@ public class Camion {
         this.alturaM = alturaM;
         this.cargaKg = cargaKg;
         this.activo = activo;
+        this.deposito = Deposito.oHistorico(deposito);
     }
 
     public static Camion registrar(UUID id, String patente, double volumenM3, double alturaM, double cargaKg) {
-        return new Camion(id, patente, volumenM3, alturaM, cargaKg, true);
+        return registrar(id, patente, volumenM3, alturaM, cargaKg, Deposito.HISTORICO);
+    }
+
+    public static Camion registrar(UUID id, String patente, double volumenM3, double alturaM, double cargaKg,
+                                   Deposito deposito) {
+        return new Camion(id, patente, volumenM3, alturaM, cargaKg, true, deposito);
+    }
+
+    /** Pasa a salir del otro depósito (por ejemplo, porque allá se acumularon entregas). */
+    public void asignarADeposito(Deposito deposito) {
+        if (deposito == null) {
+            throw new ReglaDeNegocioException("El camión tiene que pertenecer a un depósito");
+        }
+        this.deposito = deposito;
     }
 
     public static String normalizarPatente(String patente) {
@@ -71,4 +89,5 @@ public class Camion {
     public double alturaM() { return alturaM; }
     public double cargaKg() { return cargaKg; }
     public boolean activo() { return activo; }
+    public Deposito deposito() { return deposito; }
 }

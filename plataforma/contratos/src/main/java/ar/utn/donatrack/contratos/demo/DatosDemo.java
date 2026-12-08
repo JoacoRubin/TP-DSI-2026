@@ -1,5 +1,7 @@
 package ar.utn.donatrack.contratos.demo;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
+
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -177,6 +179,11 @@ public final class DatosDemo {
             return camion().equals(CAMION_1) ? CAMION_1_PATENTE : CAMION_2_PATENTE;
         }
 
+        /** Depósito donde se recibió: el del camión que la reparte. */
+        public Deposito deposito() {
+            return depositoDelCamion(camion());
+        }
+
         /** Un {@code venceEnMeses} negativo marca un perecedero que venció en el depósito, a N meses de ingresar. */
         public boolean vencida() {
             return venceEnMeses != null && venceEnMeses < 0;
@@ -195,6 +202,11 @@ public final class DatosDemo {
         public String titulo() {
             return cantidad + " " + unidad + " de " + subcategoria;
         }
+    }
+
+    /** El camión 1 sale de Medrano y el 2 del Campus Mozart. */
+    public static Deposito depositoDelCamion(UUID camion) {
+        return CAMION_2.equals(camion) ? Deposito.MOZART : Deposito.MEDRANO;
     }
 
     private static UUID id(String sufijo) {

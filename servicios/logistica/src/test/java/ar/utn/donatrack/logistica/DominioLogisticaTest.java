@@ -1,5 +1,6 @@
 package ar.utn.donatrack.logistica;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import ar.utn.donatrack.logistica.entregas.domain.DetalleDonacion;
 import ar.utn.donatrack.logistica.entregas.domain.Destino;
@@ -31,6 +32,29 @@ class DominioLogisticaTest {
         return Entrega.nueva(UUID.randomUUID(), UUID.randomUUID(), donanteId, "Ana", UUID.randomUUID(),
                 new Destino("Escuela", "Ruta 6 km 32", -35.05, -58.76),
                 new DetalleDonacion("6 unidades de Sillas", "Sillas", 6, "unidades"), 30, 1.2, AHORA);
+    }
+
+    static Entrega entregaDesde(Deposito deposito) {
+        return Entrega.nueva(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "Ana", UUID.randomUUID(),
+                new Destino("Escuela", "Ruta 6 km 32", -35.05, -58.76),
+                new DetalleDonacion("6 unidades de Sillas", "Sillas", 6, "unidades"), 30, 1.2, deposito, AHORA);
+    }
+
+    @Test
+    void laEntregaSaleDelDepositoDondeEstaLaDonacionYSinDatoEsMedrano() {
+        assertThat(entregaDesde(Deposito.MOZART).deposito()).isEqualTo(Deposito.MOZART);
+        assertThat(entrega(UUID.randomUUID()).deposito()).as("entregas anteriores a los dos depósitos").isEqualTo(Deposito.MEDRANO);
+        assertThat(entregaDesde(null).deposito()).isEqualTo(Deposito.MEDRANO);
+    }
+
+    @Test
+    void cadaCamionTieneSuDepositoYPuedeMudarseAlOtro() {
+        Camion c = Camion.registrar(UUID.randomUUID(), "AB123CD", 20, 3, 3500, Deposito.MOZART);
+        assertThat(c.deposito()).isEqualTo(Deposito.MOZART);
+        assertThat(camion().deposito()).isEqualTo(Deposito.MEDRANO);
+        c.asignarADeposito(Deposito.MEDRANO);
+        assertThat(c.deposito()).isEqualTo(Deposito.MEDRANO);
+        assertThatThrownBy(() -> c.asignarADeposito(null)).isInstanceOf(ReglaDeNegocioException.class);
     }
 
     static Camion camion() {

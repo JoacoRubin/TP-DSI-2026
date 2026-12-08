@@ -1,5 +1,6 @@
 package ar.utn.donatrack.front.admin;
 
+import ar.utn.donatrack.front.web.CatalogoDepositos;
 import ar.utn.donatrack.front.api.Apis;
 import ar.utn.donatrack.front.api.ErrorApi;
 import ar.utn.donatrack.front.api.ServicioNoDisponible;
@@ -24,9 +25,11 @@ import java.util.UUID;
 class AdminLogisticaController {
 
     private final Apis apis;
+    private final CatalogoDepositos depositos;
 
-    AdminLogisticaController(Apis apis) {
+    AdminLogisticaController(Apis apis, CatalogoDepositos depositos) {
         this.apis = apis;
+        this.depositos = depositos;
     }
 
     @GetMapping("/logistica")
@@ -73,6 +76,7 @@ class AdminLogisticaController {
     @GetMapping("/camiones")
     String camiones(Model model) {
         model.addAttribute("camiones", apis.logistica().lista("/api/camiones"));
+        model.addAttribute("depositos", depositos.todos());
         return "admin/camiones";
     }
 
@@ -83,6 +87,7 @@ class AdminLogisticaController {
         c.put("alturaM", Formularios.decimal(f, "alturaM"));
         c.put("cargaKg", Formularios.decimal(f, "cargaKg"));
         c.put("activo", f.containsKey("activo"));
+        c.put("deposito", Formularios.texto(f, "deposito"));
         return c;
     }
 

@@ -1,5 +1,6 @@
 package ar.utn.donatrack.logistica;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.contratos.errores.OperacionNoPermitidaException;
 import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import ar.utn.donatrack.contratos.eventos.EventosLogistica;
@@ -10,6 +11,7 @@ import ar.utn.donatrack.logistica.entregas.application.ConfirmarRecepcion;
 import ar.utn.donatrack.logistica.entregas.domain.Entrega;
 import ar.utn.donatrack.logistica.entregas.domain.EntregaRepositorio;
 import ar.utn.donatrack.logistica.entregas.domain.EstadoEntrega;
+import ar.utn.donatrack.logistica.flota.application.GestionarFlota;
 import ar.utn.donatrack.logistica.flota.domain.Camion;
 import ar.utn.donatrack.logistica.flota.domain.CamionRepositorio;
 import ar.utn.donatrack.logistica.rutas.application.IniciarRuta;
@@ -39,6 +41,7 @@ import java.util.stream.IntStream;
 
 import static ar.utn.donatrack.logistica.DominioLogisticaTest.AHORA;
 import static ar.utn.donatrack.logistica.DominioLogisticaTest.entrega;
+import static ar.utn.donatrack.logistica.DominioLogisticaTest.entregaDesde;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -60,8 +63,7 @@ class CasosDeUsoLogisticaTest {
     }
 
     private PlanificarRutas planificar() {
-        return new PlanificarRutas(entregas, camiones, solicitudes, pedidos::add,
-                new PlanificadorRutas.Ubicacion(-34.5986, -58.4202), reloj);
+        return new PlanificarRutas(entregas, camiones, solicitudes, pedidos::add, reloj);
     }
 
     private RegistrarResultadoPlanificacion callback() {
@@ -77,6 +79,55 @@ class CasosDeUsoLogisticaTest {
         assertThat(pedidos).extracting(p -> p.entregas().size()).containsExactly(100, 100, 50);
         assertThat(entregas.datos.values()).allSatisfy(e -> assertThat(e.estado()).isEqualTo(EstadoEntrega.EN_PLANIFICACION));
         assertThat(planificar().ejecutar()).as("no reenvía lo que ya está en planificación").isZero();
+    }
+
+    @Test
+    void cadaDepositoSePlanificaDesdeSuUbicacionYConSusCamiones() {
+        Camion deMozart = Camion.registrar(UUID.randomUUID(), "AC456DE", 20, 3, 3500, Deposito.MOZART);
+        camiones.guardar(deMozart);
+        Entrega medrano = entregaDesde(Deposito.MEDRANO);
+        Entrega mozart = entregaDesde(Deposito.MOZART);
+        entregas.guardar(medrano);
+        entregas.guardar(mozart);
+
+        assertThat(planificar().ejecutar()).isEqualTo(2);
+
+        PlanificadorRutas.Pedido desdeMedrano = pedidoCon(medrano);
+        PlanificadorRutas.Pedido desdeMozart = pedidoCon(mozart);
+        assertThat(desdeMedrano.deposito()).isEqualTo(new PlanificadorRutas.Ubicacion(Deposito.MEDRANO.latitud(), Deposito.MEDRANO.longitud()));
+        assertThat(desdeMedrano.camiones()).extracting(PlanificadorRutas.CamionDisponible::id).containsExactly(camion.id());
+        assertThat(desdeMedrano.entregas()).extracting(PlanificadorRutas.EntregaAPlanificar::id).containsExactly(medrano.id());
+        assertThat(desdeMozart.deposito()).isEqualTo(new PlanificadorRutas.Ubicacion(Deposito.MOZART.latitud(), Deposito.MOZART.longitud()));
+        assertThat(desdeMozart.camiones()).extracting(PlanificadorRutas.CamionDisponible::id).containsExactly(deMozart.id());
+    }
+
+    @Test
+    void laFlotaRegistraCadaCamionEnSuDepositoYPermiteMudarlo() {
+        GestionarFlota flota = new GestionarFlota(camiones);
+
+        Camion nuevo = flota.registrar("AD789EF", 20, 3, 3500, Deposito.MOZART);
+        assertThat(nuevo.deposito()).isEqualTo(Deposito.MOZART);
+
+        flota.actualizar(nuevo.id(), 20, 3, 3500, true, Deposito.MEDRANO);
+        assertThat(camiones.buscar(nuevo.id())).get().extracting(Camion::deposito).isEqualTo(Deposito.MEDRANO);
+    }
+
+    @Test
+    void unDepositoSinCamionesDejaSusEntregasEnEsperaYElOtroSePlanificaIgual() {
+        Entrega medrano = entregaDesde(Deposito.MEDRANO);
+        Entrega mozart = entregaDesde(Deposito.MOZART); // en el Campus no hay ningún camión
+        entregas.guardar(medrano);
+        entregas.guardar(mozart);
+
+        assertThat(planificar().ejecutar()).isEqualTo(1);
+
+        assertThat(medrano.estado()).isEqualTo(EstadoEntrega.EN_PLANIFICACION);
+        assertThat(mozart.estado()).as("espera a que el depósito tenga un camión").isEqualTo(EstadoEntrega.PENDIENTE);
+    }
+
+    private PlanificadorRutas.Pedido pedidoCon(Entrega e) {
+        return pedidos.stream().filter(p -> p.entregas().stream().anyMatch(x -> x.id().equals(e.id())))
+                .findFirst().orElseThrow();
     }
 
     @Test
@@ -189,7 +240,7 @@ class CasosDeUsoLogisticaTest {
         Entrega e = entrega(UUID.randomUUID());
         entregas.guardar(e);
         PlanificarRutas conFalla = new PlanificarRutas(entregas, camiones, solicitudes,
-                p -> { throw new IllegalStateException("timeout"); }, new PlanificadorRutas.Ubicacion(0, 0), reloj);
+                p -> { throw new IllegalStateException("timeout"); }, reloj);
 
         assertThatThrownBy(conFalla::ejecutar).isInstanceOf(IllegalStateException.class);
         assertThat(e.estado()).isEqualTo(EstadoEntrega.PENDIENTE);

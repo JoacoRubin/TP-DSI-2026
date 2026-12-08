@@ -1,5 +1,6 @@
 package ar.utn.donatrack.donaciones.donaciones.domain;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import ar.utn.donatrack.donaciones.compartido.domain.Textos;
 
@@ -29,6 +30,8 @@ public class Donacion {
     private final List<Bien> bienes;
     private final double pesoKg;
     private final double volumenM3;
+    /** Depósito donde se recibió y donde espera hasta que sale el camión. */
+    private final Deposito deposito;
     private EstadoDonacion estado;
     private UUID necesidadId;
     private UUID entidadId;
@@ -39,8 +42,8 @@ public class Donacion {
 
     public Donacion(UUID id, UUID cargaId, UUID donanteId, String descripcionGeneral, UUID subcategoriaId,
                     String subcategoriaNombre, String categoriaNombre, String unidad, LocalDate fechaVencimiento,
-                    EstadoUso estadoUso, List<Bien> bienes, double pesoKg, double volumenM3, EstadoDonacion estado,
-                    UUID necesidadId, UUID entidadId, String patenteEntrega, Instant entregadaEn, Instant registradaEn,
+                    EstadoUso estadoUso, List<Bien> bienes, double pesoKg, double volumenM3, Deposito deposito,
+                    EstadoDonacion estado, UUID necesidadId, UUID entidadId, String patenteEntrega, Instant entregadaEn, Instant registradaEn,
                     List<CambioEstado> historial) {
         this.id = Objects.requireNonNull(id);
         this.cargaId = cargaId;
@@ -58,6 +61,7 @@ public class Donacion {
         this.bienes = List.copyOf(bienes);
         this.pesoKg = pesoKg;
         this.volumenM3 = volumenM3;
+        this.deposito = Deposito.oHistorico(deposito);
         this.estado = Objects.requireNonNull(estado);
         this.necesidadId = necesidadId;
         this.entidadId = entidadId;
@@ -71,8 +75,17 @@ public class Donacion {
                                      UUID subcategoriaId, String subcategoriaNombre, String categoriaNombre,
                                      String unidad, LocalDate fechaVencimiento, EstadoUso estadoUso, List<Bien> bienes,
                                      double pesoKg, double volumenM3, String responsable, Instant ahora) {
+        return registrar(id, cargaId, donanteId, descripcionGeneral, subcategoriaId, subcategoriaNombre, categoriaNombre,
+                unidad, fechaVencimiento, estadoUso, bienes, pesoKg, volumenM3, Deposito.HISTORICO, responsable, ahora);
+    }
+
+    public static Donacion registrar(UUID id, UUID cargaId, UUID donanteId, String descripcionGeneral,
+                                     UUID subcategoriaId, String subcategoriaNombre, String categoriaNombre,
+                                     String unidad, LocalDate fechaVencimiento, EstadoUso estadoUso, List<Bien> bienes,
+                                     double pesoKg, double volumenM3, Deposito deposito, String responsable,
+                                     Instant ahora) {
         Donacion d = new Donacion(id, cargaId, donanteId, descripcionGeneral, subcategoriaId, subcategoriaNombre,
-                categoriaNombre, unidad, fechaVencimiento, estadoUso, bienes, pesoKg, volumenM3,
+                categoriaNombre, unidad, fechaVencimiento, estadoUso, bienes, pesoKg, volumenM3, deposito,
                 EstadoDonacion.EN_DEPOSITO, null, null, null, null, ahora, List.of());
         d.historial.add(new CambioEstado(null, EstadoDonacion.EN_DEPOSITO, ahora, responsable, "Ingreso al depósito"));
         return d;
@@ -172,6 +185,7 @@ public class Donacion {
     public List<Bien> bienes() { return bienes; }
     public double pesoKg() { return pesoKg; }
     public double volumenM3() { return volumenM3; }
+    public Deposito deposito() { return deposito; }
     public EstadoDonacion estado() { return estado; }
     public UUID necesidadId() { return necesidadId; }
     public UUID entidadId() { return entidadId; }

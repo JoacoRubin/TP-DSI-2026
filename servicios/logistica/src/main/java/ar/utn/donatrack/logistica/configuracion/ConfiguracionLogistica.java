@@ -49,12 +49,6 @@ public class ConfiguracionLogistica {
     }
 
     @Bean
-    PlanificadorRutas.Ubicacion deposito(@Value("${donatrack.logistica.deposito.latitud}") double lat,
-                                         @Value("${donatrack.logistica.deposito.longitud}") double lng) {
-        return new PlanificadorRutas.Ubicacion(lat, lng);
-    }
-
-    @Bean
     CrearEntrega crearEntrega(EntregaRepositorio e, Clock reloj) {
         return new CrearEntrega(e, reloj);
     }
@@ -91,8 +85,8 @@ public class ConfiguracionLogistica {
 
     @Bean
     PlanificarRutas planificarRutas(EntregaRepositorio e, CamionRepositorio c, SolicitudPlanificacionRepositorio s,
-                                    PlanificadorRutas p, PlanificadorRutas.Ubicacion deposito, Clock reloj) {
-        return new PlanificarRutas(e, c, s, p, deposito, reloj);
+                                    PlanificadorRutas p, Clock reloj) {
+        return new PlanificarRutas(e, c, s, p, reloj);
     }
 
     @Bean

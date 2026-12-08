@@ -1,5 +1,6 @@
 package ar.utn.donatrack.logistica.entregas.domain;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import ar.utn.donatrack.logistica.flota.domain.Camion;
 
@@ -18,6 +19,8 @@ public class Entrega {
     private final String donanteNombre;
     private final UUID entidadId;
     private final Destino destino;
+    /** Depósito donde está la donación: de ahí sale el camión. */
+    private final Deposito deposito;
     private final DetalleDonacion detalle;
     private final double pesoKg;
     private final double volumenM3;
@@ -32,7 +35,7 @@ public class Entrega {
     private final List<RegistroEstado> historial;
 
     public Entrega(UUID id, UUID donacionId, UUID donanteId, String donanteNombre, UUID entidadId, Destino destino,
-                   DetalleDonacion detalle, double pesoKg, double volumenM3, EstadoEntrega estado, UUID rutaId,
+                   Deposito deposito, DetalleDonacion detalle, double pesoKg, double volumenM3, EstadoEntrega estado, UUID rutaId,
                    UUID camionId, String patente, List<String> fotos, String motivoNoRecepcion, Instant entregadaEn,
                    Instant creadaEn, List<RegistroEstado> historial) {
         this.id = Objects.requireNonNull(id);
@@ -41,6 +44,7 @@ public class Entrega {
         this.donanteNombre = donanteNombre;
         this.entidadId = Objects.requireNonNull(entidadId);
         this.destino = Objects.requireNonNull(destino);
+        this.deposito = Deposito.oHistorico(deposito);
         this.detalle = detalle;
         this.pesoKg = pesoKg;
         this.volumenM3 = volumenM3;
@@ -57,7 +61,14 @@ public class Entrega {
 
     public static Entrega nueva(UUID id, UUID donacionId, UUID donanteId, String donanteNombre, UUID entidadId,
                                 Destino destino, DetalleDonacion detalle, double pesoKg, double volumenM3, Instant ahora) {
-        Entrega e = new Entrega(id, donacionId, donanteId, donanteNombre, entidadId, destino, detalle,
+        return nueva(id, donacionId, donanteId, donanteNombre, entidadId, destino, detalle, pesoKg, volumenM3,
+                Deposito.HISTORICO, ahora);
+    }
+
+    public static Entrega nueva(UUID id, UUID donacionId, UUID donanteId, String donanteNombre, UUID entidadId,
+                                Destino destino, DetalleDonacion detalle, double pesoKg, double volumenM3,
+                                Deposito deposito, Instant ahora) {
+        Entrega e = new Entrega(id, donacionId, donanteId, donanteNombre, entidadId, destino, deposito, detalle,
                 Math.max(pesoKg, 0.1), Math.max(volumenM3, 0.001), EstadoEntrega.PENDIENTE, null, null, null,
                 List.of(), null, null, ahora, List.of());
         e.historial.add(new RegistroEstado(EstadoEntrega.PENDIENTE, ahora, "Asignación recibida de Donaciones"));
@@ -135,6 +146,7 @@ public class Entrega {
     public String donanteNombre() { return donanteNombre; }
     public UUID entidadId() { return entidadId; }
     public Destino destino() { return destino; }
+    public Deposito deposito() { return deposito; }
     public DetalleDonacion detalle() { return detalle; }
     public double pesoKg() { return pesoKg; }
     public double volumenM3() { return volumenM3; }

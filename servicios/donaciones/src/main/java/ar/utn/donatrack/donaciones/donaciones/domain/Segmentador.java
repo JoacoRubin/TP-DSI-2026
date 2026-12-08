@@ -54,7 +54,7 @@ public class Segmentador {
             double volumen = bienes.stream().mapToDouble(b -> b.volumenM3() != null ? b.volumenM3() : b.cantidad() * M3_POR_UNIDAD).sum();
             resultado.add(Donacion.registrar(UUID.randomUUID(), cargaId, carga.donanteId(), carga.descripcionGeneral(),
                     sub.id(), sub.nombre(), categoria.nombre(), clave.unidad(), clave.vencimiento(), clave.estadoUso(),
-                    bienesDonacion, peso, volumen, responsable, ahora));
+                    bienesDonacion, peso, volumen, carga.deposito(), responsable, ahora));
         });
         return resultado;
     }

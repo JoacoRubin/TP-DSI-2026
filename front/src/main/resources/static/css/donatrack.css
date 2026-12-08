@@ -51,7 +51,7 @@
 
 /* ----------------------------------------------------------------------------- base */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; } /* que el header fijo no tape el destino de un ancla */
 body {
   margin: 0; font-family: var(--f-familia); font-size: var(--f-base); line-height: 1.55;
   color: var(--c-texto); background: var(--c-fondo); display: flex; flex-direction: column; min-height: 100vh;

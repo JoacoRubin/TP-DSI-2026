@@ -3,51 +3,44 @@
       th:replace="~{fragmentos/layout :: pagina(titulo='Inicio', contenido=~{::main})}">
 <body>
 <main id="contenido" tabindex="-1">
+    <link rel="stylesheet" href="/css/portada.css">
+
+    <!-- Fondo decorativo de la portada: manchas de color difusas que flotan detrás del contenido. -->
+    <div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span><span class="a4"></span></div>
+    <div class="grano" aria-hidden="true"></div>
+
     <section class="portada" aria-labelledby="titulo-heroe">
         <div class="contenedor portada-grilla">
             <div>
-                <p class="portada-lugar">UTN Solidaria, depósito de Medrano 951</p>
+                <p class="portada-lugar" th:if="${#lists.isEmpty(depositos)}">UTN Solidaria · UTN FRBA</p>
+                <p class="portada-lugar" th:unless="${#lists.isEmpty(depositos)}"
+                   th:text="'UTN Solidaria · ' + ${#strings.listJoin(depositos.![nombre], ' y ')}">UTN Solidaria</p>
                 <h1 id="titulo-heroe">Cada donación, con nombre, recorrido y destino.</h1>
-                <p class="portada-bajada">Registramos cada cosa que llega al depósito, la asignamos a la entidad que la necesita
-                    y te mostramos el camión que la lleva. Cuando la reciben, te llega la constancia con fotos.</p>
+                <p class="portada-bajada">Registramos cada cosa que llega a nuestros depósitos, la asignamos a la entidad que la
+                    necesita y te mostramos el camión que la lleva. Cuando la reciben, te llega la constancia con fotos.</p>
                 <div class="fila">
-                    <a class="boton" href="/registro" sec:authorize="isAnonymous()">Quiero donar o recibir</a>
+                    <a class="boton" href="#simulador" th:unless="${#lists.isEmpty(depositos)}">Quiero donar</a>
+                    <a class="boton" href="/registro" sec:authorize="isAnonymous()" th:if="${#lists.isEmpty(depositos)}">Quiero donar o recibir</a>
                     <a class="boton secundario" href="/login" sec:authorize="isAnonymous()">Ya tengo cuenta</a>
-                    <a class="boton" sec:authorize="isAuthenticated()" href="/notificaciones">Ver mis novedades</a>
-                    <a class="boton secundario" href="/galeria">Ver entregas realizadas</a>
+                    <a class="boton secundario" sec:authorize="isAuthenticated()" href="/notificaciones">Ver mis novedades</a>
                 </div>
             </div>
 
-            <!-- La pieza central: el remito de la última entrega real (o, si no hubo, el recorrido vacío). -->
-            <th:block th:with="u=${#lists.isEmpty(destacadas) ? null : destacadas[0]}">
-                <article class="remito" th:if="${u != null}" aria-labelledby="titulo-remito">
-                    <header class="remito-cabeza">
-                        <h2 id="titulo-remito">Última entrega</h2>
-                        <span class="remito-numero" th:if="${u.id != null and #strings.length(u.id) > 28}"
-                              th:text="'N.º ' + ${#strings.toUpperCase(#strings.substring(u.id, 28))}"></span>
-                    </header>
-                    <div class="remito-foto">
-                        <img th:if="${u.fotos != null and !#lists.isEmpty(u.fotos)}"
-                             th:src="@{/fotos/logistica/{n}(n=${#strings.substringAfter(u.fotos[0], '/api/fotos/')})}"
-                             th:alt="'Foto de la entrega de ' + ${u.descripcion} + ' a ' + ${u.entidadNombre}" width="420" height="236">
-                        <p class="remito-sello" th:text="'Entregada el ' + ${@fmt.fecha(u.entregadaEn)}">Entregada</p>
-                    </div>
-                    <dl class="remito-datos">
-                        <dt>Contenido</dt><dd th:text="${u.descripcion}">Donación</dd>
-                        <dt>Destino</dt><dd th:text="${u.entidadNombre}">Entidad</dd>
-                    </dl>
-                    <ol class="recorrido" aria-label="Recorrido de la donación">
-                        <li>Donante</li><li>Depósito</li><li>Camión</li><li>Entidad</li>
-                    </ol>
-                </article>
-                <article class="remito remito-vacio" th:if="${u == null}" aria-labelledby="titulo-remito-vacio">
-                    <header class="remito-cabeza"><h2 id="titulo-remito-vacio">Próxima entrega</h2></header>
-                    <p>Este mes todavía no salió ningún camión. La primera donación que llegue al depósito arranca el recorrido.</p>
-                    <ol class="recorrido" aria-label="Recorrido de una donación">
-                        <li>Donante</li><li>Depósito</li><li>Camión</li><li>Entidad</li>
-                    </ol>
-                </article>
-            </th:block>
+            <!-- Flujo animado: donantes → depósitos reales → entidades. Decorativo: el texto de al lado dice lo mismo. -->
+            <figure class="flujo" th:unless="${#lists.isEmpty(depositos)}" aria-labelledby="flujo-texto">
+                <canvas id="flujo-lienzo" aria-hidden="true"></canvas>
+                <div class="flujo-globo" id="flujo-globo" aria-hidden="true"></div>
+                <ul class="flujo-depositos" aria-hidden="true">
+                    <li th:each="d : ${depositos}" th:attr="data-deposito=${d.codigo}, data-nombre=${d.nombre}, data-barrio=${d.barrio}"></li>
+                </ul>
+                <figcaption id="flujo-texto" class="flujo-pie">
+                    <span><i class="punto donante"></i>Donantes</span>
+                    <span><i class="punto deposito"></i>Depósitos</span>
+                    <span><i class="punto entidad"></i>Entidades</span>
+                    <span class="sr-only">Las donaciones llegan a uno de los depósitos y desde ahí salen en camión hacia las entidades.</span>
+                </figcaption>
+            </figure>
+            <th:block th:if="${#lists.isEmpty(depositos)}" th:insert="~{publico/inicio :: ultimaEntrega}"></th:block>
         </div>
     </section>
 
@@ -58,12 +51,88 @@
             Desde que empezamos, <strong th:text="${entregadasTotal}">0</strong> entregas.
         </p>
 
+        <!-- Simulador ilustrativo: no registra nada. La donación la registra el equipo cuando la recibe en el depósito. -->
+        <section class="seccion" id="simulador" aria-labelledby="titulo-simulador" th:unless="${#lists.isEmpty(depositos)}">
+            <div class="seccion-cabeza">
+                <h2 id="titulo-simulador">Traela a una de nuestras sedes</h2>
+            </div>
+            <p class="suave">Elegí qué traés y a qué sede de la UTN FRBA, y mirá cómo llega. Cuando la recibimos, la registramos a tu nombre.</p>
+            <div class="simulador">
+                <div class="simulador-opciones">
+                    <fieldset th:unless="${#lists.isEmpty(categorias)}">
+                        <legend>¿Qué traés?</legend>
+                        <div class="chips" role="radiogroup" aria-label="Categoría">
+                            <button type="button" class="chip-cat" role="radio" th:each="c, i : ${categorias}"
+                                    th:attr="data-categoria=${c}, data-color=${i.index}, aria-checked=${i.first}" th:text="${c}">Categoría</button>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>¿A qué sede?</legend>
+                        <div class="opciones-sede" role="radiogroup" aria-label="Sede">
+                            <button type="button" class="op-sede" role="radio" th:each="d, i : ${depositos}"
+                                    th:attr="data-deposito=${d.codigo}, aria-checked=${i.first}">
+                                <b th:text="${d.nombre}">Sede</b>
+                                <span th:text="${d.direccion} + ' · ' + ${d.barrio}">Dirección</span>
+                            </button>
+                        </div>
+                    </fieldset>
+                    <button type="button" class="boton boton-grande" id="llevar">Llevarla <span aria-hidden="true">→</span></button>
+                </div>
+
+                <div class="escena" id="escena" th:attr="data-sede=${depositos[0].codigo}">
+                    <iframe th:each="d, i : ${depositos}" th:if="${d.vistaCalle != null}" class="vista-sede"
+                            th:classappend="${i.first} ? 'activa'" th:attr="data-deposito=${d.codigo}" th:src="${d.vistaCalle}"
+                            th:title="'Vista de la calle de la sede ' + ${d.nombre} + ' de la UTN FRBA'"
+                            loading="lazy" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe>
+                    <div class="velo" aria-hidden="true"></div>
+                    <div class="cartel-sede" aria-hidden="true">
+                        <b id="cartel-nombre" th:text="'DEPÓSITO ' + ${#strings.toUpperCase(depositos[0].nombre)}">DEPÓSITO</b>
+                        <span id="cartel-barrio" th:text="'UTN FRBA · ' + ${#strings.toUpperCase(depositos[0].barrio)}">UTN FRBA</span>
+                    </div>
+                    <div class="faros" aria-hidden="true"></div>
+                    <div class="calle" aria-hidden="true"><div class="franjas"></div></div>
+                    <div class="auto" id="auto" aria-hidden="true">
+                        <svg viewBox="0 0 190 96" width="190" height="96">
+                            <g class="caja-auto"><rect x="62" y="2" width="44" height="30" rx="4" id="caja-color" fill="#f5b800" stroke="#1c2430" stroke-width="2.5"/>
+                                <path d="M62 14h44M84 2v30" stroke="#1c2430" stroke-width="2" opacity=".35"/></g>
+                            <path d="M14 66 L22 46 Q26 38 36 38 L120 38 Q132 38 142 48 L158 60 Q176 62 180 70 L180 76 Q180 80 176 80 L14 80 Q8 80 8 74 Z" fill="#0b4a8b" stroke="#1c2430" stroke-width="2.5"/>
+                            <path d="M40 44 L72 44 L72 58 L32 58 Z M80 44 L118 44 Q128 44 136 54 L138 58 L80 58 Z" fill="#dce8f6" stroke="#1c2430" stroke-width="2"/>
+                            <rect x="170" y="66" width="10" height="6" rx="2" fill="#f5b800"/>
+                            <rect x="8" y="66" width="8" height="6" rx="2" fill="#b91c1c"/>
+                            <g class="rueda"><circle cx="48" cy="80" r="14" fill="#1c2430"/><circle cx="48" cy="80" r="6" fill="#e5e7eb"/><path d="M48 68v24M36 80h24" stroke="#4b5563" stroke-width="2"/></g>
+                            <g class="rueda"><circle cx="146" cy="80" r="14" fill="#1c2430"/><circle cx="146" cy="80" r="6" fill="#e5e7eb"/><path d="M146 68v24M134 80h24" stroke="#4b5563" stroke-width="2"/></g>
+                        </svg>
+                    </div>
+                    <canvas id="confeti" aria-hidden="true"></canvas>
+
+                    <div class="te-esperamos" id="te-esperamos" role="status" aria-live="polite" hidden>
+                        <h3>¡Te esperamos en <span id="espera-sede">la sede</span>!</h3>
+                        <p class="mb-0"><span id="espera-direccion"></span>. Traé lo que quieras donar: el equipo lo registra a tu
+                            nombre y te avisamos a qué entidad va.</p>
+                        <div class="fila">
+                            <a class="boton" href="/registro" sec:authorize="isAnonymous()">Crear mi cuenta</a>
+                            <a class="boton secundario" href="/login" sec:authorize="isAnonymous()">Ya tengo cuenta</a>
+                            <a class="boton" href="/donante/donaciones" sec:authorize="hasRole('DONANTE')">Ver mis donaciones</a>
+                            <button type="button" class="boton fantasma" id="otra-vez">Probar otra vez</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="suave chico mt-4">Vista de la calle: Google Street View.</p>
+            <ul hidden>
+                <li th:each="d : ${depositos}" class="dato-sede" th:attr="data-deposito=${d.codigo}, data-nombre=${d.nombre},
+                    data-barrio=${d.barrio}, data-direccion=${d.direccion}"></li>
+            </ul>
+        </section>
+
         <section class="seccion" aria-labelledby="titulo-como">
             <h2 id="titulo-como">Cómo llega tu donación</h2>
             <ol class="circuito">
                 <li>
-                    <h3>La traés al depósito</h3>
-                    <p>Medrano 951. Si no tenés cuenta, te la creamos ahí mismo.</p>
+                    <h3>La traés a una sede</h3>
+                    <p th:if="${#lists.isEmpty(depositos)}">Si no tenés cuenta, te la creamos ahí mismo.</p>
+                    <p th:unless="${#lists.isEmpty(depositos)}"
+                       th:text="${#strings.listJoin(depositos.![direccion], ' o ')} + '. Si no tenés cuenta, te la creamos ahí mismo.'">Sede</p>
                 </li>
                 <li>
                     <h3>La asignamos</h3>
@@ -71,7 +140,7 @@
                 </li>
                 <li>
                     <h3>Sale en el camión</h3>
-                    <p>El día de la entrega seguís el recorrido en el mapa, en tiempo real.</p>
+                    <p>Desde la sede donde la dejaste. El día de la entrega seguís el recorrido en el mapa, en tiempo real.</p>
                 </li>
                 <li>
                     <h3>La reciben</h3>
@@ -85,6 +154,9 @@
                 <h2 id="titulo-destacadas">Entregas de los últimos 30 días</h2>
                 <a href="/mapa">Ver todas en el mapa</a>
             </div>
+            <div class="entregas-con-remito" th:unless="${#lists.isEmpty(depositos)}">
+                <th:block th:insert="~{publico/inicio :: ultimaEntrega}"></th:block>
+            </div>
             <div class="entregas" th:unless="${#lists.isEmpty(destacadas)}">
                 <figure th:each="e : ${destacadas}">
                     <img th:if="${e.fotos != null and !#lists.isEmpty(e.fotos)}"
@@ -94,6 +166,7 @@
                     <figcaption>
                         <strong th:text="${e.descripcion}">Donación</strong>
                         <span>Para <span th:text="${e.entidadNombre}"></span>, el <span th:text="${@fmt.fecha(e.entregadaEn)}"></span></span>
+                        <span class="chico suave" th:if="${e['depositoNombre'] != null}" th:text="'Salió de ' + ${e['depositoNombre']}"></span>
                     </figcaption>
                 </figure>
             </div>
@@ -149,6 +222,42 @@
             </div>
         </section>
     </div>
+
+    <!-- El remito de la última entrega real (o, si no hubo, el recorrido vacío). Se define acá y se inserta arriba. -->
+    <div th:remove="all">
+    <th:block th:fragment="ultimaEntrega" th:with="u=${#lists.isEmpty(destacadas) ? null : destacadas[0]}">
+        <article class="remito" th:if="${u != null}" aria-labelledby="titulo-remito">
+            <header class="remito-cabeza">
+                <h2 id="titulo-remito">Última entrega</h2>
+                <span class="remito-numero" th:if="${u.id != null and #strings.length(u.id) > 28}"
+                      th:text="'N.º ' + ${#strings.toUpperCase(#strings.substring(u.id, 28))}"></span>
+            </header>
+            <div class="remito-foto">
+                <img th:if="${u.fotos != null and !#lists.isEmpty(u.fotos)}"
+                     th:src="@{/fotos/logistica/{n}(n=${#strings.substringAfter(u.fotos[0], '/api/fotos/')})}"
+                     th:alt="'Foto de la entrega de ' + ${u.descripcion} + ' a ' + ${u.entidadNombre}" width="420" height="236">
+                <p class="remito-sello" th:text="'Entregada el ' + ${@fmt.fecha(u.entregadaEn)}">Entregada</p>
+            </div>
+            <dl class="remito-datos">
+                <dt>Contenido</dt><dd th:text="${u.descripcion}">Donación</dd>
+                <dt>Destino</dt><dd th:text="${u.entidadNombre}">Entidad</dd>
+                <th:block th:if="${u['depositoNombre'] != null}"><dt>Salió de</dt><dd th:text="${u['depositoNombre']}">Sede</dd></th:block>
+            </dl>
+            <ol class="recorrido" aria-label="Recorrido de la donación">
+                <li>Donante</li><li>Depósito</li><li>Camión</li><li>Entidad</li>
+            </ol>
+        </article>
+        <article class="remito remito-vacio" th:if="${u == null}" aria-labelledby="titulo-remito-vacio">
+            <header class="remito-cabeza"><h2 id="titulo-remito-vacio">Próxima entrega</h2></header>
+            <p>Este mes todavía no salió ningún camión. La primera donación que llegue a una sede arranca el recorrido.</p>
+            <ol class="recorrido" aria-label="Recorrido de una donación">
+                <li>Donante</li><li>Depósito</li><li>Camión</li><li>Entidad</li>
+            </ol>
+        </article>
+    </th:block>
+    </div>
+
+    <script th:attr="nonce=${cspNonce}" src="/js/portada.js" defer></script>
 </main>
 </body>
 </html>

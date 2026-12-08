@@ -3,6 +3,7 @@ package ar.utn.donatrack.front.publico;
 import ar.utn.donatrack.front.api.Apis;
 import ar.utn.donatrack.front.api.ClienteApi;
 import ar.utn.donatrack.front.api.ServicioNoDisponible;
+import ar.utn.donatrack.front.web.CatalogoDepositos;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.MediaTypeFactory;
@@ -21,9 +22,11 @@ import java.util.Map;
 class PublicoController {
 
     private final Apis apis;
+    private final CatalogoDepositos depositos;
 
-    PublicoController(Apis apis) {
+    PublicoController(Apis apis, CatalogoDepositos depositos) {
         this.apis = apis;
+        this.depositos = depositos;
     }
 
     private List<Map<String, Object>> entregasPublicas(int dias, int limite) {
@@ -44,6 +47,15 @@ class PublicoController {
         }
     }
 
+    /** Nombres del catálogo real (público en Donaciones) para el simulador; vacío si no responde. */
+    private List<String> categorias() {
+        try {
+            return apis.donaciones().lista("/api/categorias").stream().map(c -> String.valueOf(c.get("nombre"))).toList();
+        } catch (RuntimeException e) {
+            return List.of();
+        }
+    }
+
     /** Más marcadores degradan el mapa en el navegador; se muestran las más recientes. */
     static final int MAXIMO_EN_MAPA = 500;
 
@@ -51,6 +63,8 @@ class PublicoController {
     String inicio(Model model) {
         // Antes: se traían hasta 200 entregas y se contaban; con más de 200 en el mes la cifra mentía.
         model.addAttribute("destacadas", entregasPublicas(30, 6));
+        model.addAttribute("depositos", depositos.todos());
+        model.addAttribute("categorias", categorias());
         Map<String, Object> mes = resumen(30);
         model.addAttribute("entregadasMes", mes.getOrDefault("entregadas", "–"));
         model.addAttribute("entidadesMes", mes.getOrDefault("entidades", "–"));

@@ -81,7 +81,8 @@ public class ConfirmarAsignacion {
         logistica.solicitarEntrega(new ServicioLogistica.SolicitudEntrega(d.id(), donante.id(), donante.nombreVisible(),
                 entidad.id(), entidad.razonSocial(), entidad.direccion().formateada(),
                 entidad.direccion().coordenadas().latitud(), entidad.direccion().coordenadas().longitud(),
-                d.descripcionCorta(), d.subcategoriaNombre(), d.cantidadTotal(), d.unidad(), d.pesoKg(), d.volumenM3()));
+                d.descripcionCorta(), d.subcategoriaNombre(), d.cantidadTotal(), d.unidad(), d.pesoKg(), d.volumenM3(),
+                d.deposito()));
 
         notificador.notificar(entidad.comoDestinatario(), "Se te asignó una donación",
                 "Recibirás " + d.descripcionCorta() + " para tu necesidad \"" + n.descripcion() + "\". "

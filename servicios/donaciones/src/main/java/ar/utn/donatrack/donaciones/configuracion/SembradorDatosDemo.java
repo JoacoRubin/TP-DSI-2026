@@ -188,14 +188,14 @@ class SembradorDatosDemo implements ApplicationRunner {
                         "Venció antes de poder asignarse"));
         return new Donacion(d.id(), d.cargaId(), d.donanteId(), "Donación de " + d.categoria().toLowerCase(),
                 sub(d.subcategoria()).id(), d.subcategoria(), d.categoria(), d.unidad(), vencimiento(d), estadoUso(d, c),
-                List.of(bien(d)), d.cantidad() * 0.5, d.cantidad() * 0.01,
+                List.of(bien(d)), d.cantidad() * 0.5, d.cantidad() * 0.01, d.deposito(),
                 EstadoDonacion.VENCIDA, null, null, null, null, registrada, historial);
     }
 
     private Donacion enDeposito(DonacionDemo d, Catalogo c) {
         return Donacion.registrar(d.id(), d.cargaId(), d.donanteId(), "Donación de " + d.categoria().toLowerCase(),
                 sub(d.subcategoria()).id(), d.subcategoria(), d.categoria(), d.unidad(), vencimiento(d), estadoUso(d, c),
-                List.of(bien(d)), d.cantidad() * 0.5, d.cantidad() * 0.01,
+                List.of(bien(d)), d.cantidad() * 0.5, d.cantidad() * 0.01, d.deposito(),
                 ADMIN_EMAIL, d.registradaEn(reloj));
     }
 
@@ -210,7 +210,7 @@ class SembradorDatosDemo implements ApplicationRunner {
                 new CambioEstado(EstadoDonacion.EN_TRASLADO, EstadoDonacion.ENTREGADA, entregada, "entidad", "Recepción confirmada"));
         return new Donacion(d.id(), d.cargaId(), d.donanteId(), "Donación de " + d.categoria().toLowerCase(),
                 sub(d.subcategoria()).id(), d.subcategoria(), d.categoria(), d.unidad(), vencimiento(d), estadoUso(d, c),
-                List.of(bien(d)), d.cantidad() * 0.5, d.cantidad() * 0.01,
+                List.of(bien(d)), d.cantidad() * 0.5, d.cantidad() * 0.01, d.deposito(),
                 EstadoDonacion.ENTREGADA, null, d.entregadaA(), d.patente(), entregada, registrada, historial);
     }
 }

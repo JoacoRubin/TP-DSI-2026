@@ -22,6 +22,11 @@
                                 <input th:id="'a-' + ${c.id}" name="alturaM" type="number" step="0.1" min="0.1" th:value="${c.alturaM}" required></div>
                             <div class="campo"><label th:for="'k-' + ${c.id}">Carga (kg)</label>
                                 <input th:id="'k-' + ${c.id}" name="cargaKg" type="number" step="1" min="1" th:value="${c.cargaKg}" required></div>
+                            <div class="campo" th:unless="${#lists.isEmpty(depositos)}"><label th:for="'d-' + ${c.id}">Sale del depósito</label>
+                                <select th:id="'d-' + ${c.id}" name="deposito">
+                                    <option th:each="d : ${depositos}" th:value="${d.codigo}" th:text="${d.nombre}"
+                                            th:selected="${d.codigo == c.deposito}"></option>
+                                </select></div>
                         </div>
                         <div class="fila-entre">
                             <label class="check"><input type="checkbox" name="activo" th:checked="${c.activo}"> Disponible para rutas</label>
@@ -43,6 +48,11 @@
                         <input id="alturaM" name="alturaM" type="number" step="0.1" min="0.1" required></div>
                     <div class="campo"><label for="cargaKg" class="obligatorio">Capacidad de carga (kg)</label>
                         <input id="cargaKg" name="cargaKg" type="number" step="1" min="1" required></div>
+                    <div class="campo" th:unless="${#lists.isEmpty(depositos)}"><label for="deposito" class="obligatorio">Sale del depósito</label>
+                        <select id="deposito" name="deposito" required aria-describedby="deposito-ayuda">
+                            <option th:each="d : ${depositos}" th:value="${d.codigo}" th:text="${d.nombre} + ' · ' + ${d.barrio}"></option>
+                        </select>
+                        <span id="deposito-ayuda" class="ayuda">Las rutas de este camión arrancan en ese depósito y sólo llevan lo que está ahí.</span></div>
                     <input type="hidden" name="activo" value="on">
                     <button class="boton" type="submit" style="width:100%">Registrar camión</button>
                 </form>
