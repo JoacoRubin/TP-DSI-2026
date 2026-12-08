@@ -13,7 +13,7 @@ parcial · ❌ no implementado (decisión explícita, ver
 
 | # | Requerimiento | Implementación | Evidencia | Estado |
 |---|---|---|---|---|
-| 1 | Gestión de personas donantes | `donaciones/donantes` (humanas y jurídicas) | `DonanteTest` (7 reglas), `CasosDeUsoUsuariosTest`, `FormularioRegistroTest`; capturas 03 y 05 | ✅ |
+| 1 | Gestión de personas donantes | `donaciones/donantes` (humanas y jurídicas) | `DonanteTest` (9 reglas), `CasosDeUsoUsuariosTest`, `FormularioRegistroTest`; capturas 03 y 05 | ✅ |
 | 2 | Gestión de donaciones resultantes | `donaciones/donaciones` (`Segmentador`, `Donacion`) | `SegmentadorTest` (ejemplos Arcos Plateados y planta de pastas), `DonacionEstadosTest`, `DonacionesApiIntegracionTest.flujoCompleto_registrarCargaSegmentarConsultarYVencer`; captura 05 | ✅ |
 | 3 | Entidades beneficiarias y sus necesidades | `donaciones/beneficiarias` | `NecesidadTest` (parciales, recurrentes, baja), `AltaAntesDeCuentaRemotaJpaTest`; capturas 10 y 11 | ✅ |
 | 4 | Importación masiva de donantes en CSV | `donaciones/importacion` | `FormatoCsvDonantesTest`, `ProcesarImportacionTest.veinteMilFilasSeProcesanEnLotesSinConsultasFilaPorFila`, `ImportacionesInconclusasTest`, `ProcesadorImportacionAsincronicoTest`; archivo `docs/datos/donantes-20000.csv`; captura 15 | ✅ |
@@ -156,6 +156,19 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 5 | El front no enviaba Content-Security-Policy | CSP con un nonce por pedido: sólo corren los scripts propios, Leaflet y los inline con el nonce; sin `unsafe-eval`. Concesión: estilos con `'unsafe-inline'` (las plantillas usan `style`) | `PoliticaDeContenidoTest`; **en un navegador limpio**: 9 páginas sin violaciones y un script inyectado bloqueado |
 | 6 | Swagger es público | **Decisión:** se mantiene para la entrega (documenta la API; cada endpoint sigue exigiendo su token) y se apaga con `SPRINGDOC_API_DOCS_ENABLED=false` / `SPRINGDOC_SWAGGER_UI_ENABLED=false` | `DocumentacionApiApagadaTest` |
 | 7 | Se aceptaba una necesidad de 2.000.000.000 unidades (y sumar lo comprometido desbordaba el `int`) | Tope de 1.000.000 unidades para necesidades y bienes, en el dominio | `NecesidadTest`, `BienTest`; en vivo |
+
+## Dos sedes: Medrano 951 y Campus Mozart 2300 (entrega final)
+
+| # | Comportamiento | Implementación | Prueba |
+|---|---|---|---|
+| 1 | Catálogo cerrado de depósitos; sin dato, Medrano | `Deposito` en `plataforma/contratos` | `DepositoTest` (3), `OutboxLogisticaTest.unMensajeEncoladoAntesDeLosDosDepositosSigueSiendoValido` |
+| 2 | La carga queda en la sede elegida y cada donación la hereda | `Segmentador`, `DonacionesController` | `SegmentadorTest.cadaDonacionQuedaEnElDepositoDondeEntroLaCarga`, `DonacionesApiIntegracionTest.laCargaQuedaEnElDepositoElegidoYUnDepositoInexistenteEsUn400`, `DepositosEnAdminTest.laCargaSeRegistraEnElDepositoElegido` |
+| 3 | Sin el catálogo (Logística caída) la carga se frena y lo avisa, en vez de ir a Medrano en silencio | `AdminController`, `admin/donacion-nueva.html` | `DepositosEnAdminTest.sinElCatalogoDeDepositosLaCargaQuedaFrenadaYLoAvisa`, `DepositosEnAdminTest.unaCargaSinDepositoNoSeRegistra` |
+| 4 | Cada camión pertenece a una sede y se puede mudar | `Camion`, `GestionarFlota` | `DominioLogisticaTest.cadaCamionTieneSuDepositoYPuedeMudarseAlOtro`, `CasosDeUsoLogisticaTest.laFlotaRegistraCadaCamionEnSuDepositoYPermiteMudarlo`, `DepositosEnAdminTest.elCamionSeRegistraEnSuDeposito` |
+| 5 | Cada sede se planifica desde su ubicación y con sus camiones; una sede sin camiones no frena a la otra | `PlanificarRutas` | `CasosDeUsoLogisticaTest.cadaDepositoSePlanificaDesdeSuUbicacionYConSusCamiones`, `CasosDeUsoLogisticaTest.unDepositoSinCamionesDejaSusEntregasEnEsperaYElOtroSePlanificaIgual`, `AlgoritmoTest.ordenaLasParadasPorCercaniaDesdeElDeposito` |
+| 6 | La ruta guarda su sede y el GPS simulado del chofer arranca ahí | `Ruta`, `Vistas.RutaVista`, `chofer/ruta.html` | `DominioLogisticaTest.unaRutaSaleDeLaSedeDeSuCamion`, `DominioLogisticaTest.unaRutaGuardadaAntesDeLasDosSedesSaleDeMedrano`, `PosicionConcurrenteMongoTest.laSedeDeLaRutaSobreviveAlGuardado`, `RutaVistaTest` |
+| 7 | La portada, la constancia y el catálogo público muestran las sedes | `PublicoController`, `CatalogoDepositos`, `GET /api/publico/depositos` | `PortadaDosSedesTest` (2), `DepositosPublicosTest`, `ComprobanteDonacionTest.laConstanciaDiceEnQueSedeSeRecibioLaDonacion` |
+| 8 | Datos demo repartidos entre las sedes, con un chofer por camión | `DatosDemo` | `HistoriaDemoTest.lasDonacionesSeRepartenEntreLosDosDepositosSegunElCamion`, `HistoriaDemoTest.cadaCamionDemoTieneSuChoferParaQueLasRutasDeLasDosSedesPuedanIniciarse`, `HistoriaDemoTest.lasSillasDelRecorridoDelReadmeEsperanEnMozart` |
 
 ## Prueba en Windows 11 + PowerShell 5.1 y tests nuevos (05/12/2026)
 

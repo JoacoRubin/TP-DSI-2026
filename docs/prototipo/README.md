@@ -13,7 +13,8 @@ Cuentas demo (cualquier contraseña): `ana@donatrack.org` (donante) y `comedor@d
 ## Qué es simulado
 
 - No hay servidor: la sesión, el registro, la activación por correo y el remito viven solo en la página.
-- El segundo depósito (Campus Mozart 2300) es una propuesta: la app hoy planifica rutas desde un único depósito.
+- Las dos sedes (Medrano 951 y Campus Mozart 2300) ya existen en la app: cada donación y cada camión pertenecen a una, y
+  las rutas se planifican por sede. El prototipo las muestra, pero no consulta la app.
 
 ## Créditos
 

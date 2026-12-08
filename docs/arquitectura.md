@@ -122,7 +122,7 @@ Nadie hace JOIN contra la base de otro. Las copias desnormalizadas se justifican
 |---|---|---|---|
 | `notificaciones.solicitudes` | Donaciones, Incentivos | Notificaciones | `SolicitudNotificacion` |
 | `donaciones.eventos-logistica` | Logística | Donaciones | `EntregaPlanificada`, `RutaIniciada`, `EntregaRealizada`, `EntregaNoSatisfactoria`, `EntregaReprogramada` |
-| `incentivos.eventos-donaciones` | Donaciones | Incentivos | `DonacionRegistrada`, `DonacionEntregada` |
+| `incentivos.eventos-donaciones` | Donaciones | Incentivos | `DonacionRegistrada`, `DonacionEntregada`, `DonanteActualizado` |
 
 * **Contratos** en el módulo `plataforma/contratos` (Java puro). El tipo viaja como identificador lógico (`_tipo=ruta.iniciada`), no como nombre de clase.
 * **Entrega "al menos una vez"** + **consumidores idempotentes** (cada caso de uso verifica el estado antes de transicionar; Notificaciones usa el id del mensaje).

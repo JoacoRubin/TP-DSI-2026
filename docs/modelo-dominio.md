@@ -78,6 +78,7 @@ class Donacion {
   double pesoKg
   double volumenM3
   EstadoDonacion estado
+  Deposito deposito
   UUID necesidadId
   UUID entidadId
   +asignarA(necesidad, entidad, responsable, Instant)
@@ -89,6 +90,14 @@ class Donacion {
   +marcarVencida(responsable, motivo, Instant)
   +cantidadTotal() int
 }
+class Deposito {
+  <<enumeration>>
+  MEDRANO · Medrano 951, Almagro
+  MOZART · Campus Mozart 2300, Villa Lugano
+  nombre; direccion; barrio; latitud; longitud
+  +oHistorico(Deposito)$ Deposito
+}
+Donacion ..> Deposito : se recibió en
 class Bien { <<value object>> String descripcion; int cantidad; String fotoUrl }
 class CambioEstado { <<value object>> desde; hasta; fecha; responsable; motivo }
 class EstadoDonacion {
@@ -159,7 +168,7 @@ class FormatoCsvDonantes { +desdeEncabezado(String)$; +parsear(String, int) Fila
 ```mermaid
 classDiagram
 direction LR
-class Camion { UUID id; String patente; double volumenM3; double alturaM; double cargaKg; boolean activo }
+class Camion { UUID id; String patente; double volumenM3; double alturaM; double cargaKg; boolean activo; Deposito deposito }
 class Entrega {
   <<aggregate root>>
   UUID id
@@ -171,6 +180,7 @@ class Entrega {
   double pesoKg
   double volumenM3
   EstadoEntrega estado
+  Deposito deposito
   UUID rutaId
   String patente
   List~String~ fotos
@@ -188,6 +198,7 @@ class Ruta {
   UUID id
   LocalDate fecha
   String patente
+  Deposito deposito
   EstadoRuta estado
   Posicion ultimaPosicion
   List~Posicion~ recorrido (≤300)
@@ -209,6 +220,12 @@ Ruta ..> Camion : camionId
 Entrega ..> Ruta : rutaId
 SolicitudPlanificacion ..> Entrega : entregaIds
 ```
+
+**Dos sedes.** `Deposito` es un catálogo cerrado del *shared kernel* (`plataforma/contratos`): Medrano 951 y Campus Mozart
+2300. Cada donación queda en la sede donde entró la carga, la entrega hereda esa sede y cada camión pertenece a una.
+`PlanificarRutas` agrupa las entregas pendientes por sede y sólo usa los camiones de esa sede; la ruta guarda de qué sede
+sale (de ahí arranca el recorrido). Un dato guardado antes de que existieran dos sedes llega sin el campo y se lee como
+Medrano (`Deposito.oHistorico`).
 
 ## 3. Servicio de Incentivos
 
@@ -410,6 +427,7 @@ erDiagram
         double peso_kg
         double volumen_m3
         varchar estado "índice"
+        varchar deposito "MEDRANO | MOZART; null = Medrano"
         uuid necesidad_id
         uuid entidad_id "índice (entidad, estado)"
         varchar patente_entrega
@@ -469,16 +487,16 @@ erDiagram
 ## 9. Modelo documental (Logística · MongoDB)
 
 ```text
-camiones                     { _id: UUID, patente (único), volumenM3, alturaM, cargaKg, activo }
+camiones                     { _id: UUID, patente (único), volumenM3, alturaM, cargaKg, activo, deposito }
 
 entregas                     { _id, donacionId (índice), donanteId, donanteNombre, entidadId (índice),
                                destino: { entidadNombre, direccion, latitud, longitud },     ← embebido / desnormalizado
                                detalle: { descripcion, subcategoria, cantidad, unidad },     ← embebido / desnormalizado
-                               pesoKg, volumenM3, estado (índice con creadaEn), rutaId (índice),
+                               pesoKg, volumenM3, deposito, estado (índice con creadaEn), rutaId (índice),
                                camionId, patente, fotos: [url], motivoNoRecepcion, entregadaEn,
                                historial: [ { estado, fecha, detalle } ] }
 
-rutas                        { _id, fecha, camionId, patente, estado,
+rutas                        { _id, fecha, camionId, patente, deposito, estado,
                                paradas: [ { orden, entidadId, destino: {...},
                                             entregas: [ { entregaId, donacionId, donanteId, descripcion } ] } ],
                                ultimaPosicion: { latitud, longitud, velocidadKmh, registradaEn },

@@ -67,7 +67,7 @@ Reemplacen "Integrante N" por los nombres. Cada speech tiene unas 430 palabras: 
 >
 > **Strategy.** El enunciado dice que hay que poder incorporar algoritmos de asignación nuevos. Lo que ve en pantalla es el matchmaking: hay dos algoritmos, uno por compatibilidad semántica y otro que prioriza a las entidades menos atendidas del trimestre. Los dos implementan la misma interfaz, `AlgoritmoMatchmaking`. Sumar un tercero es una clase nueva, y el motor no se toca. Eso es el principio abierto-cerrado. Usamos la misma idea para los canales de notificación: pasar del envío simulado a mail o WhatsApp real es configuración, no código.
 >
-> **State.** Una donación pasa por registrada, asignada, lista para entregar, en traslado y entregada. Cada estado sabe a cuáles puede pasar. Lo implementamos como una máquina de estados declarativa: una transición ilegal es imposible por construcción y cada cambio queda auditado. Es lo que ve en la línea de tiempo de la donación.
+> **State.** Una donación pasa por en depósito, asignada, lista para entregar, en traslado y entregada. Cada estado sabe a cuáles puede pasar. Lo implementamos como una máquina de estados declarativa: una transición ilegal es imposible por construcción y cada cambio queda auditado. Es lo que ve en la línea de tiempo de la donación.
 >
 > **Template Method.** Una necesidad puede ser extraordinaria, como "necesito cien frazadas", o recurrente, como "cincuenta litros de leche por mes". La clase base tiene el algoritmo común: comprometer, calcular lo pendiente, decidir si admite donaciones. Cada subclase redefine un solo paso, cómo cuenta lo recibido: acumulado o por período.
 >
