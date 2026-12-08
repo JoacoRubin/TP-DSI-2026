@@ -29,10 +29,20 @@ public final class DatosDemo {
     public static final UUID CAMION_2 = UUID.fromString("00000000-0000-0000-0000-0000000ca002");
     public static final String CAMION_2_PATENTE = "AF456DE";
 
+    public static final String CHOFER_MOZART_EMAIL = "chofer.mozart@donatrack.org";
+
+    /** Un chofer por camión demo: sin el de Mozart, las rutas de esa sede no se podían iniciar. */
+    public record ChoferDemo(String email, String nombre, String patente) {
+    }
+
+    public static final List<ChoferDemo> CHOFERES = List.of(
+            new ChoferDemo(CHOFER_EMAIL, "Carlos Chofer", CAMION_1_PATENTE),
+            new ChoferDemo(CHOFER_MOZART_EMAIL, "Marta Chofer", CAMION_2_PATENTE));
+
     public static final UUID DONANTE_ANA = UUID.fromString("00000000-0000-0000-0000-0000000d0001");
     /**
      * Los fideos de Ana: la donación que se asigna, viaja y se entrega en el recorrido de la presentación.
-     * La reparte siempre el camión 1 (Medrano), el del único chofer demo.
+     * La reparte siempre el camión 1 (Medrano), el de chofer@donatrack.org.
      */
     public static final UUID DONACION_RECORRIDO = UUID.fromString("00000000-0000-0000-0000-0000000f0011");
     public static final String DONANTE_ANA_EMAIL = "ana@donatrack.org";

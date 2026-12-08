@@ -68,7 +68,8 @@ ver [`docs/observabilidad.md`](docs/observabilidad.md).
 | Donante (persona humana) | `ana@donatrack.org` (y `martin`, `lucia`, `diego`, `valentina`, `javier`, `camila` @donatrack.org) | Mis donaciones con gráficos, seguimiento, **constancia de donación**, **incentivos** |
 | Donante (persona jurídica) | `contacto@arcosplateados.com` · `manosunidas@donatrack.org` · `laestrella@donatrack.org` | Donaciones de la oficina en mudanza, ONG y supermercado |
 | Entidad beneficiaria | `escuela10` · `comedor` · `hogar` · `merendero` · `biblioteca` · `ancianos` · `islamaciel` · `barriomitre` (todas @donatrack.org) | Necesidades, confirmar recepción con fotos |
-| Chofer (camión `AE123BC`) | `chofer@donatrack.org` | Iniciar ruta y reportar ubicación (GPS real o simulado) |
+| Chofer de Medrano (camión `AE123BC`) | `chofer@donatrack.org` | Iniciar ruta y reportar ubicación (GPS real o simulado) |
+| Chofer de Mozart (camión `AF456DE`) | `chofer.mozart@donatrack.org` | Lo mismo, con las rutas que salen del Campus Mozart |
 
 Los datos de demostración (10 donantes, 8 entidades y 54 donaciones a lo largo de 7 meses: entregadas, en depósito,
 asignadas, en traslado y 3 vencidas) son los mismos en todos los servicios (`DatosDemo`). Se cargan sólo si la base

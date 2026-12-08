@@ -158,4 +158,14 @@ class HistoriaDemoTest {
         assertThat(d.camion()).isEqualTo(DatosDemo.CAMION_1);
         assertThat(d.deposito()).isEqualTo(Deposito.MEDRANO);
     }
+
+    @Test
+    void cadaCamionDemoTieneSuChoferParaQueLasRutasDeLasDosSedesPuedanIniciarse() {
+        assertThat(DatosDemo.CHOFERES).extracting(DatosDemo.ChoferDemo::patente)
+                .containsExactlyInAnyOrder(DatosDemo.CAMION_1_PATENTE, DatosDemo.CAMION_2_PATENTE);
+        assertThat(DatosDemo.CHOFERES).extracting(DatosDemo.ChoferDemo::email).doesNotHaveDuplicates()
+                .contains(DatosDemo.CHOFER_EMAIL);
+        assertThat(DatosDemo.CHOFERES).filteredOn(c -> c.email().equals(DatosDemo.CHOFER_EMAIL))
+                .extracting(DatosDemo.ChoferDemo::patente).containsExactly(DatosDemo.CAMION_1_PATENTE);
+    }
 }

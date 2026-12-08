@@ -33,8 +33,9 @@ class SembradorUsuariosDemo implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         List<NuevoUsuario> demo = new ArrayList<>(List.of(
-                new NuevoUsuario(ADMIN_EMAIL, "Administración DonaTrack", Rol.ADMIN, null, ADMIN.toString(), CLAVE_DEMO),
-                new NuevoUsuario(CHOFER_EMAIL, "Carlos Chofer", Rol.CHOFER, null, CAMION_1_PATENTE, CLAVE_DEMO)));
+                new NuevoUsuario(ADMIN_EMAIL, "Administración DonaTrack", Rol.ADMIN, null, ADMIN.toString(), CLAVE_DEMO)));
+        CHOFERES.forEach(c -> demo.add(new NuevoUsuario(c.email(), c.nombre(), Rol.CHOFER, null, c.patente(),
+                CLAVE_DEMO)));
         DONANTES.forEach(d -> demo.add(new NuevoUsuario(d.email(), d.nombreCompleto(), Rol.DONANTE,
                 d.humana() ? "HUMANA" : "JURIDICA", d.id().toString(), CLAVE_DEMO)));
         ENTIDADES.forEach(e -> demo.add(new NuevoUsuario(e.email(), e.razonSocial(), Rol.BENEFICIARIA, null,
