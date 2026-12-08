@@ -144,12 +144,18 @@ class HistoriaDemoTest {
         assertThat(DatosDemo.depositoDelCamion(DatosDemo.CAMION_2)).isEqualTo(Deposito.MOZART);
     }
 
-    /** El recorrido de la presentación usa una donación de Ana en depósito y al único chofer demo, que es de Medrano. */
+    /**
+     * La historia de la presentación: los fideos de Ana se asignan al comedor, los reparte el único chofer demo
+     * (camión 1) y por eso tienen que estar en su sede, Medrano. Si cayeran en Mozart, nunca llegarían a su ruta.
+     */
     @Test
-    void anaTieneDonacionesEnElDepositoDeMedranoParaElRecorridoDeLaDemo() {
-        assertThat(DatosDemo.HISTORIA).filteredOn(d -> d.donanteId().equals(DatosDemo.DONANTE_ANA))
-                .filteredOn(d -> !d.entregada() && !d.vencida())
-                .extracting(DatosDemo.DonacionDemo::deposito)
-                .contains(Deposito.MEDRANO);
+    void laDonacionDelRecorridoSonLosFideosDeAnaEnDepositoEnLaSedeDelChoferDemo() {
+        DatosDemo.DonacionDemo d = DatosDemo.HISTORIA.stream()
+                .filter(x -> x.id().equals(DatosDemo.DONACION_RECORRIDO)).findFirst().orElseThrow();
+        assertThat(d.donanteId()).isEqualTo(DatosDemo.DONANTE_ANA);
+        assertThat(d.subcategoria()).isEqualTo("Fideos secos");
+        assertThat(d.entregada() || d.vencida()).isFalse();
+        assertThat(d.camion()).isEqualTo(DatosDemo.CAMION_1);
+        assertThat(d.deposito()).isEqualTo(Deposito.MEDRANO);
     }
 }

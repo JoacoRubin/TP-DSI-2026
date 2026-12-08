@@ -30,6 +30,11 @@ public final class DatosDemo {
     public static final String CAMION_2_PATENTE = "AF456DE";
 
     public static final UUID DONANTE_ANA = UUID.fromString("00000000-0000-0000-0000-0000000d0001");
+    /**
+     * Los fideos de Ana: la donación que se asigna, viaja y se entrega en el recorrido de la presentación.
+     * La reparte siempre el camión 1 (Medrano), el del único chofer demo.
+     */
+    public static final UUID DONACION_RECORRIDO = UUID.fromString("00000000-0000-0000-0000-0000000f0011");
     public static final String DONANTE_ANA_EMAIL = "ana@donatrack.org";
     public static final UUID DONANTE_ARCOS = UUID.fromString("00000000-0000-0000-0000-0000000d0002");
     public static final String DONANTE_ARCOS_EMAIL = "contacto@arcosplateados.com";
@@ -170,8 +175,14 @@ public final class DatosDemo {
             return entregadaA != null;
         }
 
-        /** Las entregas se reparten entre los dos camiones; Donaciones y Logística usan la misma regla. */
+        /**
+         * Las entregas se reparten entre los dos camiones; Donaciones y Logística usan la misma regla.
+         * La donación del recorrido va siempre en el camión del chofer demo.
+         */
         public UUID camion() {
+            if (DONACION_RECORRIDO.equals(id)) {
+                return CAMION_1;
+            }
             return Math.floorMod(id.hashCode(), 2) == 0 ? CAMION_1 : CAMION_2;
         }
 
@@ -233,7 +244,7 @@ public final class DatosDemo {
             new DonacionDemo(DONACION_HISTORICA_1, id("b0101"), DONANTE_ANA, 0, 8, "Abrigo y descanso", "Frazadas",
                     "Frazadas de abrigo", 20, "unidades", false, null, ENTIDAD_HOGAR),
             // ... y una carga de alimentos de hoy (más de 50 bienes), en el depósito.
-            new DonacionDemo(id("f0011"), CARGA_ANA_ALIMENTOS, DONANTE_ANA, 0, 0, "Alimentos", "Fideos secos",
+            new DonacionDemo(DONACION_RECORRIDO, CARGA_ANA_ALIMENTOS, DONANTE_ANA, 0, 0, "Alimentos", "Fideos secos",
                     "Fideos secos tirabuzón", 100, "paquetes", false, 6, null),
             new DonacionDemo(id("f0012"), CARGA_ANA_ALIMENTOS, DONANTE_ANA, 0, 0, "Alimentos", "Puré de tomate",
                     "Puré de tomate tetra-pack", 50, "unidades", false, 4, null),
