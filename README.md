@@ -45,12 +45,33 @@ powershell -ExecutionPolicy Bypass -File .\scripts\iniciar.ps1
 ```
 
 Abrí **<http://localhost:8080>**. La primera ejecución descarga dependencias y el binario de MongoDB (~1–3 min).
-Los datos persisten en `./data/` y los logs quedan en `./logs/`. Para empezar de cero: detener y borrar `./data/`.
+Los datos persisten en `./data/` y los logs quedan en `./logs/`.
+
+**Regenerar los datos demo** (empezar de cero, o después de un cambio que toca los datos de ejemplo). Se cargan sólo si
+`./data/` no existe, así que se renombra la carpeta (queda como respaldo) y se vuelve a iniciar:
+
+```powershell
+# Windows (PowerShell), desde la raíz del repo
+.\scripts\detener.ps1
+Rename-Item data "data-respaldo-$(Get-Date -Format yyyyMMdd-HHmm)"
+.\scripts\iniciar.ps1
+```
+
+```bash
+# Linux / macOS / Git Bash
+./scripts/detener.sh
+mv data data-respaldo-$(date +%Y%m%d-%H%M)
+./scripts/iniciar.sh
+```
 
 **Problemas frecuentes**
 
 - **Después de cada `git pull`, recompilá**: `iniciar` sólo compila si faltan los `.jar`, así que sin esto sigue
-  corriendo el código anterior. `.\scripts\iniciar.ps1 -Recompilar` (Windows) o `./scripts/iniciar.sh --recompilar`.
+  corriendo el código anterior. `.\scripts\detener.ps1` y `.\scripts\iniciar.ps1 -Recompilar` (Windows), o
+  `./scripts/detener.sh` y `./scripts/iniciar.sh --recompilar`. Si el cambio toca los datos demo (por ejemplo, las dos
+  sedes), además regenerá los datos como se explica arriba: la base vieja no se reescribe sola.
+- **El recorrido de la demo dice que Ana no tiene donaciones en Medrano**: la base es anterior a las dos sedes o ya se
+  usó en un ensayo. Regenerá los datos.
 - **"El proceso no tiene acceso al archivo" al compilar**: quedó una instancia anterior prendida. Corré `detener` y
   después `iniciar` de nuevo.
 - **Puerto ocupado**: tienen que estar libres 8080–8085, 8090 y 61616 (ver [Servicios y puertos](#servicios-y-puertos)).
@@ -71,9 +92,9 @@ ver [`docs/observabilidad.md`](docs/observabilidad.md).
 | Chofer de Medrano (camión `AE123BC`) | `chofer@donatrack.org` | Iniciar ruta y reportar ubicación (GPS real o simulado) |
 | Chofer de Mozart (camión `AF456DE`) | `chofer.mozart@donatrack.org` | Lo mismo, con las rutas que salen del Campus Mozart |
 
-Los datos de demostración (10 donantes, 8 entidades y 54 donaciones a lo largo de 7 meses: entregadas, en depósito,
-asignadas, en traslado y 3 vencidas) son los mismos en todos los servicios (`DatosDemo`). Se cargan sólo si la base
-está vacía: para regenerarlos, detené todo y borrá `./data/`.
+Los datos de demostración (10 donantes, 8 entidades y 54 donaciones a lo largo de 7 meses: 39 entregadas, 12 en
+depósito para asignar durante la demo y 3 vencidas) son los mismos en todos los servicios (`DatosDemo`). Se cargan sólo si la base
+está vacía: para regenerarlos, ver *Regenerar los datos demo* más arriba.
 
 ### Novedades de la entrega final
 
@@ -97,7 +118,7 @@ está vacía: para regenerarlos, detené todo y borrá `./data/`.
 
 1. **admin** → *Asignaciones* → *Ejecutar algoritmos ahora* → abrir "6 unidades de Sillas" → elegir la entidad (verás las coincidencias de ambos algoritmos).
 2. **admin** → *Logística* → *Planificar rutas ahora* (el planificador externo responde por callback en ~2 s).
-3. **chofer** → *Mis rutas* → abrir la ruta → *Iniciar recorrido* → *Simular recorrido*.
+3. **chofer.mozart@donatrack.org** (las Sillas están en el Campus Mozart, así que salen en su camión) → *Mis rutas* → abrir la ruta → *Iniciar recorrido* → *Simular recorrido*: el camión arranca en Mozart.
 4. **contacto@arcosplateados.com** → *Seguimiento*: el camión se mueve en el mapa (se actualiza cada 10 s).
 5. **comedor@donatrack.org** (o la entidad elegida) → *Donaciones recibidas* → *Confirmar recepción* con una foto.
 6. Mirá las *Notificaciones* de cada cuenta (incluye el comprobante con fecha, hora y camión), la *Galería* pública y el *Mapa*.

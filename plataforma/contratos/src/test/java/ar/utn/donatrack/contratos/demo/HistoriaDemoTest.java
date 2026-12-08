@@ -168,4 +168,14 @@ class HistoriaDemoTest {
         assertThat(DatosDemo.CHOFERES).filteredOn(c -> c.email().equals(DatosDemo.CHOFER_EMAIL))
                 .extracting(DatosDemo.ChoferDemo::patente).containsExactly(DatosDemo.CAMION_1_PATENTE);
     }
+
+    /** El recorrido sugerido del README usa las Sillas de Arcos con el chofer de Mozart: si cambian de sede, el README miente. */
+    @Test
+    void lasSillasDelRecorridoDelReadmeEsperanEnMozart() {
+        DatosDemo.DonacionDemo sillas = DatosDemo.HISTORIA.stream()
+                .filter(d -> d.id().equals(UUID.fromString("00000000-0000-0000-0000-0000000f0013"))).findFirst().orElseThrow();
+        assertThat(sillas.donanteId()).isEqualTo(DatosDemo.DONANTE_ARCOS);
+        assertThat(sillas.entregada() || sillas.vencida()).isFalse();
+        assertThat(sillas.deposito()).isEqualTo(Deposito.MOZART);
+    }
 }

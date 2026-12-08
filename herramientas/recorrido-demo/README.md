@@ -13,13 +13,23 @@ Maneja el navegador en la compu secundaria durante la presentación final. Son s
 
 ## Antes de presentar
 
-1. Datos demo recién generados. El recorrido consume una donación de Ana, así que hay que regenerarlos antes de cada pasada:
+1. Datos demo recién generados. El recorrido consume una donación de Ana, así que hay que regenerarlos antes de cada pasada. Desde la **raíz del repo**:
+
+   ```powershell
+   # Windows (PowerShell)
+   .\scripts\detener.ps1
+   Rename-Item data "data-respaldo-$(Get-Date -Format yyyyMMdd-HHmm)"
+   .\scripts\iniciar.ps1
+   ```
 
    ```bash
+   # Linux / macOS / Git Bash
    ./scripts/detener.sh
    mv data data-respaldo-$(date +%Y%m%d-%H%M)
    ./scripts/iniciar.sh
    ```
+
+   Si acabás de hacer `git pull`, iniciá con `-Recompilar` (PowerShell) o `--recompilar` (Bash).
 
 2. Opcional, para el bloque 6: la observabilidad levantada (`docker compose up -d` en `infraestructura-local/observabilidad`). Si Grafana no responde, el bloque la saltea.
 3. Una sola vez, instalar la dependencia: `npm install` en esta carpeta. Usa el Chrome o el Edge instalado. Si no hay ninguno: `npx playwright install chromium`.

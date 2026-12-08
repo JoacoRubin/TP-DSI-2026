@@ -142,7 +142,9 @@ async function preparar(navegador) {
     if (await conDestino(d.id)) { estado.donacion = d.id; estado.descripcion = d.descripcion; break; }
   }
   if (!estado.donacion) {
-    throw new Error('Ana no tiene donaciones en el depósito de Medrano con destino posible: regenerá los datos demo (ver README).');
+    throw new Error('Ana no tiene donaciones en el depósito de Medrano con destino posible. Pasa cuando la base es anterior a '
+      + 'las dos sedes o ya se usó en un ensayo. Regenerá los datos desde la raíz del repo: detener, renombrar la carpeta '
+      + 'data y volver a iniciar (con -Recompilar / --recompilar si hiciste git pull). Comandos en herramientas/recorrido-demo/README.md.');
   }
 
   await p.goto(URL_FRONT + '/admin/donaciones');
