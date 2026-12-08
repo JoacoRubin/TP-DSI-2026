@@ -41,6 +41,9 @@
                 <h2 id="paso2">2. Bienes que trae al depósito</h2>
                 <div class="banner info">Cargá <strong>todos</strong> los bienes juntos: el sistema los separa automáticamente en
                     donaciones por subcategoría (y por vencimiento o estado nuevo/usado cuando corresponde).</div>
+                <div class="banner error" role="alert" th:if="${#lists.isEmpty(depositos)}">No pudimos consultar los depósitos
+                    (el servicio de Logística no responde). Para no registrar la carga en una sede equivocada, esperá unos
+                    minutos y recargá la página.</div>
                 <div class="campo" th:unless="${#lists.isEmpty(depositos)}">
                     <label for="deposito" class="obligatorio">Depósito donde se recibe</label>
                     <select id="deposito" name="deposito" required aria-describedby="deposito-ayuda">
@@ -60,7 +63,7 @@
             </section>
             <div class="acciones">
                 <a class="boton fantasma" href="/admin/donaciones">Cancelar</a>
-                <button class="boton" type="submit"><span class="spinner" aria-hidden="true"></span>Registrar carga</button>
+                <button class="boton" type="submit" th:disabled="${#lists.isEmpty(depositos)}"><span class="spinner" aria-hidden="true"></span>Registrar carga</button>
             </div>
         </form>
 

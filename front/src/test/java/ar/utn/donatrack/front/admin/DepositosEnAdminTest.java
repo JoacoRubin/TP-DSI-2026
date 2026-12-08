@@ -87,4 +87,29 @@ class DepositosEnAdminTest {
 
         verify(logistica).post(eq("/api/camiones"), argThat(c -> "MOZART".equals(((Map<?, ?>) c).get("deposito"))));
     }
+
+    /** Auditoría: con Logística caída el selector desaparecía y la carga quedaba en Medrano sin que nadie lo eligiera. */
+    @Test
+    void sinElCatalogoDeDepositosLaCargaQuedaFrenadaYLoAvisa() throws Exception {
+        when(logistica.lista("/api/publico/depositos"))
+                .thenThrow(new ar.utn.donatrack.front.api.ServicioNoDisponible("logística", null));
+
+        mvc.perform(get("/admin/donaciones/nueva").param("donanteId", DONANTE).with(authentication(admin())))
+                .andExpect(content().string(allOf(containsString("No pudimos consultar los depósitos"),
+                        containsString("type=\"submit\" disabled"))));
+    }
+
+    @Test
+    void unaCargaSinDepositoNoSeRegistra() throws Exception {
+        mvc.perform(multipart("/admin/donaciones").param("donanteId", DONANTE)
+                .param("bienes[0].indice", "0").param("bienes[0].descripcion", "Silla")
+                .param("bienes[0].subcategoriaId", "s1").param("bienes[0].cantidad", "3")
+                .with(authentication(admin())).with(csrf()))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl(
+                        "/admin/donaciones/nueva?donanteId=" + DONANTE))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                        .attribute("aviso", org.hamcrest.Matchers.hasEntry(org.hamcrest.Matchers.equalTo("mensaje"), containsString("depósito"))));
+
+        verify(donaciones, org.mockito.Mockito.never()).postLista(anyString(), any());
+    }
 }

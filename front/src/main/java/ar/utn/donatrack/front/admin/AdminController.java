@@ -145,6 +145,12 @@ class AdminController {
     @PostMapping("/donaciones")
     String registrarDonacion(@RequestParam Map<String, String> form, MultipartHttpServletRequest archivos,
                              RedirectAttributes ra) {
+        if (Formularios.texto(form, "deposito") == null) {
+            // Sin sede elegida, Donaciones la registraría en Medrano sin que nadie lo decidiera.
+            Avisos.error(ra, "Elegí el depósito donde se recibe la carga.");
+            ra.addFlashAttribute("form", form);
+            return "redirect:/admin/donaciones/nueva?donanteId=" + form.getOrDefault("donanteId", "");
+        }
         List<Map<String, Object>> bienes = new ArrayList<>();
         List<Map<String, String>> filas = Formularios.filas(form, "bienes");
         try {
