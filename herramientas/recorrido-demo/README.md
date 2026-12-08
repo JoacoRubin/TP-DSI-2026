@@ -4,7 +4,7 @@ Maneja el navegador en la compu secundaria durante la presentación final. Son s
 
 | Bloque | Qué hace |
 | --- | --- |
-| 1 | Portada: el remito de la última entrega |
+| 1 | Portada: el flujo con las dos sedes, el simulador entrando a Medrano y el remito de la última entrega |
 | 2 | Login visible como administración |
 | 3 | Matchmaking de una donación de Ana (los dos algoritmos), elige el destino y muestra la trazabilidad |
 | 4 | Planifica la ruta, el chofer la inicia y Ana ve el camión moverse en el mapa |

@@ -17,7 +17,7 @@ Reemplacen "Integrante N" por los nombres. Cada speech tiene unas 430 palabras: 
 
 ## Integrante 1 — Apertura: el problema y la calidad que buscamos (0:00–3:20)
 
-**Pantalla:** portada de DonaTrack con el remito de la última entrega y la foto real.
+**Pantalla:** portada de DonaTrack: el flujo con las dos sedes, el simulador con el auto entrando a Medrano y el remito de la última entrega con la foto real.
 
 > Buenas, profe. Somos el grupo de DonaTrack y en veinte minutos le vamos a contar no solo qué hicimos, sino por qué lo diseñamos así, usando lo que vimos en la materia durante el año.
 >
@@ -153,7 +153,7 @@ El recorrido está automatizado en [`herramientas/recorrido-demo`](../../herrami
 
 | Bloque | Qué hace el recorrido solo |
 | --- | --- |
-| 1 | Portada con el remito de la última entrega |
+| 1 | Portada: las dos sedes, el simulador y el remito de la última entrega |
 | 2 | Login visible como administración |
 | 3 | Matchmaking de una donación de Ana con los dos algoritmos, elige el destino y muestra la trazabilidad |
 | 4 | Planifica la ruta, el chofer la inicia y Ana ve el camión moverse en el mapa |

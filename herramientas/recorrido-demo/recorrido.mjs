@@ -184,12 +184,13 @@ function bloques(p, estado) {
       titulo: 'Apertura — la portada y la última entrega',
       async correr() {
         await p.goto(URL_FRONT + '/');
+        await dormir(5000); // el flujo animado con las dos sedes
+        // El simulador: el auto entra a la sede Medrano (ilustrativo, no registra nada). Si no está, se saltea.
+        await resaltar(p.locator('#simulador'), 3000);
+        await p.locator('#llevar').click({ timeout: 2000 }).catch(() => {});
+        await dormir(6000);
         await resaltar(p.locator('.remito'), 4000);
-        await dormir(9000);
-        await desplazar(p, 700);
-        await dormir(5000);
-        await desplazar(p, 1500);
-        await dormir(5000);
+        await dormir(7000);
         await desplazar(p, 0);
       },
     },
