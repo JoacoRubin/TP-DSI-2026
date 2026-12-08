@@ -21,13 +21,21 @@ misiones, insignias y ranking.
 
 ## Cómo correrlo en local
 
-**Requisito único: JDK 21.** No hace falta instalar Maven, MongoDB, PostgreSQL ni un broker: el proyecto trae Maven
+**Requisito único: JDK 21** (sirve 21 o 22; con 23 o más nuevo el broker Artemis no arranca y `iniciar` lo avisa).
+Recomendado: [Temurin 21](https://adoptium.net), marcando "Set JAVA_HOME" al instalar. No hace falta instalar Maven, MongoDB, PostgreSQL ni un broker: el proyecto trae Maven
 Wrapper, H2 en archivo, MongoDB embebido y un broker Artemis propio.
+
+```bash
+git clone https://github.com/JoacoRubin/TP-DSI-2026.git
+cd TP-DSI-2026
+```
 
 ```powershell
 # Windows (PowerShell)
 .\scripts\iniciar.ps1          # compila la primera vez y levanta los 8 procesos
 .\scripts\detener.ps1
+# Si PowerShell bloquea la ejecución de scripts:
+powershell -ExecutionPolicy Bypass -File .\scripts\iniciar.ps1
 ```
 
 ```bash
@@ -38,6 +46,15 @@ Wrapper, H2 en archivo, MongoDB embebido y un broker Artemis propio.
 
 Abrí **<http://localhost:8080>**. La primera ejecución descarga dependencias y el binario de MongoDB (~1–3 min).
 Los datos persisten en `./data/` y los logs quedan en `./logs/`. Para empezar de cero: detener y borrar `./data/`.
+
+**Problemas frecuentes**
+
+- **Después de cada `git pull`, recompilá**: `iniciar` sólo compila si faltan los `.jar`, así que sin esto sigue
+  corriendo el código anterior. `.\scripts\iniciar.ps1 -Recompilar` (Windows) o `./scripts/iniciar.sh --recompilar`.
+- **"El proceso no tiene acceso al archivo" al compilar**: quedó una instancia anterior prendida. Corré `detener` y
+  después `iniciar` de nuevo.
+- **Puerto ocupado**: tienen que estar libres 8080–8085, 8090 y 61616 (ver [Servicios y puertos](#servicios-y-puertos)).
+- **Algo no responde**: cada servicio deja su log en `./logs/`.
 
 `iniciar` también lanza el **vigilante** (reinicio automático de componentes caídos) y termina con error si algún
 componente no responde. **Observabilidad opcional** (requiere Docker): métricas, trazas, logs y alertas en Grafana,
@@ -60,6 +77,12 @@ está vacía: para regenerarlos, detené todo y borrá `./data/`.
 ### Novedades de la entrega final
 
 - **Portada renovada** con ilustraciones propias (SVG), impacto acumulado, pasos, podio y objetivos.
+- **Dos depósitos reales**: Medrano 951 (Almagro) y Campus Mozart 2300 (Villa Lugano). Cada donación y cada camión
+  pertenece a una sede, y Logística planifica las rutas de cada sede con sus propios camiones
+  (`GET /api/publico/depositos`). Los datos anteriores, sin sede, se leen como Medrano; para ver los datos demo
+  repartidos entre las dos sedes, borrá `./data/`.
+- **Simulador en la portada**: elegís qué traés y a qué sede, y ves el auto entrar a la facultad sobre la vista de la
+  calle de Google Street View. Es ilustrativo (no registra nada) y termina invitando a crear la cuenta.
 - **Paneles con gráficos** (admin, donante y entidad): donaciones por mes, por estado y por categoría
   (`GET /api/donaciones/estadisticas`, acotado a lo que cada rol puede ver).
 - **Exportar CSV** desde *Admin → Donaciones*, respetando los filtros (separador `;` y BOM para Excel,
