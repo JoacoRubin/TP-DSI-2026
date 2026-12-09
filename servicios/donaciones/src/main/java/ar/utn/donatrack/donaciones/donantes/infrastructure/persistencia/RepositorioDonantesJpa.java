@@ -1,5 +1,6 @@
 package ar.utn.donatrack.donaciones.donantes.infrastructure.persistencia;
 
+import ar.utn.donatrack.donaciones.compartido.infrastructure.persistencia.TextoLiteral;
 import ar.utn.donatrack.donaciones.compartido.domain.Pagina;
 import ar.utn.donatrack.donaciones.donantes.domain.Documento;
 import ar.utn.donatrack.donaciones.donantes.domain.Donante;
@@ -37,9 +38,9 @@ interface DonanteJpaRepository extends JpaRepository<DonanteJpa, UUID> {
     @Query("""
             select d from DonanteJpa d
             where :texto is null
-               or lower(d.nombreVisible) like lower(concat('%', :texto, '%'))
-               or lower(d.email) like lower(concat('%', :texto, '%'))
-               or d.numeroDocumento like concat('%', :texto, '%')
+               or lower(d.nombreVisible) like lower(concat('%', :texto, '%')) escape '\\'
+               or lower(d.email) like lower(concat('%', :texto, '%')) escape '\\'
+               or d.numeroDocumento like concat('%', :texto, '%') escape '\\'
             order by d.nombreVisible""")
     Page<DonanteJpa> buscar(@Param("texto") String texto, Pageable pagina);
 }
@@ -113,7 +114,7 @@ class RepositorioDonantesJpa implements DonanteRepositorio {
     @Override
     @Transactional(readOnly = true)
     public Pagina<Donante> listar(String texto, int pagina, int tamanio) {
-        Page<DonanteJpa> p = jpa.buscar(texto == null || texto.isBlank() ? null : texto.trim(), PageRequest.of(pagina, tamanio));
+        Page<DonanteJpa> p = jpa.buscar(TextoLiteral.paraLike(texto), PageRequest.of(pagina, tamanio));
         return new Pagina<>(p.getContent().stream().map(DonanteJpa::aDominio).toList(), pagina, tamanio, p.getTotalElements());
     }
 

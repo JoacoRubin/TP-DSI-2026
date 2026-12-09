@@ -1,5 +1,6 @@
 package ar.utn.donatrack.donaciones.beneficiarias.infrastructure.persistencia;
 
+import ar.utn.donatrack.donaciones.compartido.infrastructure.persistencia.TextoLiteral;
 import ar.utn.donatrack.donaciones.beneficiarias.domain.EntidadBeneficiaria;
 import ar.utn.donatrack.donaciones.beneficiarias.domain.EntidadRepositorio;
 import ar.utn.donatrack.donaciones.beneficiarias.domain.Necesidad;
@@ -24,7 +25,7 @@ interface EntidadJpaRepository extends JpaRepository<EntidadJpa, UUID> {
 
     @Query("""
             select e from EntidadJpa e
-            where e.activa = true and (:texto is null or lower(e.razonSocial) like lower(concat('%', :texto, '%')))
+            where e.activa = true and (:texto is null or lower(e.razonSocial) like lower(concat('%', :texto, '%')) escape '\\')
             order by e.razonSocial""")
     List<EntidadJpa> activas(@Param("texto") String texto);
 }
@@ -74,7 +75,7 @@ class RepositorioEntidadesJpa implements EntidadRepositorio {
     @Override
     @Transactional(readOnly = true)
     public List<EntidadBeneficiaria> listarActivas(String texto) {
-        return jpa.activas(texto == null || texto.isBlank() ? null : texto.trim()).stream().map(EntidadJpa::aDominio).toList();
+        return jpa.activas(TextoLiteral.paraLike(texto)).stream().map(EntidadJpa::aDominio).toList();
     }
 }
 
