@@ -9,6 +9,9 @@ import graphql.schema.DataFetchingEnvironment;
 import org.springframework.graphql.execution.DataFetcherExceptionResolverAdapter;
 import org.springframework.graphql.execution.ErrorType;
 import org.springframework.stereotype.Component;
+import org.springframework.validation.BindException;
+
+import java.util.stream.Collectors;
 
 /**
  * Equivalente GraphQL de ManejadorErroresApi (REST): las excepciones de dominio llegan al cliente con su
@@ -27,6 +30,12 @@ class ErroresGraphQl extends DataFetcherExceptionResolverAdapter {
             tipo = ErrorType.NOT_FOUND;
         } else if (e instanceof OperacionNoPermitidaException) {
             tipo = ErrorType.FORBIDDEN;
+        } else if (e instanceof BindException b) {
+            // Un argumento que no se pudo convertir (p. ej. entidadId: "xyz" no es un UUID): es culpa del pedido.
+            String campos = b.getFieldErrors().stream().map(f -> "'" + f.getField() + "'").distinct()
+                    .collect(Collectors.joining(", "));
+            return GraphqlErrorBuilder.newError(env).errorType(ErrorType.BAD_REQUEST)
+                    .message("Valor con formato inválido en " + (campos.isEmpty() ? "los argumentos" : campos)).build();
         } else {
             return null; // lo demás sigue siendo INTERNAL_ERROR, sin exponer detalles
         }

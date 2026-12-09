@@ -32,9 +32,16 @@ class EntregasGraphQl {
                     instante("desde", desde), instante("hasta", hasta), texto);
         }
 
+        private static final Instant MAXIMO = Instant.parse("9999-12-31T23:59:59Z");
+
         private static Instant instante(String campo, String valor) {
             try {
-                return valor == null || valor.isBlank() ? null : Instant.parse(valor);
+                Instant i = valor == null || valor.isBlank() ? null : Instant.parse(valor);
+                // Mongo guarda fechas como Date: un año como +999999999 no se puede convertir y terminaba en 500.
+                if (i != null && (i.isBefore(Instant.EPOCH) || i.isAfter(MAXIMO))) {
+                    throw new ReglaDeNegocioException("'" + campo + "' está fuera de rango: tiene que estar entre 1970 y 9999");
+                }
+                return i;
             } catch (DateTimeParseException e) {
                 throw new ReglaDeNegocioException("'" + campo + "' debe ser ISO-8601, por ejemplo 2026-11-01T00:00:00Z");
             }

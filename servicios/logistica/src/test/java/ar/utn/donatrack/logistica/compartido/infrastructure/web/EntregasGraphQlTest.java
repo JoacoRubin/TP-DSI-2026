@@ -82,6 +82,23 @@ class EntregasGraphQlTest {
                 }));
     }
 
+    /** Auditoría B-01: un id mal formado o una fecha fuera de rango daban INTERNAL_ERROR (BindException, Instant→Date). */
+    @Test
+    void unIdMalFormadoOUnaFechaFueraDeRangoSonErroresDeValidacion() {
+        when(consultas.buscarEntregas(any(), anyInt(), anyInt())).thenReturn(new Pagina<>(List.of(), 0, 0, 20));
+
+        graphQl.document("{ entregas(filtro: { entidadId: \"xyz\" }) { total } }").execute()
+                .errors().satisfy(errores -> assertThat(errores).singleElement().satisfies(e -> {
+                    assertThat(e.getErrorType()).isEqualTo(org.springframework.graphql.execution.ErrorType.BAD_REQUEST);
+                    assertThat(e.getMessage()).contains("entidadId");
+                }));
+        graphQl.document("{ entregas(filtro: { desde: \"+999999999-12-31T23:59:59Z\" }) { total } }").execute()
+                .errors().satisfy(errores -> assertThat(errores).singleElement().satisfies(e -> {
+                    assertThat(e.getErrorType()).isEqualTo(org.springframework.graphql.execution.ErrorType.BAD_REQUEST);
+                    assertThat(e.getMessage()).contains("desde");
+                }));
+    }
+
     @Test
     void sinFiltroUsaLosValoresPorDefecto() {
         when(consultas.buscarEntregas(any(), anyInt(), anyInt())).thenReturn(new Pagina<>(List.of(), 0, 0, 20));
