@@ -12,11 +12,15 @@ import java.time.Instant;
  */
 public class MensajeSaliente {
 
-    public static final int MAX_INTENTOS = 20;
+    /**
+     * Una falla técnica se reintenta sin límite (el destino o el broker van a volver); al llegar a
+     * esta cantidad de intentos se avisa con un ERROR en el log, una sola vez.
+     */
+    public static final int INTENTOS_PARA_ALERTAR = 20;
     /** Espera tras la primera falla; se duplica en cada falla siguiente hasta {@link #ESPERA_MAXIMA}. */
     static final Duration ESPERA_INICIAL = Duration.ofSeconds(3);
-    /** Con este tope, los 20 intentos cubren algo más de una hora de destino caído. */
-    static final Duration ESPERA_MAXIMA = Duration.ofMinutes(5);
+    /** Tope corto: cuando el destino vuelve, lo pendiente sale en menos de medio minuto. */
+    static final Duration ESPERA_MAXIMA = Duration.ofSeconds(30);
 
     private Long id;
     private String tipo;
@@ -54,12 +58,12 @@ public class MensajeSaliente {
 
     /**
      * Un rechazo de negocio no mejora reintentando: falla en el acto. Una falla transitoria
-     * (destino caído) se reintenta con espera exponencial: 3 s, 6 s, 12 s... hasta 5 min.
+     * (destino caído) se reintenta siempre, con espera exponencial: 3 s, 6 s, 12 s... hasta 30 s.
      */
     void registrarFallo(String error, boolean definitivo, Instant ahora) {
         intentos++;
         ultimoError = error == null ? null : error.substring(0, Math.min(error.length(), 1000));
-        if (definitivo || intentos >= MAX_INTENTOS) {
+        if (definitivo) {
             estado = EstadoMensaje.FALLIDO;
             proximoIntento = null;
             return;

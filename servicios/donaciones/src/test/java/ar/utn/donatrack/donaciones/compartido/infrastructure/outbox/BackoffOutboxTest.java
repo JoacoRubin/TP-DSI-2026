@@ -17,7 +17,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Reintentos con espera exponencial: ante una caída, el outbox no martilla al destino cada 3 s
- * sino que espera 3 s, 6 s, 12 s... hasta un tope, y así aguanta caídas largas sin agotar intentos.
+ * sino que espera 3 s, 6 s, 12 s... hasta 30 s, y reintenta mientras haga falta: una falla técnica
+ * no agota el mensaje (sólo un rechazo de negocio lo da por fallido).
  */
 class BackoffOutboxTest {
 
@@ -45,7 +46,7 @@ class BackoffOutboxTest {
 
         assertThat(esperas).containsExactly(
                 Duration.ofSeconds(3), Duration.ofSeconds(6), Duration.ofSeconds(12), Duration.ofSeconds(24),
-                Duration.ofSeconds(48), Duration.ofSeconds(96), Duration.ofSeconds(192),
+                MensajeSaliente.ESPERA_MAXIMA, MensajeSaliente.ESPERA_MAXIMA, MensajeSaliente.ESPERA_MAXIMA,
                 MensajeSaliente.ESPERA_MAXIMA, MensajeSaliente.ESPERA_MAXIMA, MensajeSaliente.ESPERA_MAXIMA);
     }
 
@@ -81,22 +82,28 @@ class BackoffOutboxTest {
                 .containsExactly("primero", "segundo");
     }
 
+    /** Auditoría (H5): con el tope de 20 intentos, una caída de más de una hora perdía el mensaje para siempre. */
     @Test
-    void losVeinteIntentosCubrenMasDeUnaHoraDeCaida() {
+    void unaCaidaLargaNoAgotaElMensajeYSaleCuandoVuelveElBroker() {
         colas.publicar(Colas.NOTIFICACIONES, OutboxColasTest.notificacion("aviso"));
         broker.caido = true;
-        Instant inicio = reloj.instant();
 
-        while (bandeja.mensajes.get(0).estado() == EstadoMensaje.PENDIENTE) {
+        for (int i = 0; i < 300; i++) {
             despachador.despachar();
-            MensajeSaliente m = bandeja.mensajes.get(0);
-            if (m.proximoIntento() != null) {
-                reloj.avanzar(Duration.between(reloj.instant(), m.proximoIntento()));
-            }
+            reloj.avanzar(MensajeSaliente.ESPERA_MAXIMA);
         }
+        assertThat(bandeja.mensajes.get(0).estado()).as("dos horas y media después sigue pendiente")
+                .isEqualTo(EstadoMensaje.PENDIENTE);
 
-        assertThat(bandeja.mensajes.get(0).estado()).isEqualTo(EstadoMensaje.FALLIDO);
-        assertThat(Duration.between(inicio, reloj.instant())).isGreaterThan(Duration.ofHours(1));
+        broker.caido = false;
+        reloj.avanzar(MensajeSaliente.ESPERA_MAXIMA);
+        assertThat(despachador.despachar()).isEqualTo(1);
+    }
+
+    /** Auditoría (H14): con un tope de 5 min, el broker podía volver y los mensajes tardar 5 min en salir. */
+    @Test
+    void laEsperaMaximaEsDeMedioMinuto() {
+        assertThat(MensajeSaliente.ESPERA_MAXIMA).isEqualTo(Duration.ofSeconds(30));
     }
 
     /** Reloj que el test hace avanzar a mano. */

@@ -75,16 +75,16 @@ class OutboxIncentivosTest {
     }
 
     @Test
-    void trasAgotarLosReintentosQuedaFallido() {
+    void unaFallaTecnicaNoLoDaPorFallidoAunqueSeRepita() {
         colas.publicar(Colas.NOTIFICACIONES, misionCumplida("¡Misión cumplida!"));
         broker.caido = true;
 
-        for (int i = 0; i < MensajeSaliente.MAX_INTENTOS; i++) {
+        for (int i = 0; i < 100; i++) {
             despachador.despachar();
             reloj.avanzar(MensajeSaliente.ESPERA_MAXIMA);
         }
 
-        assertThat(bandeja.mensajes.get(0).estado()).isEqualTo(EstadoMensaje.FALLIDO);
+        assertThat(bandeja.mensajes.get(0).estado()).isEqualTo(EstadoMensaje.PENDIENTE);
         assertThat(bandeja.mensajes.get(0).ultimoError()).contains("61616");
     }
 

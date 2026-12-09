@@ -64,8 +64,9 @@ public class DespachadorOutbox {
             } catch (RuntimeException e) {
                 bloqueadas.add(m.clave());
                 m.registrarFallo(e.getMessage(), false, ahora);
-                if (m.estado() == EstadoMensaje.FALLIDO) {
-                    log.error("Outbox: {} #{} agotó {} intentos: {}", m.tipo(), m.id(), MensajeSaliente.MAX_INTENTOS, e.getMessage());
+                if (m.intentos() == MensajeSaliente.INTENTOS_PARA_ALERTAR) {
+                    log.error("Outbox: {} #{} lleva {} intentos sin poder entregarse; se sigue reintentando: {}",
+                            m.tipo(), m.id(), m.intentos(), e.getMessage());
                 } else {
                     log.warn("Outbox: {} #{} falló (intento {}), se reintenta a las {}: {}", m.tipo(), m.id(), m.intentos(),
                             m.proximoIntento(), e.getMessage());

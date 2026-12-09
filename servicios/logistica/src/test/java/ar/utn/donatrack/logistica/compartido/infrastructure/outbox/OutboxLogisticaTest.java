@@ -75,6 +75,24 @@ class OutboxLogisticaTest {
         assertThat(despachador.despachar()).as("no se reenvía lo ya enviado").isZero();
     }
 
+    /** Auditoría (H5): con el tope de 20 intentos, una caída de más de una hora perdía el evento para siempre. */
+    @Test
+    void unaCaidaLargaDelBrokerNoAgotaElEvento() {
+        eventos.publicar(rutaIniciada());
+        broker.caido = true;
+
+        for (int i = 0; i < 300; i++) {
+            despachador.despachar();
+            reloj.avanzar(MensajeSaliente.ESPERA_MAXIMA);
+        }
+        assertThat(bandeja.mensajes.get(0).estado()).isEqualTo(EstadoMensaje.PENDIENTE);
+
+        broker.caido = false;
+        assertThat(despachador.despachar()).isEqualTo(1);
+        assertThat(MensajeSaliente.ESPERA_MAXIMA).as("H14: el broker vuelve y los eventos salen en segundos")
+                .isEqualTo(java.time.Duration.ofSeconds(30));
+    }
+
     @Test
     void losCincoEventosDeLogisticaTienenTipoLogico() {
         UUID id = UUID.randomUUID();

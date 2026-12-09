@@ -16,7 +16,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Reintentos con espera exponencial (3 s, 6 s, 12 s... hasta 5 min) en el outbox de Incentivos. */
+/** Reintentos con espera exponencial (3 s, 6 s, 12 s... hasta 30 s, sin tope de intentos) en el outbox de Incentivos. */
 class BackoffOutboxTest {
 
     private final RelojAjustable reloj = new RelojAjustable(Instant.parse("2026-11-25T12:00:00Z"));
@@ -41,7 +41,7 @@ class BackoffOutboxTest {
 
         assertThat(esperas).containsExactly(
                 Duration.ofSeconds(3), Duration.ofSeconds(6), Duration.ofSeconds(12), Duration.ofSeconds(24),
-                Duration.ofSeconds(48), Duration.ofSeconds(96), Duration.ofSeconds(192),
+                MensajeSaliente.ESPERA_MAXIMA, MensajeSaliente.ESPERA_MAXIMA, MensajeSaliente.ESPERA_MAXIMA,
                 MensajeSaliente.ESPERA_MAXIMA, MensajeSaliente.ESPERA_MAXIMA);
     }
 
@@ -61,6 +61,30 @@ class BackoffOutboxTest {
         assertThat(despachador.despachar()).isEqualTo(2);
         assertThat(broker.publicados).extracting(p -> ((SolicitudNotificacion) p.mensaje()).asunto())
                 .containsExactly("primero", "segundo");
+    }
+
+    /** Auditoría (H5): con el tope de 20 intentos, una caída de más de una hora perdía el mensaje para siempre. */
+    @Test
+    void unaCaidaLargaNoAgotaElMensajeYSaleCuandoVuelveElBroker() {
+        colas.publicar(Colas.NOTIFICACIONES, OutboxIncentivosTest.misionCumplida("aviso"));
+        broker.caido = true;
+
+        for (int i = 0; i < 300; i++) {
+            despachador.despachar();
+            reloj.avanzar(MensajeSaliente.ESPERA_MAXIMA);
+        }
+        assertThat(bandeja.mensajes.get(0).estado()).as("dos horas y media después sigue pendiente")
+                .isEqualTo(EstadoMensaje.PENDIENTE);
+
+        broker.caido = false;
+        reloj.avanzar(MensajeSaliente.ESPERA_MAXIMA);
+        assertThat(despachador.despachar()).isEqualTo(1);
+    }
+
+    /** Auditoría (H14): con un tope de 5 min, el broker podía volver y los mensajes tardar 5 min en salir. */
+    @Test
+    void laEsperaMaximaEsDeMedioMinuto() {
+        assertThat(MensajeSaliente.ESPERA_MAXIMA).isEqualTo(Duration.ofSeconds(30));
     }
 
     /** Reloj que el test hace avanzar a mano. */
