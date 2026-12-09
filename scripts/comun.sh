@@ -102,6 +102,19 @@ detener_componente() { # nombre [puerto]
   rm -f "$DIR_PIDS/$1.pid"
 }
 
+# Puertos de DonaTrack que ya atiende algún proceso: "nombre:puerto:pid" por línea (nada si están libres).
+# Si se arranca encima de otra instancia (o de un proceso que quedó de un arranque interrumpido), el
+# health check le responde al viejo, el nuevo muere sin que nadie lo note y la base H2 queda tomada.
+puertos_ocupados() {
+  local linea n puerto pid
+  while read -r linea; do
+    read -r n _ puerto _ <<<"$linea"
+    pid="$(pid_en_puerto "$puerto")"
+    [[ -n "$pid" ]] && echo "$n:$puerto:$pid"
+  done < <(componentes)
+  return 0
+}
+
 # Log en JSON (mismo formato ECS que los servicios) para que Alloy/Loki lo muestren en Grafana.
 log_json() { # servicio nivel mensaje
   local msg=${3//\\/\\\\}; msg=${msg//\"/\\\"}

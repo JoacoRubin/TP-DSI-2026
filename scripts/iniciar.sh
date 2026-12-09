@@ -23,6 +23,15 @@ for a in "$@"; do
 done
 
 mapfile -t LISTA < <(componentes)
+
+mapfile -t OCUPADOS < <(puertos_ocupados)
+if (( ${#OCUPADOS[@]} > 0 )); then
+  echo "No se inicia DonaTrack: estos puertos ya están en uso."
+  for o in "${OCUPADOS[@]}"; do IFS=: read -r n puerto pid <<<"$o"; echo "  $n (puerto $puerto): PID $pid"; done
+  echo "Si es una instancia anterior de DonaTrack, detenela con ./scripts/detener.sh."
+  echo "Si sigue ocupado, cerrá ese proceso (taskkill /PID <pid> /F en Windows, kill <pid> en Linux/macOS)."
+  exit 1
+fi
 for linea in "${LISTA[@]}"; do read -r _ jar _ _ <<<"$linea"; [[ -f "$jar" ]] || RECOMPILAR=1; done
 if (( RECOMPILAR )); then
   echo "Compilando todos los módulos..."
