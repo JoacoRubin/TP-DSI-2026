@@ -1,5 +1,6 @@
 package ar.utn.donatrack.autenticacion.configuracion;
 
+import ar.utn.donatrack.soporte.seguridad.ErroresDeSeguridad;
 import ar.utn.donatrack.autenticacion.usuarios.application.ActivarCuenta;
 import ar.utn.donatrack.autenticacion.usuarios.application.DarDeBajaCuentas;
 import ar.utn.donatrack.autenticacion.usuarios.application.EmisorTokens;
@@ -103,10 +104,15 @@ public class ConfiguracionAutenticacion {
                         // exige además que sea el del front). Va ANTES del permitAll de /api/auth/**.
                         .requestMatchers(HttpMethod.POST, "/api/auth/social").hasRole("SERVICIO")
                         .requestMatchers("/api/auth/**", "/.well-known/**", "/actuator/health/**", "/actuator/prometheus",
-                                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                                "/error", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/usuarios/**").hasAnyRole("SERVICIO", "ADMIN")
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor)))
+                // Los 401/403 de la cadena, como Problem Details (antes salían sin cuerpo)
+                .exceptionHandling(e -> e.authenticationEntryPoint(ErroresDeSeguridad.NO_AUTENTICADO)
+                        .accessDeniedHandler(ErroresDeSeguridad.SIN_PERMISO))
+                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor))
+                        .authenticationEntryPoint(ErroresDeSeguridad.NO_AUTENTICADO)
+                        .accessDeniedHandler(ErroresDeSeguridad.SIN_PERMISO))
                 .build();
     }
 }

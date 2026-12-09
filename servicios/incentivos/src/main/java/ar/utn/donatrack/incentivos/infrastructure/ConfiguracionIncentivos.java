@@ -1,5 +1,6 @@
 package ar.utn.donatrack.incentivos.infrastructure;
 
+import ar.utn.donatrack.soporte.seguridad.ErroresDeSeguridad;
 import ar.utn.donatrack.incentivos.actividad.domain.ActividadRepositorio;
 import ar.utn.donatrack.incentivos.misiones.application.ActualizarPreferencias;
 import ar.utn.donatrack.incentivos.misiones.application.AplicadorProgreso;
@@ -82,12 +83,17 @@ public class ConfiguracionIncentivos {
                 .csrf(c -> c.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers("/api/publico/**", "/actuator/health/**", "/actuator/prometheus", "/v3/api-docs/**", "/swagger-ui/**",
+                        .requestMatchers("/api/publico/**", "/actuator/health/**", "/actuator/prometheus", "/error", "/v3/api-docs/**", "/swagger-ui/**",
                                 "/swagger-ui.html").permitAll()
                         .requestMatchers("/api/rankings/**", "/api/rankings").hasRole("ADMIN")
                         .requestMatchers("/api/donantes/**").hasAnyRole("DONANTE", "ADMIN")
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor)))
+                // Los 401/403 de la cadena, como Problem Details (antes salían sin cuerpo)
+                .exceptionHandling(e -> e.authenticationEntryPoint(ErroresDeSeguridad.NO_AUTENTICADO)
+                        .accessDeniedHandler(ErroresDeSeguridad.SIN_PERMISO))
+                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor))
+                        .authenticationEntryPoint(ErroresDeSeguridad.NO_AUTENTICADO)
+                        .accessDeniedHandler(ErroresDeSeguridad.SIN_PERMISO))
                 .build();
     }
 }

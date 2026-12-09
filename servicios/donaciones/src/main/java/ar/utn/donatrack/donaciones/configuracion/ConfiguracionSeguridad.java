@@ -1,5 +1,6 @@
 package ar.utn.donatrack.donaciones.configuracion;
 
+import ar.utn.donatrack.soporte.seguridad.ErroresDeSeguridad;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -22,7 +23,7 @@ public class ConfiguracionSeguridad {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/api/saludo", "/api/categorias", "/api/registro/**", "/actuator/health/**", "/actuator/prometheus",
-                                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                                "/error", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/fotos/**").permitAll()
                         .requestMatchers("/api/importaciones/**", "/api/matchmaking/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/donantes/*/interacciones").hasAnyRole("DONANTE", "ADMIN")
@@ -36,7 +37,12 @@ public class ConfiguracionSeguridad {
                         .requestMatchers(HttpMethod.POST, "/api/entidades").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/entidades/*").hasRole("ADMIN")
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor)))
+                // Los 401/403 de la cadena, como Problem Details (antes salían sin cuerpo)
+                .exceptionHandling(e -> e.authenticationEntryPoint(ErroresDeSeguridad.NO_AUTENTICADO)
+                        .accessDeniedHandler(ErroresDeSeguridad.SIN_PERMISO))
+                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor))
+                        .authenticationEntryPoint(ErroresDeSeguridad.NO_AUTENTICADO)
+                        .accessDeniedHandler(ErroresDeSeguridad.SIN_PERMISO))
                 .build();
     }
 }

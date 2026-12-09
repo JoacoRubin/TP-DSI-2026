@@ -114,14 +114,28 @@ class DonacionesApiIntegracionTest {
     @Test
     void sinTokenNoSePuedeRegistrarDonaciones() throws Exception {
         mvc.perform(post("/api/donaciones").contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                // Auditoría H-10: los 401 y 403 de la cadena de seguridad salían sin cuerpo
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value("No autenticado"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().exists("WWW-Authenticate"));
     }
 
     @Test
     void unDonanteNoPuedeRegistrarDonaciones() throws Exception {
         mvc.perform(post("/api/donaciones").with(donante(UUID.randomUUID().toString()))
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value("Sin permiso"));
+    }
+
+    /** Auditoría H-01: en un endpoint público, un JSON mal formado respondía 401 vacío en vez de 400. */
+    @Test
+    void unRegistroPublicoConJsonMalFormadoEsUn400() throws Exception {
+        mvc.perform(post("/api/registro/donantes/humanas").contentType(MediaType.APPLICATION_JSON).content("{bad"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
     }
 
     @Test

@@ -1,5 +1,6 @@
 package ar.utn.donatrack.logistica.configuracion;
 
+import ar.utn.donatrack.soporte.seguridad.ErroresDeSeguridad;
 import ar.utn.donatrack.logistica.compartido.application.PublicadorEventos;
 import ar.utn.donatrack.logistica.compartido.infrastructure.integraciones.PlanificadorRutasRest;
 import ar.utn.donatrack.logistica.entregas.application.AgregarFotos;
@@ -148,7 +149,7 @@ public class ConfiguracionLogistica {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/api/publico/**", "/api/planificaciones/callback", "/actuator/health/**", "/actuator/prometheus",
-                                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                                "/error", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/fotos/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/entregas").hasAnyRole("SERVICIO", "ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/entregas/**").hasAnyRole("SERVICIO", "ADMIN")
@@ -158,7 +159,12 @@ public class ConfiguracionLogistica {
                         .requestMatchers("/api/chofer/**", "/api/rutas/*/posiciones").hasAnyRole("CHOFER")
                         .requestMatchers("/api/rutas/*/inicio").hasAnyRole("CHOFER", "ADMIN")
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor)))
+                // Los 401/403 de la cadena, como Problem Details (antes salían sin cuerpo)
+                .exceptionHandling(e -> e.authenticationEntryPoint(ErroresDeSeguridad.NO_AUTENTICADO)
+                        .accessDeniedHandler(ErroresDeSeguridad.SIN_PERMISO))
+                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor))
+                        .authenticationEntryPoint(ErroresDeSeguridad.NO_AUTENTICADO)
+                        .accessDeniedHandler(ErroresDeSeguridad.SIN_PERMISO))
                 .build();
     }
 }
