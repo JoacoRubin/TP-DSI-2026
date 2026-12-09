@@ -16,6 +16,7 @@ import ar.utn.donatrack.logistica.rutas.domain.SolicitudPlanificacion;
 import ar.utn.donatrack.logistica.rutas.domain.SolicitudPlanificacionRepositorio;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.core.FindAndReplaceOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -119,6 +120,13 @@ class RepositorioEntregasMongo implements EntregaRepositorio {
                 .with(Sort.by(Sort.Direction.DESC, "entregadaEn")).limit(limite), Entrega.class, Colecciones.ENTREGAS);
     }
 
+    public boolean guardarSiSigueEn(Entrega entrega, EstadoEntrega leida) {
+        // Reemplazo atómico con filtro por estado: devuelve el documento anterior, o null si ya no estaba en "leida".
+        return mongo.findAndReplace(Query.query(where("_id").is(entrega.id()).and("estado").is(leida)), entrega,
+                FindAndReplaceOptions.none(), Colecciones.ENTREGAS) != null;
+    }
+
+    @Override
     public void guardar(Entrega entrega) {
         mongo.save(entrega, Colecciones.ENTREGAS);
     }

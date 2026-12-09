@@ -298,6 +298,21 @@ class CasosDeUsoLogisticaTest {
         assertThat(e.estado()).isEqualTo(EstadoEntrega.EN_TRASLADO);
     }
 
+    /** Auditoría H11: cinco confirmaciones simultáneas de la misma recepción → dos aceptadas y dos EntregaRealizada. */
+    @Test
+    void siOtraConfirmacionGanoLaCarreraEstaSeRechazaSinPublicarNada() {
+        Entrega e = entrega(UUID.randomUUID());
+        Ruta ruta = rutaPlanificada(e);
+        new IniciarRuta(rutas, entregas, eventos, "url", reloj).ejecutar(ruta.id(), Actor.SISTEMA, true);
+        ConfirmarRecepcion confirmar = new ConfirmarRecepcion(entregas, new CierreDeRuta(entregas, rutas), eventos, reloj);
+        int publicadosAntes = eventos.publicados.size();
+        entregas.otroLaCambio = true;
+
+        assertThatThrownBy(() -> confirmar.ejecutar(e.id(), List.of(), new Actor("escuela", "BENEFICIARIA", e.entidadId().toString())))
+                .isInstanceOf(ReglaDeNegocioException.class).hasMessageContaining("ya");
+        assertThat(eventos.publicados).hasSize(publicadosAntes);
+    }
+
     @Test
     void laEntidadConfirmaRecepcionYLaRutaSeFinalizaAlCompletarse() {
         Entrega e = entrega(UUID.randomUUID());
@@ -343,6 +358,13 @@ class CasosDeUsoLogisticaTest {
         public List<Entrega> filtrar(EstadoEntrega e, UUID en, UUID d) { return List.copyOf(datos.values()); }
         public List<Entrega> entregadasDesde(Instant desde, int l) { return List.of(); }
         public void guardar(Entrega e) { datos.put(e.id(), e); }
+        /** Simula que otro pedido cambió la entrega entre la lectura y el guardado. */
+        boolean otroLaCambio;
+        public boolean guardarSiSigueEn(Entrega e, EstadoEntrega leida) {
+            if (otroLaCambio) return false;
+            guardar(e);
+            return true;
+        }
         boolean caida;
         public void guardarTodas(Collection<Entrega> es) {
             if (caida) throw new IllegalStateException("Mongo no disponible");

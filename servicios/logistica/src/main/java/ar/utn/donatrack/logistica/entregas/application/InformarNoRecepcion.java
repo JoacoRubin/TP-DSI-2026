@@ -1,11 +1,13 @@
 package ar.utn.donatrack.logistica.entregas.application;
 
 import ar.utn.donatrack.contratos.errores.RecursoNoEncontradoException;
+import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import ar.utn.donatrack.contratos.eventos.EventosLogistica;
 import ar.utn.donatrack.logistica.compartido.application.Actor;
 import ar.utn.donatrack.logistica.compartido.application.PublicadorEventos;
 import ar.utn.donatrack.logistica.entregas.domain.Entrega;
 import ar.utn.donatrack.logistica.entregas.domain.EntregaRepositorio;
+import ar.utn.donatrack.logistica.entregas.domain.EstadoEntrega;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -34,8 +36,11 @@ public class InformarNoRecepcion {
             actor.exigirEntidad(e.entidadId());
         }
         Instant ahora = reloj.instant();
+        EstadoEntrega leida = e.estado();
         e.informarNoRecibida(motivo, ahora);
-        entregas.guardar(e);
+        if (!entregas.guardarSiSigueEn(e, leida)) {
+            throw new ReglaDeNegocioException("Otra persona ya registró esta entrega; recargá la página para ver cómo quedó");
+        }
         cierre.verificar(e.rutaId(), ahora);
         eventos.publicar(new EventosLogistica.EntregaNoSatisfactoria(e.id(), e.donacionId(), e.motivoNoRecepcion(), ahora));
         return e;

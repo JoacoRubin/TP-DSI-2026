@@ -34,6 +34,12 @@ public interface EntregaRepositorio {
     void guardar(Entrega entrega);
 
     /**
+     * Guarda sólo si la entrega guardada sigue en el estado en que se leyó ({@code leida}). Si otro pedido la
+     * cambió en el medio devuelve false y no escribe nada: dos confirmaciones simultáneas no se aceptan las dos.
+     */
+    boolean guardarSiSigueEn(Entrega entrega, EstadoEntrega leida);
+
+    /**
      * Alta atómica e idempotente por donación: si ya hay una entrega NO cancelada para la misma
      * donación (aunque la haya creado otra solicitud concurrente), devuelve esa en lugar de duplicar.
      */
