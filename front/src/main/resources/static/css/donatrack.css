@@ -110,7 +110,8 @@ button.boton.menu-boton { display: none; margin-left: auto; }
 .contador { background: var(--c-acento); color: var(--c-acento-texto); font-weight: 700; border-radius: var(--r-pildora); font-size: .75rem; padding: 0 .45rem; min-width: 1.4rem; text-align: center; }
 @media (max-width: 960px) {
   button.boton.menu-boton { display: inline-flex; }
-  .nav { display: none; position: absolute; top: 64px; left: 0; right: 0; background: var(--c-superficie); border-bottom: 1px solid var(--c-borde-suave); box-shadow: var(--sombra-2); }
+  .nav { display: none; position: absolute; top: 64px; left: 0; right: 0; background: var(--c-superficie); border-bottom: 1px solid var(--c-borde-suave); box-shadow: var(--sombra-2);
+    max-height: calc(100dvh - 64px); overflow-y: auto; overscroll-behavior: contain; }
   .nav.abierto { display: block; }
   .nav ul { flex-direction: column; align-items: stretch; padding: var(--e-2) var(--e-4) var(--e-4); }
   .nav a, .nav button.enlace { width: 100%; }
