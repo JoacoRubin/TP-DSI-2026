@@ -5,6 +5,7 @@ import ar.utn.donatrack.donaciones.importacion.application.ConsultasImportacion;
 import ar.utn.donatrack.donaciones.importacion.application.IniciarImportacion;
 import ar.utn.donatrack.donaciones.importacion.domain.Importacion;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -53,7 +54,7 @@ class ImportacionesController {
      * El archivo se copia a disco y se procesa en segundo plano: la request responde 202 al
      * instante y el progreso se consulta por GET (patrón "asynchronous request-reply").
      */
-    @PostMapping("/api/importaciones")
+    @PostMapping(value = "/api/importaciones", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.ACCEPTED)
     ImportacionVista importar(@RequestPart("archivo") MultipartFile archivo) throws IOException {
         if (archivo.isEmpty()) {

@@ -130,6 +130,18 @@ class DonacionesApiIntegracionTest {
                 .andExpect(jsonPath("$.title").value("Sin permiso"));
     }
 
+    /** Auditoría H-05: fotos e importaciones son multipart, pero el OpenAPI las publicaba como JSON (y así daban 500). */
+    @Test
+    void lasSubidasDeArchivosSeDeclaranMultipart() throws Exception {
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(jsonPath("$.paths['/api/fotos'].post.requestBody.content['multipart/form-data']").exists())
+                .andExpect(jsonPath("$.paths['/api/importaciones'].post.requestBody.content['multipart/form-data']").exists())
+                .andExpect(jsonPath("$.paths['/api/fotos'].post.requestBody.content['application/json']").doesNotExist());
+        mvc.perform(post("/api/fotos").with(admin()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
     /** Auditoría H-01: en un endpoint público, un JSON mal formado respondía 401 vacío en vez de 400. */
     @Test
     void unRegistroPublicoConJsonMalFormadoEsUn400() throws Exception {
