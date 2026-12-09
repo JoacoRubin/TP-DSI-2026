@@ -20,7 +20,7 @@ public class ConsultasDonaciones {
     }
 
     public Pagina<Donacion> buscar(FiltroDonaciones filtro, int pagina, int tamanio, Solicitante s) {
-        return donaciones.buscar(acotado(filtro, s), pagina, Math.min(Math.max(tamanio, 1), 100));
+        return donaciones.buscar(acotado(filtro, s), Math.max(pagina, 0), Math.min(Math.max(tamanio, 1), 100) /* página negativa = la primera */);
     }
 
     /** El filtro que puede usar cada actor: el donante sólo lo que donó, la entidad sólo lo que recibe. */

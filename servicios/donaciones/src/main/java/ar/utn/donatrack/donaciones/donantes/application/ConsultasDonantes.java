@@ -23,6 +23,6 @@ public class ConsultasDonantes {
     }
 
     public Pagina<Donante> listar(String texto, int pagina, int tamanio) {
-        return donantes.listar(texto, pagina, Math.min(Math.max(tamanio, 1), 100));
+        return donantes.listar(texto, Math.max(pagina, 0), Math.min(Math.max(tamanio, 1), 100) /* página negativa = la primera */);
     }
 }
