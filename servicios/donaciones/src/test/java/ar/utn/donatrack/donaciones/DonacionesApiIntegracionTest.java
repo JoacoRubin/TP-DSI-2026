@@ -186,6 +186,18 @@ class DonacionesApiIntegracionTest {
                 .andExpect(jsonPath("$.paths['/api/donaciones'].post.responses['201']").exists());
     }
 
+    /** Auditoría M-02: obligatorios, textos no vacíos y JSON en lugar de "*&#47;*". */
+    @Test
+    void elOpenApiDiceQueCamposSonObligatoriosYQueResponderaJson() throws Exception {
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(jsonPath("$.components.schemas.NecesidadRequest.required", org.hamcrest.Matchers.hasItem("cantidad")))
+                .andExpect(jsonPath("$.components.schemas.ActualizarNecesidadRequest.required", org.hamcrest.Matchers.hasItem("cantidad")))
+                .andExpect(jsonPath("$.components.schemas.NecesidadRequest.properties.descripcion.minLength").value(1))
+                .andExpect(jsonPath("$.components.schemas.DireccionDto.properties.latitud.description").exists())
+                .andExpect(jsonPath("$.paths['/api/donaciones'].get.responses['200'].content['application/json']").exists())
+                .andExpect(jsonPath("$.paths['/api/donaciones'].get.responses['200'].content['*/*']").doesNotExist());
+    }
+
     /** Auditoría H-05: fotos e importaciones son multipart, pero el OpenAPI las publicaba como JSON (y así daban 500). */
     @Test
     void lasSubidasDeArchivosSeDeclaranMultipart() throws Exception {

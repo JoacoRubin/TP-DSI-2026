@@ -41,6 +41,12 @@ public class WebAutoConfiguration {
         return new ErroresEnOpenApi();
     }
 
+    /** Tipos de contenido y largos mínimos exactos en el OpenAPI. */
+    @Bean
+    public OpenApiExacto openApiExacto() {
+        return new OpenApiExacto();
+    }
+
     @Bean
     @ConditionalOnMissingBean
     public OpenAPI openApi(@Value("${spring.application.name:donatrack}") String nombre) {

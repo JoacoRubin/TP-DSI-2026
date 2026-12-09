@@ -250,6 +250,8 @@ class LogisticaController {
     }
 
     /** Contrato con la app móvil del chofer. Responde 202 si se aceptó, 200 si se descartó por desorden. */
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "202", description = "Posición aceptada")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Descartada: llegó fuera de orden")
     @PostMapping("/api/rutas/{id}/posiciones")
     ResponseEntity<Map<String, Object>> posicion(@PathVariable UUID id, @Valid @RequestBody PosicionRequest req,
                                                  Authentication auth) {
@@ -273,8 +275,9 @@ class LogisticaController {
     // ================================================================ flota
 
     // Topes de un camión real; además rechazan Infinity y NaN (Jackson lee 1e309 como Infinity).
-    record CamionRequest(@NotBlank String patente, @Positive @DecimalMax("120") double volumenM3,
-                         @Positive @DecimalMax("5") double alturaM, @Positive @DecimalMax("40000") double cargaKg,
+    record CamionRequest(@NotBlank String patente, @io.swagger.v3.oas.annotations.media.Schema(requiredMode = io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED) @Positive @DecimalMax("120") double volumenM3,
+                         @io.swagger.v3.oas.annotations.media.Schema(requiredMode = io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED) @Positive @DecimalMax("5") double alturaM,
+                         @io.swagger.v3.oas.annotations.media.Schema(requiredMode = io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED) @Positive @DecimalMax("40000") double cargaKg,
                          Boolean activo, Deposito deposito) {
     }
 

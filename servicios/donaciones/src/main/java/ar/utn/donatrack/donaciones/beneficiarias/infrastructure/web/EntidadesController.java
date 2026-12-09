@@ -78,10 +78,11 @@ class EntidadesController {
     }
 
     record NecesidadRequest(@NotNull TipoNecesidad tipo, @NotNull UUID subcategoriaId, @NotBlank @Size(max = 1000) String descripcion,
-                            @Positive int cantidad, @Size(max = 255) String unidad, Periodicidad periodicidad) {
+                            @io.swagger.v3.oas.annotations.media.Schema(requiredMode = io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED) @Positive int cantidad, @Size(max = 255) String unidad, Periodicidad periodicidad) {
     }
 
-    record ActualizarNecesidadRequest(@NotBlank @Size(max = 1000) String descripcion, @Positive int cantidad, @Size(max = 255) String unidad) {
+    record ActualizarNecesidadRequest(@NotBlank @Size(max = 1000) String descripcion,
+                                      @io.swagger.v3.oas.annotations.media.Schema(requiredMode = io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED) @Positive int cantidad, @Size(max = 255) String unidad) {
     }
 
     record NecesidadVista(UUID id, UUID entidadId, String tipo, UUID subcategoriaId, String subcategoria, String descripcion,

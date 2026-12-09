@@ -14,7 +14,9 @@ public final class DtosComunes {
     }
 
     public record DireccionDto(@NotBlank @Size(max = 255) String calle, @Size(max = 255) String altura, @NotBlank @Size(max = 255) String localidad, @Size(max = 255) String provincia,
-                               @Size(max = 255) String codigoPostal, Double latitud, Double longitud) {
+                               @Size(max = 255) String codigoPostal,
+                               @io.swagger.v3.oas.annotations.media.Schema(description = "Obligatoria en la dirección de una entidad (la usa el planificador de rutas); opcional en la de un donante") Double latitud,
+                               @io.swagger.v3.oas.annotations.media.Schema(description = "Obligatoria en la dirección de una entidad (la usa el planificador de rutas); opcional en la de un donante") Double longitud) {
 
         public Direccion aDominio() {
             Coordenadas c = latitud == null || longitud == null ? null : new Coordenadas(latitud, longitud);
