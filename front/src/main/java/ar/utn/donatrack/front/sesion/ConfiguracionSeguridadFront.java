@@ -27,7 +27,8 @@ public class ConfiguracionSeguridadFront {
     @Bean
     SecurityFilterChain seguridadFront(HttpSecurity http, AuthenticationSuccessHandler exito,
                                        ObjectProvider<ClientRegistrationRepository> registrosSociales,
-                                       ObjectProvider<CanjeSesionSocial> canje) throws Exception {
+                                       ObjectProvider<CanjeSesionSocial> canje,
+                                       ObjectProvider<org.springframework.web.servlet.HandlerMapping> mapeos) throws Exception {
         // Login social (bonus): sólo si hay credenciales de Google (ver ConfiguracionLoginSocial).
         if (registrosSociales.getIfAvailable() != null) {
             http.oauth2Login(o -> o
@@ -40,7 +41,7 @@ public class ConfiguracionSeguridadFront {
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/", "/galeria", "/mapa", "/legal", "/accesibilidad", "/login", "/registro/**",
                                 "/activar", "/fotos/**", "/front-api/publico/**", "/css/**", "/js/**", "/img/**",
-                                "/favicon.svg", "/error", "/actuator/health", "/actuator/prometheus").permitAll()
+                                "/favicon.svg", "/error", "/error/**", "/actuator/health", "/actuator/prometheus").permitAll()
                         .requestMatchers("/donante/incentivos/**").access((auth, ctx) -> new org.springframework.security.authorization.AuthorizationDecision(
                                 auth.get().getPrincipal() instanceof UsuarioSesion u && u.esDonanteHumano()))
                         .requestMatchers("/donante/**").hasRole("DONANTE")
@@ -60,7 +61,8 @@ public class ConfiguracionSeguridadFront {
                 .headers(h -> h
                         .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                         .frameOptions(fo -> fo.deny()))
-                .exceptionHandling(e -> e.accessDeniedPage("/error/403"))
+                .exceptionHandling(e -> e.accessDeniedPage("/error/403")
+                        .authenticationEntryPoint(new EntradaSinSesion(mapeos.orderedStream().toList())))
                 .build();
     }
 

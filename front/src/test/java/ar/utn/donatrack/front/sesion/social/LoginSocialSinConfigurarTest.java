@@ -27,8 +27,9 @@ class LoginSocialSinConfigurarTest {
         String html = mvc.perform(get("/login")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(html).doesNotContain("Ingresar con Google");
 
-        // Sin login social, la ruta no inicia ningún flujo: es una página protegida más (redirige al login).
-        String destino = mvc.perform(get("/oauth2/authorization/google")).andReturn().getResponse().getRedirectedUrl();
-        assertThat(destino).doesNotContain("accounts.google.com");
+        // Sin login social, la ruta no existe: 404 (auditoría B3) y ningún flujo hacia Google.
+        var respuesta = mvc.perform(get("/oauth2/authorization/google")).andReturn().getResponse();
+        assertThat(respuesta.getStatus()).isEqualTo(404);
+        assertThat(respuesta.getRedirectedUrl()).isNull();
     }
 }
