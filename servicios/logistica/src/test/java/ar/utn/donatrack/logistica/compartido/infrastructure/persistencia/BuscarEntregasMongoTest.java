@@ -61,6 +61,15 @@ class BuscarEntregasMongoTest {
         assertThat(p.elementos()).extracting(e -> e.detalle().descripcion()).containsExactly("Mesas (2)");
     }
 
+    /** Auditoría B-02: pagina 2147483647 desbordaba el salto y devolvía las primeras entregas. */
+    @Test
+    void unaPaginaMasAllaDelFinalVieneVaciaAunqueSeaEnorme() {
+        Pagina<Entrega> p = repositorio.buscar(FiltroEntregas.sinFiltros(), Integer.MAX_VALUE, 100);
+
+        assertThat(p.elementos()).isEmpty();
+        assertThat(p.total()).isEqualTo(4);
+    }
+
     @Test
     void buscaTextoSinDistinguirMayusculasYSinInterpretarRegex() {
         assertThat(repositorio.buscar(FiltroEntregas.conTexto("comedor"), 0, 20).total()).isEqualTo(1);

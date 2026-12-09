@@ -166,7 +166,12 @@ class RepositorioEntregasMongo implements EntregaRepositorio {
         }
         Query q = condiciones.isEmpty() ? new Query() : Query.query(new Criteria().andOperator(condiciones));
         long total = mongo.count(q, Entrega.class, Colecciones.ENTREGAS);
-        q.with(Sort.by(Sort.Direction.DESC, "creadaEn")).skip((long) numero * tamanio).limit(tamanio);
+        long salto = (long) numero * tamanio;
+        if (salto >= total) {
+            // Más allá del final (incluso con un salto que el driver desbordaría al pasarlo a int): página vacía.
+            return new Pagina<>(List.of(), total, numero, tamanio);
+        }
+        q.with(Sort.by(Sort.Direction.DESC, "creadaEn")).skip(salto).limit(tamanio);
         return new Pagina<>(mongo.find(q, Entrega.class, Colecciones.ENTREGAS), total, numero, tamanio);
     }
 
