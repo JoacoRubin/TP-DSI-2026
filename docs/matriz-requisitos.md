@@ -219,6 +219,18 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 6 | A 360 px `/admin/logistica` medía 524 px por un `style` inline de dos columnas (hallado al verificar en vivo) | Columnas en el CSS | `AccesibilidadTest.ningunaPlantillaPisaLasColumnas…` |
 | 7 | Con dos sedes, el listado y el CSV de donaciones no decían dónde estaba cada una | Columna Depósito | `DepositosEnAdminTest.elListadoDeDonaciones…`, `ExportacionDonacionesTest` |
 
+## Scripts de arranque en PowerShell 5.1 real (09/12/2026)
+
+Probados en Windows 11 con PowerShell 5.1, política `RemoteSigned` y la carpeta del proyecto con espacios dentro de OneDrive.
+
+| # | Hallazgo | Corrección | Prueba |
+|---|---|---|---|
+| 1 | Con un proceso de autenticación huérfano en el 8085, `iniciar.ps1` informó "OK" (le respondió el huérfano) mientras el propio moría por la base H2 tomada; `iniciar.sh` tenía el mismo problema | `iniciar.sh` e `iniciar.ps1` no arrancan si algún puerto está ocupado, e informan puerto y PID | Bash: con el 8090 ocupado, antes lanzaba 7 servicios y ahora 0. PowerShell: un segundo `iniciar.ps1` lista los 8 puertos y no arranca nada (antes cortaba con un error de `Move-Item`) |
+| 2 | `vigilante.ps1` relanzó autenticación 5 veces en bucle hasta abandonarlo | Como `vigilante.sh`: si el PID registrado murió pero el puerto responde, adopta el proceso si es el suyo; si es ajeno, avisa una vez y no relanza | Con un `.pid` falso, el vigilante adoptó el PID real sin reiniciar |
+| 3 | `detener.ps1` no verificaba que los puertos quedaran libres | Lo verifica, como `detener.sh` | Apagado sin java ni mongod vivos |
+
+Para leer `logs\vigilante.json` en PowerShell 5.1 hay que usar `Get-Content -Encoding UTF8`: el archivo está en UTF-8 sin BOM (lo exige Loki).
+
 ## Auditoría en vivo (09/12/2026): cierre
 
 | # | Hallazgo | Corrección | Prueba |
