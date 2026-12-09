@@ -508,4 +508,23 @@ class AccesibilidadTest {
         });
         assertThat(sin).as("campos de email, teléfono u organización sin autocomplete").isEmpty();
     }
+
+    /** B5 (WCAG 4.1.2): un id del layout no puede repetirse en una plantilla, o getElementById toma el equivocado. */
+    @Test
+    void ningunaPlantillaRepiteUnIdDelLayout() {
+        Set<String> delLayout = new java.util.HashSet<>(DOCUMENTOS.get("fragmentos/layout.html").select("[id]").eachAttr("id"));
+        // El <main id="contenido"> del layout es un hueco (th:replace): lo reemplaza el <main> de cada página.
+        delLayout.remove("contenido");
+        List<String> repetidos = new ArrayList<>();
+        DOCUMENTOS.forEach((plantilla, doc) -> {
+            if (!plantilla.equals("fragmentos/layout.html")) {
+                doc.select("[id]").forEach(e -> {
+                    if (delLayout.contains(e.id())) {
+                        repetidos.add(plantilla + " → #" + e.id());
+                    }
+                });
+            }
+        });
+        assertThat(repetidos).isEmpty();
+    }
 }
