@@ -555,4 +555,40 @@ class AccesibilidadTest {
         }));
         assertThat(leidos).isEmpty();
     }
+
+    /** E6: la portada tiene su propia hoja; también se revisa. */
+    static String hoja(String nombre) {
+        try {
+            return Files.readString(CSS.resolveSibling(nombre), StandardCharsets.UTF_8).replaceAll("/\\*.*?\\*/", "");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Las declaraciones de la primera regla cuyo selector es exactamente ese, dentro del texto dado. */
+    static String regla(String texto, String selector) {
+        Matcher m = Pattern.compile("(?m)^\\s*" + Pattern.quote(selector) + "\\s*\\{([^}]*)}").matcher(texto);
+        assertThat(m.find()).as("existe la regla " + selector).isTrue();
+        return m.group(1);
+    }
+
+    static String media(String texto, String condicion) {
+        int i = texto.indexOf("@media " + condicion);
+        assertThat(i).as("existe @media " + condicion).isNotNegative();
+        int nivel = 0, j = texto.indexOf('{', i);
+        for (int k = j; k < texto.length(); k++) {
+            nivel += texto.charAt(k) == '{' ? 1 : texto.charAt(k) == '}' ? -1 : 0;
+            if (nivel == 0) {
+                return texto.substring(j + 1, k);
+            }
+        }
+        throw new AssertionError("@media sin cerrar");
+    }
+
+    @Test
+    void lasTablasApiladasNoSeDesbordanEnElCelular() {
+        String movil = media(css, "(max-width: 700px)");
+        assertThat(regla(movil, "table.apilable, table.apilable tbody")).as("M2: sin ancho de tabla").contains("display: block");
+        assertThat(regla(movil, "table.apilable td > *")).contains("overflow-wrap: anywhere").contains("min-width: 0");
+    }
 }

@@ -21,7 +21,7 @@
                 <tr th:each="e : ${entidades}">
                     <td data-etiqueta="Entidad"><strong th:text="${e.razonSocial}"></strong></td>
                     <td data-etiqueta="Dirección" th:text="${e.direccionFormateada}"></td>
-                    <td data-etiqueta="Contacto"><span th:text="${e.emails[0]}"></span><div class="chico suave" th:text="${e.telefono}"></div></td>
+                    <td data-etiqueta="Contacto"><div><span th:text="${e.emails[0]}"></span><div class="chico suave" th:text="${e.telefono}"></div></div></td>
                     <td data-etiqueta="Alta" th:text="${@fmt.fecha(e.fechaAlta)}"></td>
                 </tr>
                 </tbody>

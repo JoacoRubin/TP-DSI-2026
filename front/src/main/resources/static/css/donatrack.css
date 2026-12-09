@@ -204,10 +204,12 @@ th, td { padding: var(--e-3) var(--e-4); text-align: left; border-bottom: 1px so
 th { font-size: var(--f-chica); font-weight: 600; color: var(--c-texto-suave); background: var(--c-fondo); }
 tr:last-child td { border-bottom: 0; }
 @media (max-width: 700px) {
+  table.apilable, table.apilable tbody { display: block; }
   table.apilable thead { position: absolute; left: -9999px; }
   table.apilable tr { display: block; border-bottom: 1px solid var(--c-borde-suave); padding: var(--e-2) 0; }
   table.apilable td { display: flex; justify-content: space-between; gap: var(--e-3); border: 0; padding: var(--e-2) var(--e-4); }
-  table.apilable td::before { content: attr(data-etiqueta); font-weight: 600; color: var(--c-texto-suave); }
+  table.apilable td::before { content: attr(data-etiqueta); font-weight: 600; color: var(--c-texto-suave); flex-shrink: 0; }
+  table.apilable td > * { min-width: 0; overflow-wrap: anywhere; text-align: right; }
 }
 
 /* ----------------------------------------------------------------------------- insignias de estado */
