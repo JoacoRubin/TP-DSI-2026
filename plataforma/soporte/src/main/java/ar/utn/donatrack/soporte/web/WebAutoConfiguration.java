@@ -18,6 +18,16 @@ import java.time.ZoneId;
 @Import(ManejadorErroresApi.class)
 public class WebAutoConfiguration {
 
+    /**
+     * JSON estricto en la entrada: un enum no se acepta por su número (reordenar el enum cambiaría el valor de los
+     * clientes que mandan números) y un decimal no se trunca en silencio en un campo entero.
+     */
+    @Bean
+    public org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer jsonEstricto() {
+        return b -> b.featuresToEnable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS)
+                .featuresToDisable(com.fasterxml.jackson.databind.DeserializationFeature.ACCEPT_FLOAT_AS_INT);
+    }
+
     /** Reloj inyectable: los casos de uso nunca llaman a now() directo, así se testean. */
     @Bean
     @ConditionalOnMissingBean
