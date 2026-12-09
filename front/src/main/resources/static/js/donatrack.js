@@ -202,5 +202,12 @@
     }
     if (marcador) marcador.on('dragend', ev => fijar(ev.target.getLatLng()));
     m.on('click', ev => fijar(ev.latlng));
+    // Sin mouse (WCAG 2.1.1): el mapa se mueve con las flechas y se marca la mira del centro, con Enter o con el botón.
+    const contenedor = document.getElementById(idMapa);
+    contenedor.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' && ev.target === contenedor) { ev.preventDefault(); fijar(m.getCenter()); }
+    });
+    document.querySelectorAll('[data-ubicar-centro="' + idMapa + '"]')
+      .forEach(b => b.addEventListener('click', () => fijar(m.getCenter())));
   };
 })();

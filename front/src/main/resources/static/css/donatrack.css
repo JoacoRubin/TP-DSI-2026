@@ -233,6 +233,9 @@ tr:last-child td { border-bottom: 0; }
 /* ----------------------------------------------------------------------------- mapas */
 .mapa { height: 460px; border-radius: var(--r-medio); border: 1px solid var(--c-borde-suave); z-index: 0; }
 @media (max-width: 700px) { .mapa { height: 340px; } }
+/* Mira del centro: lo que marca "Marcar el centro del mapa" o Enter sobre el mapa (ubicación con teclado). */
+.mapa.con-mira::after { content: ""; position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px;
+  border: 2px solid var(--c-texto); border-radius: 50%; box-shadow: 0 0 0 2px var(--c-superficie); pointer-events: none; z-index: 450; }
 .leyenda { display: flex; flex-wrap: wrap; gap: var(--e-4); font-size: var(--f-chica); color: var(--c-texto-suave); margin-top: var(--e-2); }
 
 /* ----------------------------------------------------------------------------- portada

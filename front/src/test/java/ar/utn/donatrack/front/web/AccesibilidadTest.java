@@ -228,6 +228,25 @@ class AccesibilidadTest {
         return !copia.text().replaceAll("\\[\\[.*?]]", "x").isBlank();
     }
 
+    /**
+     * Auditoría (crítico): la ubicación de la entidad es obligatoria y sólo se marcaba con un clic en el mapa,
+     * así que con teclado no había forma de registrarse (WCAG 2.1.1). Ahora se marca el centro del mapa, que
+     * se mueve con las flechas, con un botón o con Enter sobre el mapa.
+     */
+    @Test
+    void laUbicacionEnElMapaSePuedeMarcarConTeclado() throws IOException {
+        Element mapa = DOCUMENTOS.get("fragmentos/campos.html").getElementById("selector");
+        Element boton = DOCUMENTOS.get("fragmentos/campos.html").selectFirst("button[type=button][data-ubicar-centro=selector]");
+        String js = Files.readString(Path.of("src/main/resources/static/js/donatrack.js"), StandardCharsets.UTF_8);
+
+        assertThat(boton).as("un botón para marcar el centro del mapa, alcanzable con Tab").isNotNull();
+        assertThat(mapa.attr("aria-describedby")).as("la ayuda del mapa explica cómo hacerlo con teclado")
+                .contains("ubicacion-teclado");
+        assertThat(DOCUMENTOS.get("fragmentos/campos.html").getElementById("ubicacion-teclado")).isNotNull();
+        assertThat(js).as("el script conecta el botón y Enter sobre el mapa").contains("data-ubicar-centro")
+                .contains("getCenter()").contains("'keydown'");
+    }
+
     // ================================================================== contraste (WCAG 1.4.3 y 1.4.11)
 
     /** Pares texto/fondo que usa la interfaz, con el mínimo de WCAG AA para texto normal (4.5:1). */

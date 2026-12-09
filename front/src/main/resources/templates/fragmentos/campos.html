@@ -31,7 +31,12 @@
         <p class="etiqueta-campo obligatorio" id="ubicacion-ayuda">Ubicación en el mapa</p>
         <p class="ayuda suave chico">Hacé clic en el mapa sobre la puerta de la entidad (podés arrastrar el marcador).
             La usamos para planificar el recorrido de los camiones.</p>
-        <div id="selector" class="mapa" style="height:320px" role="application" aria-describedby="ubicacion-ayuda"></div>
+        <p class="ayuda suave chico" id="ubicacion-teclado">Con teclado: entrá al mapa con Tab, movelo con las flechas
+            hasta que la mira del centro quede sobre la puerta y apretá Enter (o el botón "Marcar el centro del mapa").
+            Con + y - cambiás el zoom.</p>
+        <div id="selector" class="mapa con-mira" style="height:320px" role="application"
+             aria-label="Mapa para ubicar la entidad" aria-describedby="ubicacion-ayuda ubicacion-teclado"></div>
+        <p><button type="button" class="boton secundario chico" data-ubicar-centro="selector">Marcar el centro del mapa</button></p>
         <p id="selector-estado" class="chico suave" aria-live="polite">Todavía no seleccionaste la ubicación.</p>
         <input type="hidden" id="latitud" name="latitud" th:value="${form['latitud']}">
         <input type="hidden" id="longitud" name="longitud" th:value="${form['longitud']}">
