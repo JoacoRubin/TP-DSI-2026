@@ -1,11 +1,5 @@
 package ar.utn.donatrack.contratos.depositos;
 
-import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
-
-import java.util.Arrays;
-import java.util.Locale;
-import java.util.stream.Collectors;
-
 /**
  * Depósitos de UTN Solidaria: las dos sedes de la UTN FRBA donde se reciben donaciones y desde donde salen
  * los camiones. Es un catálogo cerrado y compartido: Donaciones registra en cuál entró cada bien y Logística
@@ -36,17 +30,6 @@ public enum Deposito {
     /** Lo guardado (o enviado) antes de que existieran dos depósitos llega sin el dato: era de Medrano. */
     public static Deposito oHistorico(Deposito deposito) {
         return deposito == null ? HISTORICO : deposito;
-    }
-
-    /** Lee el código que llega de un formulario o de otro servicio; vacío equivale al depósito histórico. */
-    public static Deposito desde(String codigo) {
-        if (codigo == null || codigo.isBlank()) {
-            return HISTORICO;
-        }
-        String normalizado = codigo.trim().toUpperCase(Locale.ROOT);
-        return Arrays.stream(values()).filter(d -> d.name().equals(normalizado)).findFirst()
-                .orElseThrow(() -> new ReglaDeNegocioException("Depósito inexistente: " + codigo.trim() + ". Opciones: "
-                        + Arrays.stream(values()).map(Deposito::nombre).collect(Collectors.joining(", "))));
     }
 
     public String nombre() { return nombre; }

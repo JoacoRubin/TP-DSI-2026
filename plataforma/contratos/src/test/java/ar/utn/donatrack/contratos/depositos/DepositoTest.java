@@ -1,10 +1,8 @@
 package ar.utn.donatrack.contratos.depositos;
 
-import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DepositoTest {
 
@@ -21,14 +19,5 @@ class DepositoTest {
     void sinDepositoSeAsumeMedranoLaSedeHistorica() {
         assertThat(Deposito.oHistorico(null)).isEqualTo(Deposito.MEDRANO);
         assertThat(Deposito.oHistorico(Deposito.MOZART)).isEqualTo(Deposito.MOZART);
-        assertThat(Deposito.desde(null)).isEqualTo(Deposito.MEDRANO);
-        assertThat(Deposito.desde("  ")).isEqualTo(Deposito.MEDRANO);
-        assertThat(Deposito.desde("mozart")).isEqualTo(Deposito.MOZART);
-    }
-
-    @Test
-    void unDepositoInexistenteSeRechazaConMensajeClaro() {
-        assertThatThrownBy(() -> Deposito.desde("Pacheco"))
-                .isInstanceOf(ReglaDeNegocioException.class).hasMessageContaining("Pacheco");
     }
 }
