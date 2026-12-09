@@ -395,6 +395,28 @@ class AccesibilidadTest {
         assertThat(css).as("grillas fluidas").contains("display: grid").containsPattern("display:\\s*flex");
     }
 
+    /** Auditoría: a 740×360 el menú desplegado de admin dejaba "Salir" fuera de alcance (WCAG 1.4.10). */
+    @Test
+    void elMenuDesplegadoSeDesplazaSiNoEntraEnLaPantalla() {
+        Matcher menu = Pattern.compile("\\.nav \\{([^}]*position: absolute[^}]*)}").matcher(css);
+        assertThat(menu.find()).as("el menú móvil es un panel absoluto bajo la barra").isTrue();
+        assertThat(menu.group(1)).contains("max-height").containsPattern("overflow-y:\\s*auto");
+    }
+
+    /** Auditoría: en /admin/importaciones el ejemplo CSV estiraba la grilla a 760 px en un ancho de 360 (WCAG 1.4.10). */
+    @Test
+    void lasColumnasDeLaGrillaNoSeEstiranPorSuContenido() {
+        Matcher grilla = Pattern.compile("\\.grilla-2 \\{[^}]*grid-template-columns:([^;}]*)").matcher(css);
+        int reglas = 0;
+        while (grilla.find()) {
+            reglas++;
+            String sinMinmax = grilla.group(1).replaceAll("minmax\\(0,[^)]*\\)", "");
+            assertThat(sinMinmax).as("una columna 1fr suelta tiene mínimo auto: crece con un <pre> largo")
+                    .doesNotContain("fr");
+        }
+        assertThat(reglas).isGreaterThanOrEqualTo(2);
+    }
+
     /** Selectores (unidos) de todas las reglas cuyo bloque contiene {@code valor}. */
     static String reglasQueUsan(String valor) {
         StringBuilder sb = new StringBuilder();
