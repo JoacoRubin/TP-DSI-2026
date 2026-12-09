@@ -10,6 +10,7 @@ import ar.utn.donatrack.soporte.seguridad.Claims;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,8 +40,10 @@ class NotificacionesController {
     }
 
     /** Componente notificador (Entrega 1): destinatario + mensaje + medio → envío. */
-    record EnvioRequest(@NotBlank String nombre, @NotBlank @Email String email, String telefono, String whatsapp,
-                        MedioNotificacion medio, String asunto, @NotBlank String mensaje) {
+    // Topes = largo de cada columna: sin ellos, la base rechazaba el dato y salía un 409 engañoso.
+    record EnvioRequest(@NotBlank @Size(max = 255) String nombre, @NotBlank @Email @Size(max = 254) String email,
+                        @Size(max = 255) String telefono, @Size(max = 255) String whatsapp,
+                        MedioNotificacion medio, @Size(max = 255) String asunto, @NotBlank @Size(max = 4000) String mensaje) {
     }
 
     record NotificacionVista(UUID id, String asunto, String mensaje, String tipo, String medio, String estado,

@@ -54,8 +54,10 @@ class UsuariosController {
         return new BajaRealizada(darDeBaja.ejecutar(req.referencia(), autoridades(auth)));
     }
 
-    record NuevoUsuarioRequest(@NotBlank @Email String email, @NotBlank String nombre, @NotNull Rol rol,
-                               String perfil, String referencia, String clave) {
+    // Topes = largo de cada columna (la clave: 72, lo que BCrypt usa; el resto lo trunca en silencio).
+    record NuevoUsuarioRequest(@NotBlank @Email @Size(max = 254) String email, @NotBlank @Size(max = 255) String nombre,
+                               @NotNull Rol rol, @Size(max = 255) String perfil, @Size(max = 255) String referencia,
+                               @Size(max = 72) String clave) {
         NuevoUsuario aComando() {
             return new NuevoUsuario(email, nombre, rol, perfil, referencia, clave);
         }
