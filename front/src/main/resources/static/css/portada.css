@@ -114,6 +114,8 @@
   .simulador { grid-template-columns: 1fr; }
   .simulador-opciones { border-right: 0; border-bottom: 1px solid var(--c-borde-suave); }
   .flujo { min-height: 320px; }
+  /* La tarjeta final entra en el flujo: si no cabe en la escena, la escena crece (antes se recortaba). */
+  .te-esperamos { position: relative; left: auto; top: auto; transform: none; width: auto; margin: var(--e-4); }
 }
 
 @media (prefers-reduced-motion: reduce) {

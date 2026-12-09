@@ -612,4 +612,11 @@ class AccesibilidadTest {
         assertThat(js).as("B2: medir() borra el canvas y sin animación nadie lo vuelve a pintar")
                 .doesNotContain("addEventListener('resize', medir)");
     }
+
+    @Test
+    void enPantallasAngostasLaTarjetaFinalHaceCrecerLaEscena() {
+        String angosta = media(hoja("portada.css"), "(max-width: 860px)");
+        assertThat(regla(angosta, ".te-esperamos")).as("M5: en el flujo, no centrada en absoluto")
+                .contains("position: relative").contains("transform: none");
+    }
 }
