@@ -7,3 +7,6 @@ spring:
 
 planificador:
   demora-ms: 2000
+  callback:
+    # Sólo se responde a Logística (local o en la red de Docker): evita usar el planificador para pegarle a otra URL.
+    origenes-permitidos: ${PLANIFICADOR_ORIGENES_CALLBACK:http://localhost:8082,http://logistica:8082}

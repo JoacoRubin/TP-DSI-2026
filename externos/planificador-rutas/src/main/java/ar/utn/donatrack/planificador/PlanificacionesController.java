@@ -28,9 +28,11 @@ import java.util.UUID;
 class PlanificacionesController {
 
     private final ProcesadorAsincronico procesador;
+    private final DestinosCallback destinos;
 
-    PlanificacionesController(ProcesadorAsincronico procesador) {
+    PlanificacionesController(ProcesadorAsincronico procesador, DestinosCallback destinos) {
         this.procesador = procesador;
+        this.destinos = destinos;
     }
 
     record Solicitud(@NotNull UUID solicitudId, @NotNull Algoritmo.Punto deposito, @NotEmpty List<Algoritmo.@NotNull Camion> camiones,
@@ -42,6 +44,7 @@ class PlanificacionesController {
     @PostMapping("/api/planificaciones")
     @ResponseStatus(HttpStatus.ACCEPTED)
     Map<String, Object> planificar(@Valid @RequestBody Solicitud s) {
+        destinos.exigirPermitido(s.callbackUrl());
         procesador.procesar(s);
         return Map.of("solicitudId", s.solicitudId(), "estado", "EN_PROCESO");
     }
