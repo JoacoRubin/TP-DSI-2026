@@ -19,6 +19,7 @@ import ar.utn.donatrack.donaciones.donaciones.domain.EstadoDonacion;
 import ar.utn.donatrack.donaciones.donaciones.domain.EstadoUso;
 import ar.utn.donatrack.donaciones.donaciones.domain.FiltroDonaciones;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -81,7 +82,8 @@ class DonacionesController {
 
     record BienRequest(@NotBlank @Size(max = 500) String descripcion, @NotNull UUID subcategoriaId, @Positive int cantidad,
                        @Size(max = 255) String unidad, LocalDate fechaVencimiento, EstadoUso estadoUso, @Size(max = 255) String fotoUrl,
-                       @Positive Double pesoKg, @Positive Double volumenM3) {
+                       // Topes: más que el camión más grande. Además rechazan Infinity y NaN (Jackson lee 1e309 como Infinity).
+                       @Positive @DecimalMax("30000") Double pesoKg, @Positive @DecimalMax("100") Double volumenM3) {
         BienDeclarado aDominio() {
             return new BienDeclarado(descripcion, subcategoriaId, cantidad, unidad, fechaVencimiento, estadoUso, fotoUrl,
                     pesoKg, volumenM3);

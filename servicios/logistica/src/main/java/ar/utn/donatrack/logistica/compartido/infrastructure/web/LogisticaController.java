@@ -27,6 +27,7 @@ import ar.utn.donatrack.logistica.rutas.application.RegistrarResultadoPlanificac
 import ar.utn.donatrack.logistica.rutas.domain.Posicion;
 import ar.utn.donatrack.logistica.rutas.domain.Ruta;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -257,8 +258,10 @@ class LogisticaController {
 
     // ================================================================ flota
 
-    record CamionRequest(@NotBlank String patente, @Positive double volumenM3, @Positive double alturaM,
-                         @Positive double cargaKg, Boolean activo, Deposito deposito) {
+    // Topes de un camión real; además rechazan Infinity y NaN (Jackson lee 1e309 como Infinity).
+    record CamionRequest(@NotBlank String patente, @Positive @DecimalMax("120") double volumenM3,
+                         @Positive @DecimalMax("5") double alturaM, @Positive @DecimalMax("40000") double cargaKg,
+                         Boolean activo, Deposito deposito) {
     }
 
     @GetMapping("/api/camiones")
