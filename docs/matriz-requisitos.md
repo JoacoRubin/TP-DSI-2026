@@ -219,6 +219,31 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 6 | A 360 px `/admin/logistica` medía 524 px por un `style` inline de dos columnas (hallado al verificar en vivo) | Columnas en el CSS | `AccesibilidadTest.ningunaPlantillaPisaLasColumnas…` |
 | 7 | Con dos sedes, el listado y el CSV de donaciones no decían dónde estaba cada una | Columna Depósito | `DepositosEnAdminTest.elListadoDeDonaciones…`, `ExportacionDonacionesTest` |
 
+## Auditoría en vivo (09/12/2026): bajas y mejoras de la API
+
+| # | Hallazgo | Corrección | Prueba |
+|---|---|---|---|
+| 1 | GraphQL: un id mal formado o una fecha fuera de rango daban INTERNAL_ERROR (B-01) | BAD_REQUEST con el nombre del argumento | `EntregasGraphQlTest.unIdMalFormado…` |
+| 2 | GraphQL: una página enorme desbordaba el salto y devolvía las primeras entregas (B-02) | Más allá del final, página vacía | `BuscarEntregasMongoTest.unaPaginaMasAllaDelFinal…` |
+| 3 | GraphQL no mostraba el depósito ni filtraba por sede (B-03) | Campos `deposito`/`depositoNombre` y filtro; lo previo a las dos sedes cuenta como Medrano | `EntregasGraphQlTest.muestraElDeposito…`, `BuscarEntregasMongoTest.filtraPorDeposito` |
+| 4 | Fotos subidas a una entrega que no las aceptaba quedaban huérfanas (B-08) | `AlmacenFotos.guardarPara` las borra si el caso de uso falla | `AlmacenFotosTest` (2 nuevos) |
+| 5 | Una necesidad podía pedir menos de lo comprometido (B-09) | 422 sin cambiar nada | `NecesidadTest.noSePuedeBajarLaCantidad…` |
+| 6 | Se borraba una donación que había vuelto al depósito (B-10) | Sólo se borra si nunca se movió | `DonacionEstadosTest.unaDonacionQueYaTuvoMovimientos…` |
+| 7 | Se aceptaba un CUIT con el dígito verificador mal (B-11) | Módulo 11 al ingresar (alta e importación); lo ya guardado se sigue leyendo. CUIT demo y CSV corregidos | `DocumentoTest` (3), `ProcesarImportacionTest` |
+| 8 | Buscar `%` o `_` devolvía todos los donantes y entidades (B-12) | Comodines escapados | `BusquedaSinComodinesJpaTest` |
+| 9 | Token de servicio inválido: "Email o contraseña incorrectos" (B-17) | Mensaje de clientId/clientSecret | `CasosDeUsoUsuariosTest.unServicioConCredencialesInvalidas…` |
+| 10 | Insignias de un donante inexistente: 200 [] (B-18) | 404 como /metricas | `ConsultasDonanteInexistenteTest` |
+| 11 | SMS sin teléfono caía a email; "abc" quedaba ENVIADA (B-19) | Formato de número y número del medio pedido | `TelefonoSegunMedioTest` (3) |
+| 12 | `Deposito.desde` era código muerto (M-01) | Borrado | — |
+| 13 | El OpenAPI no documentaba errores (M-02) | 400/401/403/404/409/422/503 con ProblemDetail en cada operación | `DonacionesApiIntegracionTest.elOpenApiDocumentaLosErrores…` |
+| 14 | El planificador hacía POST a cualquier URL (M-03) | Sólo a los orígenes configurados | `DestinosCallbackTest` (2) |
+| 15 | Duplicados respondían 422 (M-04) | 409 con `ConflictoException` | `ErroresUniformesTest.unDatoQueYaEstaRegistrado…`, `DocumentoUnicoTest` |
+| 16 | "Arroz USADO" (M-05) | El estado de uso se descarta donde la categoría no lo usa | `SegmentadorTest.enUnaCategoriaSinEstadoDeUso…` |
+| 17 | Crear una entrega existente respondía 201 (M-06) | 200 si ya existía | `CrearEntregaIdempotenteMongoTest` |
+| 18 | Se podía generar el ranking de 0001-01 (M-07) | Piso 2026-01 | `RankingsPeriodoTest.noSeGeneraElRankingDeAntes…` |
+
+Sin cambios: introspección GraphQL (M-08), porque el despliegue también usa el perfil `local` y ya está restringida a ADMIN. Queda de M-02 marcar los campos obligatorios en los esquemas.
+
 ## Auditoría en vivo (09/12/2026): fallas parciales y concurrencia
 
 | # | Hallazgo | Corrección | Prueba |
