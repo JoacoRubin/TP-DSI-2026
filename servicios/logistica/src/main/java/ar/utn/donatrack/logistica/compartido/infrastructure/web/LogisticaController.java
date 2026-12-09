@@ -108,8 +108,18 @@ class LogisticaController {
 
     @PostMapping("/api/entregas")
     @ResponseStatus(HttpStatus.CREATED)
-    EntregaVista crear(@RequestBody CrearEntrega.Comando comando) {
-        return EntregaVista.de(crearEntrega.ejecutar(comando));
+    EntregaVista crear(@Valid @RequestBody EntregaRequest pedido) {
+        return EntregaVista.de(crearEntrega.ejecutar(pedido.aComando()));
+    }
+
+    /** Lo que llega de Donaciones. Sin donación o entidad, antes era un 500 (NullPointerException al crear la entrega). */
+    record EntregaRequest(@NotNull UUID donacionId, UUID donanteId, String donanteNombre, @NotNull UUID entidadId,
+                          String entidadNombre, String direccion, double latitud, double longitud, String descripcion,
+                          String subcategoria, int cantidad, String unidad, double pesoKg, double volumenM3, Deposito deposito) {
+        CrearEntrega.Comando aComando() {
+            return new CrearEntrega.Comando(donacionId, donanteId, donanteNombre, entidadId, entidadNombre, direccion, latitud,
+                    longitud, descripcion, subcategoria, cantidad, unidad, pesoKg, volumenM3, deposito);
+        }
     }
 
     @DeleteMapping("/api/entregas/por-donacion/{donacionId}")
