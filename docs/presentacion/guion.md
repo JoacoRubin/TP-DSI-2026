@@ -131,7 +131,7 @@ Reemplacen "Integrante N" por los nombres. Cada speech tiene unas 430 palabras: 
 
 > Gracias. Yo les voy a contar cómo sabemos que todo lo que dijeron mis compañeros es cierto.
 >
-> Lo primero son las **pruebas**. Tenemos 473 tests automatizados en Java y 4 en JavaScript, y todos pasan. Están organizados en capas: el dominio se prueba sin Spring ni base, los casos de uso con dobles en memoria, y arriba hay tests de integración que levantan la seguridad real y verifican los 401, 403 y 422. Trabajamos con TDD: primero el test que falla y después el código. Y cada requisito del enunciado está en una matriz que dice qué clase lo implementa y qué test lo prueba.
+> Lo primero son las **pruebas**. Tenemos 508 tests automatizados en Java y 4 en JavaScript, y todos pasan. Están organizados en capas: el dominio se prueba sin Spring ni base, los casos de uso con dobles en memoria, y arriba hay tests de integración que levantan la seguridad real y verifican los 401, 403 y 422. Trabajamos con TDD: primero el test que falla y después el código. Y cada requisito del enunciado está en una matriz que dice qué clase lo implementa y qué test lo prueba.
 >
 > Además recibimos un **informe de pruebas exploratorias** externo. Encontró quince problemas, desde un ranking que aceptaba meses futuros hasta donantes de cero años, y los corregimos todos, cada uno con su test.
 >
@@ -145,7 +145,7 @@ Reemplacen "Integrante N" por los nombres. Cada speech tiene unas 430 palabras: 
 >
 > Muchas gracias, profe.
 
-**Si se traba:** "473 tests, observabilidad con Grafana, despliegue en Docker, y las limitaciones documentadas", y pasar directo al resumen final.
+**Si se traba:** "508 tests, observabilidad con Grafana, despliegue en Docker, y las limitaciones documentadas", y pasar directo al resumen final.
 
 ## Recorrido en la compu secundaria
 

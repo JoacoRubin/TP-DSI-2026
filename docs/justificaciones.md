@@ -32,6 +32,8 @@
 7. **Importación de 20.000 filas**: streaming + lotes de 500 + una consulta y un `saveAll` por lote + alta de cuentas en lote (una llamada HTTP por lote). Las filas inválidas se registran con su número de línea y no frenan el proceso. Medido en local: **20.000 filas en ~53 s**, con 19.800 cuentas y correos de activación generados.
 8. **Credenciales de cuentas importadas**: en lugar de generar y enviar contraseñas por mail (inseguro y lento: BCrypt × 20.000 ≈ 25 min), se crea la cuenta *pendiente de activación* con un token aleatorio de un solo uso y se envía el enlace.
 
+9. **Errores de la API**: todo error sale como *Problem Details* (RFC 9457) en castellano, con un mapa `errores` por campo cuando aplica. `ManejadorErroresApi` hereda de `ResponseEntityExceptionHandler` para cubrir también los errores del framework (JSON mal formado, 415, 405, parte multipart faltante), y `ErroresDeSeguridad` hace lo mismo con los 401 y 403 de la cadena de seguridad. Lo no previsto es un 500 sin detalles internos (van al log). Antes convivían cuatro formatos y, en los endpoints públicos, cualquier error del framework terminaba en un 401 vacío (auditoría del 08/12/2026). Los códigos: 400 dato mal formado, 404 no existe, 409 conflicto con lo guardado, 422 regla de negocio.
+
 ## 3. UI/UX y accesibilidad (Entrega 4)
 
 | Consigna | Cómo se cumple |
@@ -55,7 +57,7 @@
 * **Front (BFF)**: `AutorizacionPorRolTest` cruza cada rol con cada sección (403 si no corresponde, login si no hay sesión, CSRF obligatorio); `FormularioRegistroTest` valida el formulario y el cuerpo que viaja a Donaciones. Se verificó que el test falla si se afloja una regla de seguridad.
 * **E2E manual automatizado** contra el sistema corriendo: login por rol, matchmaking, asignación, planificación con callback, inicio de ruta, GPS, seguimiento con filtro de privacidad, recepción con foto, comprobante, incentivos, importación de 20.000 filas, activación de cuenta.
 
-Total: **473 tests automatizados en Java** (verificado el 09/12/2026 en Windows 11 + JDK 21: 0 fallas) (`./mvnw test`) y 4 de JavaScript (`node --test front/src/test/js`). Qué requisito respalda cada uno: [matriz de requisitos](matriz-requisitos.md).
+Total: **508 tests automatizados en Java** (verificado el 09/12/2026 en Windows 11 + JDK 21: 0 fallas) (`./mvnw test`) y 4 de JavaScript (`node --test front/src/test/js`). Qué requisito respalda cada uno: [matriz de requisitos](matriz-requisitos.md).
 
 ## 5. Respuestas a las preguntas de discusión
 

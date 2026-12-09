@@ -190,6 +190,23 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 5 | `/admin/importaciones` desbordaba a 360 px (1.4.10) | Columnas `minmax(0, …)` | `AccesibilidadTest.lasColumnasDeLaGrillaNoSeEstiranPorSuContenido` |
 | 6 | Simulador de la portada: radios sin flechas, región viva que no se anunciaba, foco perdido o fuera de pantalla, bajada a 4.24:1 (4.1.2, 4.1.3, 2.4.7, 1.4.3) | Radiogroup con tabindex itinerante, foco al título de la tarjeta, `aria-disabled`, texto pleno | `AccesibilidadTest.losRadiosDelSimulador…`, `…ningunaRegionVivaArrancaOculta`, `…elFocoDelSimulador…`, `…laBajadaDelHeroe…` |
 
+## Auditoría en vivo (08/12/2026): robustez de la API
+
+| # | Hallazgo | Corrección | Prueba |
+|---|---|---|---|
+| 1 | Cuatro formatos de error; en endpoints públicos, un JSON mal formado o un 500 respondían 401 vacío | `ManejadorErroresApi` sobre `ResponseEntityExceptionHandler`, `ErroresDeSeguridad` para 401/403, `/error` en el `permitAll` | `ErroresUniformesTest` (8), `DonacionesApiIntegracionTest.sinToken…`, `…unDonanteNoPuede…`, `…unRegistroPublicoConJsonMalFormadoEsUn400` |
+| 2 | Fotos e importaciones publicadas como JSON y con 500 al usarlas así | `consumes = multipart/form-data` | `DonacionesApiIntegracionTest.lasSubidasDeArchivosSeDeclaranMultipart` |
+| 3 | `Infinity` y valores absurdos en peso, volumen y capacidad | `@DecimalMax` (también rechaza Infinity y NaN) | `LimitesDeBienesTest` (3), `LimitesDeCamionesTest` (2) |
+| 4 | Pesos del matchmaking con `NaN`; la regla del constructor salía como 400 genérico | Comparación que falla con NaN; regla envuelta por Jackson → 422 | `PesosSemanticosTest` (2), `ErroresUniformesTest.unaReglaDeNegocioAlArmarElCuerpo…` |
+| 5 | Elementos `null` en listas (bienes, representantes, lote de cuentas, planificador) → 500 o callback perdido | `List<@NotNull …>` | `DonacionesApiIntegracionTest.unElementoNuloEnUnaLista…`, `LoteConNulosTest`, `SolicitudConNulosTest` |
+| 6 | `POST /api/entregas` con `{}` → 500 | `EntregaRequest` validado en la capa web | `EntregaRequestTest` (2) |
+| 7 | Enums por número y decimales truncados en enteros | JSON estricto en soporte | `JsonEstrictoTest` |
+| 8 | Textos largos en Notificaciones y Autenticación → 409 engañoso | `@Size` según cada columna | `TopesDeEnvioTest`, `TopesDeCuentaTest` |
+| 9 | Seguimiento pedido por un chofer → 400 "Invalid UUID string" | La referencia se lee según el rol | `CasosDeUsoLogisticaTest.unChoferNoTieneSeguimiento…` |
+| 10 | Vencimiento `+999999999-12-31` guardado corrupto | Tope de 10 años | `SegmentadorTest.unVencimientoAMasDeDiezAnios…` |
+| 11 | `PATCH` con `{}` que borraba o cambiaba datos; `PUT` de camión que lo reactivaba | Lo que no viene no cambia; patente inmutable | `ActualizarDonacionTest` (2), `PreferenciasRequestTest`, `CasosDeUsoLogisticaTest.actualizarUnCamion…` |
+| 12 | Códigos equivocados: asignación sin `@Valid`, estado automático como 400, página negativa, foto inexistente como 422 | `@Valid`, 422, página acotada, 404 | `DonacionesApiIntegracionTest` (4 tests) |
+
 ## Prueba en Windows 11 + PowerShell 5.1 y tests nuevos (05/12/2026)
 
 | # | Hallazgo | Corrección | Prueba |
