@@ -12,6 +12,9 @@ import ar.utn.donatrack.donaciones.donaciones.domain.DonacionRepositorio;
 import ar.utn.donatrack.donaciones.donaciones.domain.EstadoDonacion;
 import ar.utn.donatrack.donaciones.donantes.domain.DonanteRepositorio;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.time.Clock;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -22,6 +25,7 @@ import java.time.format.DateTimeFormatter;
  */
 public class RegistrarEntregaRealizada {
 
+    private static final Logger log = LoggerFactory.getLogger(RegistrarEntregaRealizada.class);
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -47,8 +51,20 @@ public class RegistrarEntregaRealizada {
 
     public void ejecutar(EventosLogistica.EntregaRealizada evento) {
         Donacion d = donaciones.buscar(evento.donacionId()).orElse(null);
-        if (d == null || d.estado() != EstadoDonacion.EN_TRASLADO) {
-            return; // idempotencia: evento repetido o fuera de orden
+        if (d == null || d.estado() == EstadoDonacion.ENTREGADA) {
+            return; // idempotencia: evento repetido
+        }
+        // Tolerancia a eventos perdidos: la entidad confirmó que la recibió, así que la planificación y el inicio de
+        // ruta que no llegaron quedan implícitos (y auditados en el historial), igual que en RegistrarInicioDeRuta.
+        if (d.estado() == EstadoDonacion.ASIGNADA) {
+            d.marcarListaParaEntregar(evento.entregadaEn());
+        }
+        if (d.estado() == EstadoDonacion.LISTA_PARA_ENTREGAR) {
+            d.iniciarTraslado(evento.patente(), evento.entregadaEn());
+        }
+        if (d.estado() != EstadoDonacion.EN_TRASLADO) {
+            log.warn("Entrega realizada ignorada: la donación {} está en {} y no puede pasar a entregada", d.id(), d.estado());
+            return;
         }
         d.confirmarEntrega(evento.patente(), evento.entregadaEn());
         donaciones.guardar(d);
