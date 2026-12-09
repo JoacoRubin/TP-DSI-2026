@@ -219,6 +219,17 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 6 | A 360 px `/admin/logistica` medía 524 px por un `style` inline de dos columnas (hallado al verificar en vivo) | Columnas en el CSS | `AccesibilidadTest.ningunaPlantillaPisaLasColumnas…` |
 | 7 | Con dos sedes, el listado y el CSV de donaciones no decían dónde estaba cada una | Columna Depósito | `DepositosEnAdminTest.elListadoDeDonaciones…`, `ExportacionDonacionesTest` |
 
+## Auditoría en vivo (09/12/2026): fallas parciales y concurrencia
+
+| # | Hallazgo | Corrección | Prueba |
+|---|---|---|---|
+| 1 | Un lote que no llegaba al planificador frenaba el de la otra sede y el planificador caído era un 500 (H9, H10) | Cada lote por separado; si no salió ninguno, 503 con mensaje claro; el panel avisa qué lotes vuelven a la cola | `CasosDeUsoLogisticaTest.siFallaElLoteDeUnDeposito…`, `ErroresUniformesTest.unServicioExternoCaido…`, `DepositosEnAdminTest.siUnLoteNoLlega…` |
+| 2 | Si el callback del planificador fallaba una vez, las entregas quedaban en planificación para siempre (H16) | Hasta 4 intentos con espera creciente; un 4xx no se reintenta | `ReintentosCallbackTest` (3) |
+| 3 | Dos confirmaciones simultáneas de la misma recepción se aceptaban las dos (H11) | Guardado condicional por el estado leído (`findAndReplace`); la que pierde recibe 422 y no publica eventos | `RecepcionConcurrenteMongoTest`, `CasosDeUsoLogisticaTest.siOtraConfirmacionGano…` |
+| 4 | Dos asignaciones simultáneas: a la segunda la frenaba de casualidad la clave del historial, con un 409 confuso (H12) | `SELECT … FOR UPDATE` al leer la donación para asignarla: la segunda espera y recibe el 422 de siempre | `AsignacionConcurrenteJpaTest` |
+| 5 | Con un servicio caído, el inicio de cada rol era una página 503 entera (H7) | Degradación por bloque, como el panel de administración | `InicioPorBloquesTest` (4) |
+| 6 | Con el broker caído, el callback del planificador recibía un 401 en lugar del error real (H8) | Ya resuelto: el evento sale por el outbox de Logística (no hay publish que falle después de guardar) y `/error` es público | `OutboxLogisticaTest`, `ErroresUniformesTest` |
+
 ## Prueba en Windows 11 + PowerShell 5.1 y tests nuevos (05/12/2026)
 
 | # | Hallazgo | Corrección | Prueba |
