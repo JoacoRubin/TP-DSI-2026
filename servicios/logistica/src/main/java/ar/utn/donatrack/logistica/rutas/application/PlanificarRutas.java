@@ -12,6 +12,7 @@ import ar.utn.donatrack.logistica.rutas.domain.SolicitudPlanificacion;
 import ar.utn.donatrack.logistica.rutas.domain.SolicitudPlanificacionRepositorio;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -26,6 +27,12 @@ import java.util.UUID;
  * usan sus camiones. Las rutas resultantes llegan luego por callback.
  */
 public class PlanificarRutas {
+
+    /**
+     * Cuánto se espera la respuesta del planificador (el simulado contesta en ~2 s). Pasado el plazo, la solicitud
+     * vence y sus entregas vuelven a la cola: sin esto quedaban "En planificación" para siempre si el callback se perdía.
+     */
+    public static final Duration PLAZO_RESPUESTA = Duration.ofMinutes(2);
 
     private final EntregaRepositorio entregas;
     private final CamionRepositorio camiones;
@@ -50,6 +57,7 @@ public class PlanificarRutas {
      * @return cantidad de solicitudes (lotes) enviadas
      */
     public int ejecutar() {
+        vencerSolicitudesSinRespuesta();
         List<Entrega> pendientes = entregas.enEstado(EstadoEntrega.PENDIENTE);
         if (pendientes.isEmpty()) {
             return 0;
@@ -78,6 +86,22 @@ public class PlanificarRutas {
             }
         }
         return enviadas;
+    }
+
+    private void vencerSolicitudesSinRespuesta() {
+        Instant ahora = reloj.instant();
+        for (SolicitudPlanificacion s : solicitudes.enviadas()) {
+            if (!s.sinRespuesta(ahora, PLAZO_RESPUESTA)) {
+                continue;
+            }
+            List<Entrega> trabadas = entregas.buscarTodas(s.entregaIds()).stream()
+                    .filter(e -> e.estado() == EstadoEntrega.EN_PLANIFICACION)
+                    .toList();
+            trabadas.forEach(e -> e.devolverAPendiente("El planificador no respondió a tiempo", ahora));
+            entregas.guardarTodas(trabadas);
+            s.fallar(ahora);
+            solicitudes.guardar(s);
+        }
     }
 
     private void enviar(List<Entrega> lote, PlanificadorRutas.Ubicacion origen,

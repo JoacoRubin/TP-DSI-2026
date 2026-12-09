@@ -264,4 +264,9 @@ class RepositorioSolicitudesMongo implements SolicitudPlanificacionRepositorio {
         return mongo.find(new Query().with(Sort.by(Sort.Direction.DESC, "enviadaEn")).limit(limite),
                 SolicitudPlanificacion.class, Colecciones.SOLICITUDES);
     }
+
+    public List<SolicitudPlanificacion> enviadas() {
+        return mongo.find(Query.query(where("estado").is(SolicitudPlanificacion.Estado.ENVIADA)),
+                SolicitudPlanificacion.class, Colecciones.SOLICITUDES);
+    }
 }

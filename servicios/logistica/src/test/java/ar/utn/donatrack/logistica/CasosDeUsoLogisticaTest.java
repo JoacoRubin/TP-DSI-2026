@@ -125,6 +125,40 @@ class CasosDeUsoLogisticaTest {
         assertThat(mozart.estado()).as("espera a que el depósito tenga un camión").isEqualTo(EstadoEntrega.PENDIENTE);
     }
 
+    private PlanificarRutas planificarA(java.time.Duration despues) {
+        return new PlanificarRutas(entregas, camiones, solicitudes, pedidos::add, Clock.fixed(AHORA.plus(despues), ZoneOffset.UTC));
+    }
+
+    /** Auditoría: si el callback del planificador no llegaba, las entregas quedaban "En planificación" para siempre. */
+    @Test
+    void unaSolicitudSinRespuestaVenceYSusEntregasSeVuelvenAPlanificar() {
+        Entrega e = entrega(UUID.randomUUID());
+        entregas.guardar(e);
+        planificar().ejecutar();
+        UUID primera = pedidos.get(0).solicitudId();
+
+        assertThat(planificarA(PlanificarRutas.PLAZO_RESPUESTA.plusSeconds(1)).ejecutar()).isEqualTo(1);
+
+        assertThat(solicitudes.buscar(primera)).get().extracting(SolicitudPlanificacion::estado)
+                .isEqualTo(SolicitudPlanificacion.Estado.FALLIDA);
+        assertThat(pedidos).hasSize(2);
+        assertThat(pedidos.get(1).entregas()).extracting(PlanificadorRutas.EntregaAPlanificar::id).containsExactly(e.id());
+        assertThat(e.estado()).isEqualTo(EstadoEntrega.EN_PLANIFICACION);
+
+        assertThat(callback().ejecutar(new RegistrarResultadoPlanificacion.Resultado(primera, List.of(), List.of(e.id()))))
+                .as("la respuesta tardía de la solicitud vencida se ignora").isEmpty();
+        assertThat(e.estado()).isEqualTo(EstadoEntrega.EN_PLANIFICACION);
+    }
+
+    @Test
+    void mientrasElPlanificadorEstaEnPlazoNoSeReenvia() {
+        entregas.guardar(entrega(UUID.randomUUID()));
+        planificar().ejecutar();
+
+        assertThat(planificarA(PlanificarRutas.PLAZO_RESPUESTA.minusSeconds(1)).ejecutar()).isZero();
+        assertThat(pedidos).hasSize(1);
+    }
+
     private PlanificadorRutas.Pedido pedidoCon(Entrega e) {
         return pedidos.stream().filter(p -> p.entregas().stream().anyMatch(x -> x.id().equals(e.id())))
                 .findFirst().orElseThrow();
@@ -304,6 +338,7 @@ class CasosDeUsoLogisticaTest {
         public Optional<SolicitudPlanificacion> buscar(UUID id) { return Optional.ofNullable(datos.get(id)); }
         public void guardar(SolicitudPlanificacion s) { datos.put(s.id(), s); }
         public List<SolicitudPlanificacion> recientes(int l) { return List.copyOf(datos.values()); }
+        public List<SolicitudPlanificacion> enviadas() { return datos.values().stream().filter(SolicitudPlanificacion::pendiente).toList(); }
     }
 
     static class Eventos implements PublicadorEventos {

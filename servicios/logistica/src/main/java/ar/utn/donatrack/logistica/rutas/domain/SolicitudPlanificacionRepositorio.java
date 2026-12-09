@@ -11,4 +11,7 @@ public interface SolicitudPlanificacionRepositorio {
     void guardar(SolicitudPlanificacion solicitud);
 
     List<SolicitudPlanificacion> recientes(int limite);
+
+    /** Las que esperan la respuesta del planificador. */
+    List<SolicitudPlanificacion> enviadas();
 }

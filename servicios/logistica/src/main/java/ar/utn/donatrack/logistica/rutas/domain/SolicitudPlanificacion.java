@@ -47,6 +47,11 @@ public class SolicitudPlanificacion {
         this.completadaEn = ahora;
     }
 
+    /** Sigue esperando la respuesta del planificador después del plazo. */
+    public boolean sinRespuesta(Instant ahora, java.time.Duration plazo) {
+        return pendiente() && enviadaEn != null && enviadaEn.plus(plazo).isBefore(ahora);
+    }
+
     public void fallar(Instant ahora) {
         this.estado = Estado.FALLIDA;
         this.completadaEn = ahora;
