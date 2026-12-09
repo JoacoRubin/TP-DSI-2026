@@ -1,5 +1,6 @@
 package ar.utn.donatrack.logistica.compartido.infrastructure.persistencia;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.logistica.entregas.domain.Entrega;
 import ar.utn.donatrack.logistica.entregas.domain.EntregaRepositorio;
 import ar.utn.donatrack.logistica.entregas.domain.EstadoEntrega;
@@ -158,6 +159,11 @@ class RepositorioEntregasMongo implements EntregaRepositorio {
         if (f.patente() != null) condiciones.add(where("patente").is(f.patente()));
         if (f.desde() != null) condiciones.add(where("creadaEn").gte(f.desde()));
         if (f.hasta() != null) condiciones.add(where("creadaEn").lt(f.hasta()));
+        if (f.deposito() != null) {
+            // Lo registrado antes de las dos sedes no tiene depósito guardado: es de la histórica (Medrano).
+            condiciones.add(f.deposito() == Deposito.HISTORICO
+                    ? where("deposito").in(f.deposito(), null) : where("deposito").is(f.deposito()));
+        }
         if (f.texto() != null) {
             // Pattern.quote: el texto del usuario se busca LITERAL (sin inyección de regex).
             Pattern p = Pattern.compile(Pattern.quote(f.texto()), Pattern.CASE_INSENSITIVE);

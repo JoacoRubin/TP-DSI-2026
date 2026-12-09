@@ -1,5 +1,6 @@
 package ar.utn.donatrack.logistica.compartido.infrastructure.web;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import ar.utn.donatrack.logistica.compartido.infrastructure.web.Vistas.EntregaVista;
 import ar.utn.donatrack.logistica.entregas.domain.Entrega;
@@ -26,10 +27,10 @@ import java.util.UUID;
 class EntregasGraphQl {
 
     record FiltroEntregasInput(List<EstadoEntrega> estados, UUID entidadId, UUID donanteId, String patente,
-                               String desde, String hasta, String texto) {
+                               String desde, String hasta, String texto, Deposito deposito) {
         FiltroEntregas aDominio() {
             return new FiltroEntregas(estados == null ? Set.of() : Set.copyOf(estados), entidadId, donanteId, patente,
-                    instante("desde", desde), instante("hasta", hasta), texto);
+                    instante("desde", desde), instante("hasta", hasta), texto, deposito);
         }
 
         private static final Instant MAXIMO = Instant.parse("9999-12-31T23:59:59Z");

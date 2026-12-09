@@ -55,10 +55,26 @@ class BuscarEntregasMongoTest {
     @Test
     void combinaEstadosEntidadYFechas() {
         Pagina<Entrega> p = repositorio.buscar(new FiltroEntregas(Set.of(EstadoEntrega.PENDIENTE), escuela, null, null,
-                Instant.parse("2026-11-05T00:00:00Z"), null, null), 0, 20);
+                Instant.parse("2026-11-05T00:00:00Z"), null, null, null), 0, 20);
 
         assertThat(p.total()).isEqualTo(1);
         assertThat(p.elementos()).extracting(e -> e.detalle().descripcion()).containsExactly("Mesas (2)");
+    }
+
+    /** Auditoría B-03: el filtro por sede; lo anterior a las dos sedes (sin depósito guardado) es de Medrano. */
+    @Test
+    void filtraPorDeposito() {
+        Entrega deMozart = Entrega.nueva(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "Ana", escuela,
+                new Destino("Escuela 12", "x", -35, -58), new DetalleDonacion("Sillas", "Sillas", 1, "u"), 1, 1,
+                ar.utn.donatrack.contratos.depositos.Deposito.MOZART, dia10);
+        repositorio.guardar(deMozart);
+        mongo.getCollection(Colecciones.ENTREGAS).updateOne(new org.bson.Document("detalle.descripcion", "Camperas"),
+                new org.bson.Document("$unset", new org.bson.Document("deposito", "")));
+
+        assertThat(repositorio.buscar(FiltroEntregas.sinFiltros().enDeposito(ar.utn.donatrack.contratos.depositos.Deposito.MOZART), 0, 20)
+                .elementos()).extracting(Entrega::id).containsExactly(deMozart.id());
+        assertThat(repositorio.buscar(FiltroEntregas.sinFiltros().enDeposito(ar.utn.donatrack.contratos.depositos.Deposito.MEDRANO), 0, 20)
+                .total()).isEqualTo(4);
     }
 
     /** Auditoría B-02: pagina 2147483647 desbordaba el salto y devolvía las primeras entregas. */

@@ -1,5 +1,6 @@
 package ar.utn.donatrack.logistica.compartido.infrastructure.web;
 
+import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.logistica.entregas.domain.DetalleDonacion;
 import ar.utn.donatrack.logistica.entregas.domain.Destino;
 import ar.utn.donatrack.logistica.entregas.domain.Entrega;
@@ -97,6 +98,23 @@ class EntregasGraphQlTest {
                     assertThat(e.getErrorType()).isEqualTo(org.springframework.graphql.execution.ErrorType.BAD_REQUEST);
                     assertThat(e.getMessage()).contains("desde");
                 }));
+    }
+
+    /** Auditoría B-03: GraphQL no mostraba el depósito de cada entrega ni permitía filtrar por sede (REST sí). */
+    @Test
+    void muestraElDepositoYFiltraPorSede() {
+        Entrega deMozart = Entrega.nueva(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "Ana", escuela,
+                new Destino("Escuela 12", "x", -35, -58), new DetalleDonacion("Sillas", "Sillas", 6, "u"), 30, 1.2,
+                Deposito.MOZART, Instant.parse("2026-11-10T12:00:00Z"));
+        when(consultas.buscarEntregas(any(), anyInt(), anyInt())).thenReturn(new Pagina<>(List.of(deMozart), 1, 0, 20));
+
+        graphQl.document("{ entregas(filtro: { deposito: MOZART }) { elementos { deposito depositoNombre } } }").execute()
+                .path("entregas.elementos[0]").entity(Map.class)
+                .isEqualTo(Map.of("deposito", "MOZART", "depositoNombre", "Campus Mozart 2300"));
+
+        ArgumentCaptor<FiltroEntregas> filtro = ArgumentCaptor.forClass(FiltroEntregas.class);
+        verify(consultas).buscarEntregas(filtro.capture(), eq(0), eq(20));
+        assertThat(filtro.getValue().deposito()).isEqualTo(Deposito.MOZART);
     }
 
     @Test

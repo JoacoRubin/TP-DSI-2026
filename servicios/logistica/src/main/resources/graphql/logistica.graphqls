@@ -18,6 +18,13 @@ input FiltroEntregas {
   hasta: String
   "Busca en la descripción de la donación y en el nombre de la entidad (sin distinguir mayúsculas)"
   texto: String
+  "Sede desde la que sale la entrega"
+  deposito: Deposito
+}
+
+enum Deposito {
+  MEDRANO
+  MOZART
 }
 
 enum EstadoEntrega {
@@ -63,6 +70,9 @@ type Entrega {
   creadaEn: String
   entregadaEn: String
   historial: [EventoEntrega!]!
+  "Sede desde la que sale (MEDRANO o MOZART)"
+  deposito: Deposito
+  depositoNombre: String
 }
 
 type EventoEntrega {
