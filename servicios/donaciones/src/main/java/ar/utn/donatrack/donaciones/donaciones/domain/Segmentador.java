@@ -19,6 +19,8 @@ import java.util.UUID;
  */
 public class Segmentador {
 
+    static final int VENCIMIENTO_MAXIMO_ANIOS = 10;
+
     /** Estimaciones por defecto cuando no se declara peso/volumen (para la planificación de rutas). */
     static final double KG_POR_UNIDAD = 0.5;
     static final double M3_POR_UNIDAD = 0.005;
@@ -72,6 +74,11 @@ public class Segmentador {
         }
         if (b.volumenM3() != null && b.volumenM3() <= 0) {
             throw new ReglaDeNegocioException("El volumen de '" + b.descripcion() + "' debe ser mayor a cero");
+        }
+        // Más allá de 10 años es un error de carga (y una fecha extrema desborda el rango de la base).
+        if (b.fechaVencimiento() != null && b.fechaVencimiento().isAfter(hoy.plusYears(VENCIMIENTO_MAXIMO_ANIOS))) {
+            throw new ReglaDeNegocioException("La fecha de vencimiento de '" + b.descripcion() + "' es a más de "
+                    + VENCIMIENTO_MAXIMO_ANIOS + " años: revisala");
         }
         if (categoria.perecedera()) {
             if (b.fechaVencimiento() == null) {

@@ -84,6 +84,18 @@ class SegmentadorTest {
                 .isInstanceOf(ReglaDeNegocioException.class).hasMessageContaining("vencimiento");
     }
 
+    /** Auditoría H-08: "+999999999-12-31" se aceptaba y la base guardaba otra fecha (desborda su rango). */
+    @Test
+    void unVencimientoAMasDeDiezAniosEsUnErrorDeCarga() {
+        assertThatThrownBy(() -> segmentar(List.of(
+                new BienDeclarado("Fideos", FIDEOS.id(), 10, "paquetes", LocalDate.MAX, null, null, null, null))))
+                .isInstanceOf(ReglaDeNegocioException.class).hasMessageContaining("vencimiento");
+        assertThatThrownBy(() -> segmentar(List.of(
+                new BienDeclarado("Fideos", FIDEOS.id(), 10, "paquetes", HOY.plusYears(10).plusDays(1), null, null, null, null))))
+                .isInstanceOf(ReglaDeNegocioException.class);
+        segmentar(List.of(new BienDeclarado("Fideos", FIDEOS.id(), 10, "paquetes", HOY.plusYears(10), null, null, null, null)));
+    }
+
     @Test
     void unPerecederoYaVencidoNoPuedeIngresar() {
         assertThatThrownBy(() -> segmentar(List.of(
