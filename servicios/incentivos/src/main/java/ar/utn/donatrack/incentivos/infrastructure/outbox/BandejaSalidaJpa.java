@@ -9,6 +9,8 @@ import java.util.List;
 interface MensajesSalientesJpa extends JpaRepository<MensajeSaliente, Long> {
 
     List<MensajeSaliente> findByEstadoOrderByIdAsc(EstadoMensaje estado, PageRequest pagina);
+
+    long countByEstado(EstadoMensaje estado);
 }
 
 /**
@@ -32,5 +34,10 @@ class BandejaSalidaJpa implements BandejaSalida {
     @Override
     public List<MensajeSaliente> pendientes(int limite) {
         return jpa.findByEstadoOrderByIdAsc(EstadoMensaje.PENDIENTE, PageRequest.of(0, limite));
+    }
+
+    @Override
+    public long contar(EstadoMensaje estado) {
+        return jpa.countByEstado(estado);
     }
 }

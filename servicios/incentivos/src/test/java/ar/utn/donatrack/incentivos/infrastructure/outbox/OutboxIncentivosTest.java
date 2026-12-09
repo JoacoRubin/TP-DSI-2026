@@ -118,6 +118,10 @@ class OutboxIncentivosTest {
             return mensajes.stream().filter(m -> m.estado() == EstadoMensaje.PENDIENTE)
                     .sorted(Comparator.comparing(MensajeSaliente::id)).limit(limite).toList();
         }
+
+        public long contar(EstadoMensaje estado) {
+            return mensajes.stream().filter(m -> m.estado() == estado).count();
+        }
     }
 
     static class BrokerFalso extends PublicadorMensajes {

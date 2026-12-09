@@ -9,4 +9,7 @@ public interface BandejaSalida {
 
     /** Pendientes en orden de inserción. */
     List<MensajeSaliente> pendientes(int limite);
+
+    /** Cuántos mensajes hay en ese estado (para las métricas). */
+    long contar(EstadoMensaje estado);
 }

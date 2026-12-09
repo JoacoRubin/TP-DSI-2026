@@ -42,3 +42,18 @@ groups:
         labels: { severidad: info }
         annotations:
           resumen: "Rate limiting rechazando tráfico de la política {{ $labels.politica }} (posible abuso)"
+
+      # El outbox reintenta sin tope: si hay pendientes por más de 2 min, el broker o el destino no reciben.
+      - alert: OutboxAtrasado
+        expr: max by (servicio) (donatrack_outbox_mensajes{estado="PENDIENTE"}) > 0
+        for: 2m
+        labels: { severidad: alta }
+        annotations:
+          resumen: "{{ $labels.servicio }}: {{ $value }} mensajes sin poder salir hace más de 2 min (¿broker caído?)"
+
+      - alert: OutboxConRechazados
+        expr: max by (servicio) (donatrack_outbox_mensajes{estado="FALLIDO"}) > 0
+        for: 1m
+        labels: { severidad: media }
+        annotations:
+          resumen: "{{ $labels.servicio }}: {{ $value }} mensajes rechazados por el destino; revisar el log"

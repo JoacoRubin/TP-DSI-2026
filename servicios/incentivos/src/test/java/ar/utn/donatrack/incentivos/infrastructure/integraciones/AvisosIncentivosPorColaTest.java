@@ -158,6 +158,7 @@ class AvisosIncentivosPorColaTest {
 
         @Override public void guardar(MensajeSaliente m) { mensajes.add(m); }
         @Override public List<MensajeSaliente> pendientes(int limite) { return mensajes.stream().limit(limite).toList(); }
+        public long contar(ar.utn.donatrack.incentivos.infrastructure.outbox.EstadoMensaje e) { return mensajes.stream().filter(m -> m.estado() == e).count(); }
     }
 
     static class Actividades implements ActividadRepositorio {

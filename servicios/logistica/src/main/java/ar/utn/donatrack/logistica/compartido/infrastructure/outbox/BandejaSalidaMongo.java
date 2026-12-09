@@ -42,6 +42,11 @@ public class BandejaSalidaMongo implements BandejaSalida {
                 MensajeSaliente.class, COLECCION);
     }
 
+    @Override
+    public long contar(EstadoMensaje estado) {
+        return mongo.count(Query.query(where("estado").is(estado)), MensajeSaliente.class, COLECCION);
+    }
+
     private AtomicLong secuencia() {
         if (secuencia == null) {
             MensajeSaliente ultimo = mongo.findOne(new Query().with(Sort.by(Sort.Direction.DESC, "_id")).limit(1),
