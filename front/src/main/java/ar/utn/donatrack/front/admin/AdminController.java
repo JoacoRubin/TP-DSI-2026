@@ -42,10 +42,6 @@ class AdminController {
         this.depositos = depositos;
     }
 
-    private static String mensaje(RuntimeException e) {
-        return e instanceof ErrorApi ea ? ea.mensajeCompleto() : e.getMessage();
-    }
-
     @GetMapping
     String inicio(Model model) {
         model.addAttribute("pendientes", apis.donaciones().lista("/api/matchmaking/pendientes"));
@@ -88,7 +84,7 @@ class AdminController {
             Avisos.exito(ra, "Donante registrado. Le enviamos un correo de bienvenida para activar su cuenta.");
             return "redirect:/admin/donaciones/nueva?donanteId=" + d.get("id");
         } catch (ErrorApi | ServicioNoDisponible e) {
-            Avisos.error(model, mensaje(e));
+            Avisos.error(model, e);
             model.addAttribute("form", form);
             model.addAttribute("tipo", tipo);
             return "admin/donante-nuevo";
@@ -186,7 +182,7 @@ class AdminController {
                     : "Carga registrada: se generaron " + resultado.size() + " donaciones (una por subcategoría).");
             return "redirect:/admin/donaciones";
         } catch (ErrorApi | ServicioNoDisponible e) {
-            Avisos.error(ra, mensaje(e));
+            Avisos.error(ra, e);
             ra.addFlashAttribute("form", form);
             return "redirect:/admin/donaciones/nueva?donanteId=" + form.getOrDefault("donanteId", "");
         }
@@ -199,7 +195,7 @@ class AdminController {
             apis.donaciones().patch("/api/donaciones/{id}/estado", Map.of("estado", estado, "motivo", motivo == null ? "" : motivo), id);
             Avisos.exito(ra, "VENCIDA".equals(estado) ? "Donación marcada como vencida" : "La donación volvió al depósito");
         } catch (ErrorApi e) {
-            Avisos.error(ra, e.mensajeCompleto());
+            Avisos.error(ra, e);
         }
         return "redirect:/admin/donaciones/" + id;
     }
@@ -232,7 +228,7 @@ class AdminController {
             apis.donaciones().post("/api/matchmaking/donaciones/{id}/evaluacion", null, id);
             Avisos.exito(ra, "Ranking recalculado");
         } catch (ErrorApi e) {
-            Avisos.error(ra, e.mensajeCompleto());
+            Avisos.error(ra, e);
         }
         return "redirect:/admin/asignaciones/" + id;
     }
@@ -244,7 +240,7 @@ class AdminController {
             Avisos.exito(ra, "¡Asignación confirmada! Notificamos a la entidad y a la persona donante.");
             return "redirect:/admin/asignaciones";
         } catch (ErrorApi | ServicioNoDisponible e) {
-            Avisos.error(ra, mensaje(e));
+            Avisos.error(ra, e);
             return "redirect:/admin/asignaciones/" + id;
         }
     }
@@ -255,7 +251,7 @@ class AdminController {
             apis.donaciones().put("/api/matchmaking/pesos", Map.of("textual", textual, "volumen", volumen, "tipo", tipo));
             Avisos.exito(ra, "Pesos del algoritmo actualizados");
         } catch (ErrorApi e) {
-            Avisos.error(ra, e.mensajeCompleto());
+            Avisos.error(ra, e);
         }
         return "redirect:/admin/asignaciones";
     }
@@ -284,7 +280,7 @@ class AdminController {
             Avisos.exito(ra, "Entidad registrada. Enviamos el enlace de activación al correo indicado.");
             return "redirect:/admin/entidades";
         } catch (ErrorApi | ServicioNoDisponible e) {
-            Avisos.error(model, mensaje(e));
+            Avisos.error(model, e);
             model.addAttribute("form", form);
             return "admin/entidad-nueva";
         }
@@ -333,7 +329,7 @@ class AdminController {
             Avisos.exito(ra, "Importación iniciada. Podés seguir el progreso en esta pantalla.");
             return "redirect:/admin/importaciones/" + imp.get("id");
         } catch (ErrorApi e) {
-            Avisos.error(ra, e.mensajeCompleto());
+            Avisos.error(ra, e);
             return "redirect:/admin/importaciones";
         }
     }

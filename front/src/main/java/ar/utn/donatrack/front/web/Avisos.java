@@ -1,5 +1,6 @@
 package ar.utn.donatrack.front.web;
 
+import ar.utn.donatrack.front.api.ErrorApi;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -24,6 +25,30 @@ public final class Avisos {
 
     public static void error(RedirectAttributes ra, String mensaje) {
         ra.addFlashAttribute("aviso", aviso("error", mensaje));
+    }
+
+    /** Error de un servicio: además del aviso, los campos rechazados, para que el formulario los marque. */
+    public static void error(RedirectAttributes ra, RuntimeException e) {
+        if (e instanceof ErrorApi api) {
+            error(ra, api.mensajeCompleto());
+            if (!api.porCampo().isEmpty()) {
+                ra.addFlashAttribute("erroresCampos", api.porCampo());
+            }
+        } else {
+            error(ra, e.getMessage());
+        }
+    }
+
+    /** Igual que con redirección, para las páginas que se vuelven a mostrar directamente. */
+    public static void error(Model model, RuntimeException e) {
+        if (e instanceof ErrorApi api) {
+            error(model, api.mensajeCompleto());
+            if (!api.porCampo().isEmpty()) {
+                model.addAttribute("erroresCampos", api.porCampo());
+            }
+        } else {
+            error(model, e.getMessage());
+        }
     }
 
     public static void error(Model model, String mensaje) {

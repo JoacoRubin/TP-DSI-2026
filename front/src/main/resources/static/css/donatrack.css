@@ -164,6 +164,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea 
 }
 textarea { min-height: 96px; resize: vertical; }
 input:focus, select:focus, textarea:focus { border-color: var(--c-foco); outline: 3px solid rgb(37 99 235 / .25); outline-offset: 0; }
+[aria-invalid="true"] { border-color: var(--c-error) !important; }
+.error-campo { margin: 0; color: var(--c-error); font-size: var(--f-chica); font-weight: 600; }
 input[type=checkbox], input[type=radio] { width: 22px; height: 22px; accent-color: var(--c-primario); }
 .check { display: flex; align-items: center; gap: var(--e-3); min-height: var(--tactil); }
 /* Sin esto, un texto de varias líneas encoge la casilla (flex-shrink: 1) por debajo del área táctil. */

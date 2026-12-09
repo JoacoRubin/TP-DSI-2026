@@ -247,6 +247,22 @@ class AccesibilidadTest {
                 .contains("getCenter()").contains("'keydown'");
     }
 
+    /**
+     * Auditoría: un formulario rechazado no marcaba ningún campo (0 aria-invalid) y el foco quedaba en el body
+     * (WCAG 3.3.1, 3.3.3 y 4.1.3). El layout deja los errores por campo y el script los marca.
+     */
+    @Test
+    void losErroresDeUnFormularioSeMarcanEnCadaCampo() throws IOException {
+        Element datos = DOCUMENTOS.get("fragmentos/layout.html").getElementById("errores-campos");
+        String js = Files.readString(Path.of("src/main/resources/static/js/donatrack.js"), StandardCharsets.UTF_8);
+
+        assertThat(datos).as("el layout publica los errores por campo que mandó el servicio").isNotNull();
+        assertThat(datos.selectFirst("[th:each][th:data-campo]")).isNotNull();
+        assertThat(js).as("cada campo con error queda marcado, con su mensaje asociado y el foco en el primero")
+                .contains("aria-invalid").contains("aria-describedby").contains("errores-campos").contains(".focus(");
+        assertThat(css).containsPattern("\\[aria-invalid=\"?true\"?]");
+    }
+
     // ================================================================== contraste (WCAG 1.4.3 y 1.4.11)
 
     /** Pares texto/fondo que usa la interfaz, con el mínimo de WCAG AA para texto normal (4.5:1). */

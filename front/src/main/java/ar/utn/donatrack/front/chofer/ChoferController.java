@@ -61,7 +61,7 @@ class ChoferController {
             apis.logistica().post("/api/rutas/{id}/inicio?adelantar={a}", null, id, adelantar);
             Avisos.exito(ra, "¡Ruta iniciada! Avisamos a las entidades y donantes. Mantené esta pantalla abierta para compartir tu ubicación.");
         } catch (ErrorApi e) {
-            Avisos.error(ra, e.mensajeCompleto());
+            Avisos.error(ra, e);
         }
         return "redirect:/chofer/rutas/" + id;
     }
@@ -72,7 +72,7 @@ class ChoferController {
             apis.logistica().post("/api/entregas/{id}/no-recibida", Map.of("motivo", motivo), id);
             Avisos.exito(ra, "Registramos la entrega como no recibida");
         } catch (ErrorApi e) {
-            Avisos.error(ra, e.mensajeCompleto());
+            Avisos.error(ra, e);
         }
         return "redirect:/chofer/rutas/" + rutaId;
     }

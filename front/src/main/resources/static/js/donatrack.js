@@ -69,6 +69,7 @@
 
     // Botones de impresión (la CSP no permite onclick en línea)
     document.querySelectorAll('[data-imprimir]').forEach(b => b.addEventListener('click', () => window.print()));
+    marcarErroresDeCampos();
 
     // Marca el enlace de la sección actual
     document.querySelectorAll('.nav a[href]').forEach(a => {
@@ -187,6 +188,34 @@
     document.addEventListener('visibilitychange', () => { clearTimeout(temporizador); if (!document.hidden) ciclo(); });
     ciclo();
   };
+
+  // ------------------------------------------------------------------ errores por campo (WCAG 3.3.1 y 3.3.3)
+  /** Marca los campos que rechazó el servicio: aria-invalid, mensaje asociado con aria-describedby y foco en el primero. */
+  function marcarErroresDeCampos() {
+    const lista = document.getElementById('errores-campos');
+    if (!lista) return;
+    let primero = null;
+    lista.querySelectorAll('li[data-campo]').forEach(li => {
+      const nombre = li.dataset.campo;
+      const campo = document.querySelector('main [name="' + CSS.escape(nombre) + '"]');
+      if (!campo) return;
+      const marcado = campo.type === 'hidden' ? null : campo; // la ubicación del mapa: el mensaje va igual
+      const mensaje = document.createElement('p');
+      mensaje.className = 'error-campo';
+      mensaje.id = 'error-' + nombre;
+      mensaje.textContent = li.textContent;
+      const junto = campo.closest('.campo, .check, fieldset') || campo.parentElement;
+      junto.appendChild(mensaje);
+      if (marcado) {
+        marcado.setAttribute('aria-invalid', 'true');
+        const previo = marcado.getAttribute('aria-describedby');
+        marcado.setAttribute('aria-describedby', (previo ? previo + ' ' : '') + mensaje.id);
+        marcado.addEventListener('input', () => marcado.removeAttribute('aria-invalid'), { once: true });
+        if (!primero) primero = marcado;
+      }
+    });
+    if (primero) primero.focus();
+  }
 
   // ------------------------------------------------------------------ selector de ubicación (registro de entidades)
   DonaTrack.selectorUbicacion = function (idMapa, idLat, idLng) {

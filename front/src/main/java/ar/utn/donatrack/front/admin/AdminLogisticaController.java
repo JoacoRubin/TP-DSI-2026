@@ -50,7 +50,7 @@ class AdminLogisticaController {
                     : ("1".equals(String.valueOf(lotes)) ? "Se envió 1 lote" : "Se enviaron " + lotes + " lotes")
                       + " al planificador. Las rutas aparecerán en unos segundos.");
         } catch (ErrorApi | ServicioNoDisponible e) {
-            Avisos.error(ra, e instanceof ErrorApi ea ? ea.mensajeCompleto() : e.getMessage());
+            Avisos.error(ra, e);
         }
         return "redirect:/admin/logistica?estado=EN_PLANIFICACION";
     }
@@ -61,7 +61,7 @@ class AdminLogisticaController {
             apis.logistica().post("/api/entregas/{id}/reprogramacion", null, id);
             Avisos.exito(ra, "La entrega volvió a pendiente y se incluirá en la próxima planificación");
         } catch (ErrorApi e) {
-            Avisos.error(ra, e.mensajeCompleto());
+            Avisos.error(ra, e);
         }
         return "redirect:/admin/logistica?estado=NO_RECIBIDA";
     }
@@ -97,7 +97,7 @@ class AdminLogisticaController {
             apis.logistica().post("/api/camiones", camion(form));
             Avisos.exito(ra, "Camión registrado");
         } catch (ErrorApi e) {
-            Avisos.error(ra, e.mensajeCompleto());
+            Avisos.error(ra, e);
         }
         return "redirect:/admin/camiones";
     }
@@ -108,7 +108,7 @@ class AdminLogisticaController {
             apis.logistica().put("/api/camiones/{id}", camion(form), id);
             Avisos.exito(ra, "Camión actualizado");
         } catch (ErrorApi e) {
-            Avisos.error(ra, e.mensajeCompleto());
+            Avisos.error(ra, e);
         }
         return "redirect:/admin/camiones";
     }

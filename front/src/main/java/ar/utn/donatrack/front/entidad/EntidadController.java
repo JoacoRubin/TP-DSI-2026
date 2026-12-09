@@ -70,7 +70,7 @@ class EntidadController {
             apis.donaciones().post("/api/entidades/{id}/necesidades", cuerpo, Sesion.referencia());
             Avisos.exito(ra, "Necesidad publicada. Ya participa del proceso de asignación.");
         } catch (ErrorApi | ServicioNoDisponible e) {
-            Avisos.error(ra, e instanceof ErrorApi ea ? ea.mensajeCompleto() : e.getMessage());
+            Avisos.error(ra, e);
             ra.addFlashAttribute("form", form);
         }
         return "redirect:/entidad/necesidades";
@@ -114,7 +114,7 @@ class EntidadController {
             apis.logistica().multipart("/api/entregas/{id}/recepcion", Multipartes.de("fotos", fotos), id);
             Avisos.exito(ra, "¡Gracias! Confirmamos la recepción y avisamos a la persona donante.");
         } catch (ErrorApi e) {
-            Avisos.error(ra, e.mensajeCompleto());
+            Avisos.error(ra, e);
         }
         return "redirect:/entidad/donaciones";
     }
@@ -125,7 +125,7 @@ class EntidadController {
             apis.logistica().multipart("/api/entregas/{id}/fotos", Multipartes.de("fotos", fotos), id);
             Avisos.exito(ra, "Fotos agregadas");
         } catch (ErrorApi e) {
-            Avisos.error(ra, e.mensajeCompleto());
+            Avisos.error(ra, e);
         }
         return "redirect:/entidad/donaciones";
     }
@@ -136,7 +136,7 @@ class EntidadController {
             apis.logistica().post("/api/entregas/{id}/no-recibida", Map.of("motivo", motivo), id);
             Avisos.exito(ra, "Registramos que no recibieron la entrega. La administración revisará el caso.");
         } catch (ErrorApi e) {
-            Avisos.error(ra, e.mensajeCompleto());
+            Avisos.error(ra, e);
         }
         return "redirect:/entidad/donaciones";
     }

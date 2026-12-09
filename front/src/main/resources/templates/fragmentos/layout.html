@@ -83,6 +83,10 @@
 <div class="toasts" role="status" aria-live="polite">
     <div th:if="${aviso != null}" class="toast" th:classappend="${aviso.tipo}" th:text="${aviso.mensaje}"></div>
 </div>
+<!-- Errores por campo de un formulario rechazado: donatrack.js marca cada campo (aria-invalid + mensaje). -->
+<ul id="errores-campos" hidden th:if="${erroresCampos != null}">
+    <li th:each="e : ${erroresCampos}" th:data-campo="${e.key}" th:text="${e.value}"></li>
+</ul>
 
 <main id="contenido" tabindex="-1" th:replace="${contenido}"></main>
 

@@ -113,7 +113,7 @@ class CuentaController {
                 }
             }
         } catch (ErrorApi | ServicioNoDisponible e) {
-            Avisos.error(model, e instanceof ErrorApi ea ? ea.mensajeCompleto() : e.getMessage());
+            Avisos.error(model, e);
             model.addAttribute("form", form);
             return vista(tipo);
         }
@@ -181,7 +181,7 @@ class CuentaController {
         try {
             apis.autenticacion().post("/api/auth/activacion", Map.of("token", token, "clave", clave));
         } catch (ErrorApi | ServicioNoDisponible e) {
-            Avisos.error(model, e instanceof ErrorApi ea ? ea.mensajeCompleto() : e.getMessage());
+            Avisos.error(model, e);
             model.addAttribute("token", token);
             return "cuenta/activar";
         }
