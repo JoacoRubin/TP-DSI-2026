@@ -58,6 +58,16 @@ class RankingsPeriodoTest {
         assertThat(guardados).isEmpty();
     }
 
+    /** Auditoría M-07: se podía persistir el ranking de cualquier mes antiguo (p. ej. 0001-01). */
+    @Test
+    void noSeGeneraElRankingDeAntesDeQueExistieraDonaTrack() {
+        assertThatThrownBy(() -> rankings.generar(YearMonth.of(1, 1))).isInstanceOf(ReglaDeNegocioException.class)
+                .hasMessageContaining("2026-01");
+        assertThatThrownBy(() -> rankings.generar(YearMonth.of(2025, 12))).isInstanceOf(ReglaDeNegocioException.class);
+        rankings.generar(YearMonth.of(2026, 1));
+        assertThat(guardados).extracting(RankingMensual::periodo).containsExactly(YearMonth.of(2026, 1));
+    }
+
     @Test
     void elMesEnCursoYLosAnterioresSiSePuedenGenerar() {
         rankings.generar(YearMonth.of(2026, 11));

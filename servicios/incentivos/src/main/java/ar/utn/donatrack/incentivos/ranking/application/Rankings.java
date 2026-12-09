@@ -28,6 +28,9 @@ public class Rankings {
     private final Repositorios.PerfilRepositorio perfiles;
     private final Clock reloj;
 
+    /** Antes de este mes no pudo haber donaciones (año en que arrancó DonaTrack): no hay ranking que generar. */
+    static final YearMonth PRIMER_PERIODO = YearMonth.of(2026, 1);
+
     public Rankings(RankingRepositorio rankings, Repositorios.InsigniaRepositorio insignias,
                     Repositorios.PerfilRepositorio perfiles, Clock reloj) {
         this.rankings = rankings;
@@ -43,6 +46,10 @@ public class Rankings {
     public RankingMensual generar(YearMonth periodo) {
         if (periodo.isAfter(YearMonth.now(reloj))) {
             throw new ReglaDeNegocioException("No se puede generar el ranking de " + periodo + ": ese mes todavía no empezó");
+        }
+        if (periodo.isBefore(PRIMER_PERIODO)) {
+            throw new ReglaDeNegocioException("No se puede generar el ranking de " + periodo
+                    + ": DonaTrack registra donaciones desde " + PRIMER_PERIODO);
         }
         RankingMensual r = calcular(periodo);
         rankings.guardar(r);
