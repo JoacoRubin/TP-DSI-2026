@@ -16,7 +16,7 @@
 .portada { background: transparent; color: var(--c-texto); }
 .portada h1 { color: var(--c-texto); }
 .portada-lugar { color: var(--c-primario); }
-.portada-bajada { color: var(--c-texto-suave); }
+.portada-bajada { color: var(--c-texto); } /* el gris suave bajaba a 4.24:1 sobre la mancha lila de la aurora */
 .portada .boton.secundario { background: rgb(255 255 255 / .7); color: var(--c-primario); border-color: var(--c-primario); }
 .portada .boton.secundario:hover { background: #fff; border-color: var(--c-primario); }
 .portada :focus-visible { outline-color: var(--c-foco); }

@@ -417,6 +417,54 @@ class AccesibilidadTest {
         assertThat(reglas).isGreaterThanOrEqualTo(2);
     }
 
+    // ================================================================== simulador de la portada (auditoría)
+
+    static String portadaJs() throws IOException {
+        return Files.readString(Path.of("src/main/resources/static/js/portada.js"), StandardCharsets.UTF_8);
+    }
+
+    /** M3: los chips son role=radio, así que se espera una sola parada de Tab por grupo y flechas para elegir. */
+    @Test
+    void losRadiosDelSimuladorSiguenElPatronDeRadiogroup() throws IOException {
+        Document inicio = DOCUMENTOS.get("publico/inicio.html");
+        for (Element radio : inicio.select("[role=radio]")) {
+            assertThat(radio.attr("th:attr")).as("tabindex itinerante: 0 el elegido, -1 los demás " + resumen(radio))
+                    .contains("tabindex=");
+        }
+        assertThat(portadaJs()).contains("ArrowRight").contains("ArrowLeft").contains("tabIndex")
+                .as("durante la animación los radios lo avisan").contains("aria-disabled");
+    }
+
+    /**
+     * M4: una región viva que aparece ya cargada (sacándole hidden) no se anuncia en la mayoría de los lectores.
+     * Regla general: ningún role=status / aria-live arranca oculto.
+     */
+    @Test
+    void ningunaRegionVivaArrancaOculta() {
+        List<String> problemas = new ArrayList<>();
+        DOCUMENTOS.forEach((plantilla, doc) -> doc.select("[aria-live][hidden], [role=status][hidden], [role=alert][hidden]")
+                .forEach(e -> problemas.add(plantilla + ": " + resumen(e))));
+        assertThat(problemas).isEmpty();
+    }
+
+    /** M4, M6 y B1: al llegar, el foco va al título de la tarjeta y queda visible; mientras anda, no se pierde. */
+    @Test
+    void elFocoDelSimuladorNoSePierdeNiQuedaFueraDeLaPantalla() throws IOException {
+        Element titulo = DOCUMENTOS.get("publico/inicio.html").selectFirst("#te-esperamos h3");
+        assertThat(titulo.attr("tabindex")).as("el título recibe el foco y se lee con su contexto").isEqualTo("-1");
+        assertThat(portadaJs()).doesNotContain("preventScroll: true")
+                .as("deshabilitar el botón que tiene el foco lo manda al <body>").doesNotContain("llevar.disabled = true");
+    }
+
+    /** M7: la bajada del héroe bajaba a 4.24:1 cuando pasaba la mancha lila de la aurora. */
+    @Test
+    void laBajadaDelHeroeUsaElColorDeTextoPleno() throws IOException {
+        String portada = Files.readString(Path.of("src/main/resources/static/css/portada.css"), StandardCharsets.UTF_8);
+        Matcher bajada = Pattern.compile("\\.portada-bajada\\s*\\{([^}]*)}").matcher(portada);
+        assertThat(bajada.find()).isTrue();
+        assertThat(bajada.group(1)).contains("var(--c-texto)").doesNotContain("--c-texto-suave");
+    }
+
     /** Selectores (unidos) de todas las reglas cuyo bloque contiene {@code valor}. */
     static String reglasQueUsan(String valor) {
         StringBuilder sb = new StringBuilder();
