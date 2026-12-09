@@ -113,7 +113,9 @@
     lienzo.addEventListener('mouseleave', () => { hover = -1; globo.style.opacity = 0; });
     lienzo.addEventListener('click', () => { if (hover !== -1) for (let k = 0; k < 4; k++) setTimeout(() => lanzar(hover === -1 ? undefined : hover), k * 120); });
 
-    medir(); addEventListener('resize', medir);
+    medir();
+    // medir() borra el canvas: con movimiento reducido no hay bucle que lo vuelva a pintar.
+    addEventListener('resize', () => { medir(); if (reducido) cuadro(); });
     flujo.lanzar = lanzar;
     if (reducido) { cuadro(); return; }
     for (let i = 0; i < 6; i++) lanzar();

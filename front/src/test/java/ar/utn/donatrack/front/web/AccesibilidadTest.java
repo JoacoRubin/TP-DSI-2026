@@ -605,4 +605,11 @@ class AccesibilidadTest {
         assertThat(Files.readString(Path.of("src/main/resources/static/js/donatrack.js"), StandardCharsets.UTF_8))
                 .contains("'Escape'").contains("cerrado");
     }
+
+    @Test
+    void conMovimientoReducidoElFlujoSeRedibujaAlCambiarDeTamanio() throws IOException {
+        String js = Files.readString(Path.of("src/main/resources/static/js/portada.js"), StandardCharsets.UTF_8);
+        assertThat(js).as("B2: medir() borra el canvas y sin animación nadie lo vuelve a pintar")
+                .doesNotContain("addEventListener('resize', medir)");
+    }
 }
