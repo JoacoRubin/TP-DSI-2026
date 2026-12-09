@@ -417,6 +417,15 @@ class AccesibilidadTest {
         assertThat(reglas).isGreaterThanOrEqualTo(2);
     }
 
+    /** Verificación en vivo: en /admin/logistica un style inline forzaba dos columnas y a 360 px la página medía 524. */
+    @Test
+    void ningunaPlantillaPisaLasColumnasDeUnaGrillaConEstiloEnLinea() {
+        List<String> fallas = new ArrayList<>();
+        DOCUMENTOS.forEach((plantilla, doc) -> doc.select("[style*=grid-template-columns]")
+                .forEach(e -> fallas.add(plantilla + ": " + e.tagName() + "." + e.className())));
+        assertThat(fallas).as("las columnas van en el CSS, con su media query").isEmpty();
+    }
+
     // ================================================================== simulador de la portada (auditoría)
 
     static String portadaJs() throws IOException {

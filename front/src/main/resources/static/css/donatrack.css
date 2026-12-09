@@ -80,8 +80,10 @@ main:focus { outline: none; }
 /* Pocos bloques lado a lado (p. ej. dos formularios): auto-fit los estira; con auto-fill quedaban
    columnas de 260px vacías y el campo de archivo se cortaba. */
 .grilla.estirada { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.grilla.ancha { grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); }
 .grilla-2 { display: grid; gap: var(--e-5); grid-template-columns: minmax(0, 1fr); } /* minmax(0): un <pre> largo no estira la grilla */
 @media (min-width: 900px) { .grilla-2 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+@media (min-width: 900px) { .grilla-2.parejas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .fila { display: flex; flex-wrap: wrap; gap: var(--e-3); align-items: center; }
 .fila-entre { display: flex; flex-wrap: wrap; gap: var(--e-3); align-items: center; justify-content: space-between; }
 .pila > * + * { margin-top: var(--e-4); }

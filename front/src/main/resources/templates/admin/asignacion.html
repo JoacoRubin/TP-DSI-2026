@@ -31,7 +31,7 @@
         </div>
 
         <h2 class="mt-5" th:if="${detalle.ejecutadoEn != null}">Rankings por algoritmo (top 10)</h2>
-        <div class="grilla" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr))" th:if="${detalle.ejecutadoEn != null}">
+        <div class="grilla ancha" th:if="${detalle.ejecutadoEn != null}">
             <section th:each="r : ${detalle.rankings}" th:attr="aria-label=${r.algoritmo}">
                 <h3 th:text="${r.algoritmo}"></h3>
                 <div th:replace="~{fragmentos/propuestas :: tabla(${r.propuestas}, ${detalle.donacionId}, 'Puntaje')}"></div>
