@@ -1,5 +1,6 @@
 package ar.utn.donatrack.donaciones.donaciones.infrastructure.web;
 
+import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.donaciones.compartido.infrastructure.AlmacenFotos;
 import ar.utn.donatrack.donaciones.compartido.infrastructure.web.DtosComunes.PaginaDto;
@@ -186,7 +187,7 @@ class DonacionesController {
         return DonacionVista.de(switch (req.estado()) {
             case VENCIDA -> marcarVencida.ejecutar(id, req.motivo(), Solicitantes.de(auth));
             case EN_DEPOSITO -> devolverADeposito.ejecutar(id, req.motivo(), Solicitantes.de(auth));
-            default -> throw new IllegalArgumentException(
+            default -> throw new ReglaDeNegocioException(
                     "El estado " + req.estado() + " se alcanza automáticamente a través del flujo de asignación y logística");
         });
     }
