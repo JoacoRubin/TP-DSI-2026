@@ -491,4 +491,21 @@ class AccesibilidadTest {
         int fin = html.indexOf('>');
         return fin > 0 && fin < 160 ? html.substring(0, fin + 1) : html.substring(0, Math.min(160, html.length())) + "…";
     }
+
+
+    // ================================================================== auditoría de UI (tanda 8)
+
+    /** M9 (WCAG 1.3.5): los campos de datos propios declaran su propósito para el autocompletado. */
+    @Test
+    void losCamposDeDatosPropiosDeclaranAutocomplete() {
+        List<String> sin = new ArrayList<>();
+        DOCUMENTOS.forEach((plantilla, doc) -> {
+            for (Element campo : doc.select("input[type=email], input[type=tel], input[name=razonSocial], input[name=emails]")) {
+                if (!campo.hasAttr("autocomplete")) {
+                    sin.add(plantilla + " → " + resumen(campo));
+                }
+            }
+        });
+        assertThat(sin).as("campos de email, teléfono u organización sin autocomplete").isEmpty();
+    }
 }

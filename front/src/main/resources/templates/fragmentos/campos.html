@@ -59,7 +59,7 @@
         </div>
         <div class="campo">
             <label for="whatsapp">WhatsApp</label>
-            <input id="whatsapp" name="whatsapp" type="tel" th:value="${form['whatsapp']}" placeholder="+54 9 11 5555-5555">
+            <input id="whatsapp" name="whatsapp" type="tel" autocomplete="tel" th:value="${form['whatsapp']}" placeholder="+54 9 11 5555-5555">
         </div>
         <div class="campo">
             <label for="medioPreferido">¿Cómo preferís recibir avisos?</label>
@@ -175,7 +175,7 @@
         </div>
         <div class="campo">
             <label for="representanteEmail">Email del representante</label>
-            <input id="representanteEmail" name="representanteEmail" type="email" th:value="${form['representanteEmail']}">
+            <input id="representanteEmail" name="representanteEmail" type="email" autocomplete="email" th:value="${form['representanteEmail']}">
         </div>
     </div>
 </fieldset>
@@ -186,15 +186,15 @@
     <div class="campos">
         <div class="campo">
             <label for="razonSocialEntidad" class="obligatorio">Razón social</label>
-            <input id="razonSocialEntidad" name="razonSocial" th:value="${form['razonSocial']}" required placeholder="Ej.: Escuela Rural N°10">
+            <input id="razonSocialEntidad" name="razonSocial" autocomplete="organization" th:value="${form['razonSocial']}" required placeholder="Ej.: Escuela Rural N°10">
         </div>
         <div class="campo">
             <label for="telefonoEntidad" class="obligatorio">Teléfono</label>
-            <input id="telefonoEntidad" name="telefono" type="tel" th:value="${form['telefono']}" required>
+            <input id="telefonoEntidad" name="telefono" type="tel" autocomplete="tel" th:value="${form['telefono']}" required>
         </div>
         <div class="campo">
             <label for="emails" class="obligatorio">Correos de representantes</label>
-            <input id="emails" name="emails" th:value="${form['emails']}" required aria-describedby="emails-ayuda"
+            <input id="emails" name="emails" autocomplete="email" th:value="${form['emails']}" required aria-describedby="emails-ayuda"
                    placeholder="direccion@escuela.edu.ar, cooperadora@escuela.edu.ar">
             <span id="emails-ayuda" class="ayuda">Separados por coma. El primero será el usuario de acceso.</span>
         </div>
