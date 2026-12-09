@@ -2,6 +2,7 @@ package ar.utn.donatrack.logistica.rutas.application;
 
 import ar.utn.donatrack.contratos.depositos.Deposito;
 import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
+import ar.utn.donatrack.contratos.errores.ServicioNoDisponibleException;
 import ar.utn.donatrack.logistica.entregas.domain.Entrega;
 import ar.utn.donatrack.logistica.entregas.domain.EntregaRepositorio;
 import ar.utn.donatrack.logistica.entregas.domain.EstadoEntrega;
@@ -34,6 +35,10 @@ public class PlanificarRutas {
      */
     public static final Duration PLAZO_RESPUESTA = Duration.ofMinutes(2);
 
+    /** Lotes que salieron y lotes que el planificador no recibió (esos volvieron a la cola). */
+    public record Resultado(int enviados, int fallidos) {
+    }
+
     private final EntregaRepositorio entregas;
     private final CamionRepositorio camiones;
     private final SolicitudPlanificacionRepositorio solicitudes;
@@ -52,15 +57,14 @@ public class PlanificarRutas {
 
     /**
      * Un depósito con entregas pero sin camiones activos no se planifica: sus entregas quedan pendientes
-     * hasta que se le asigne uno, sin frenar al otro depósito.
-     *
-     * @return cantidad de solicitudes (lotes) enviadas
+     * hasta que se le asigne uno, sin frenar al otro depósito. Lo mismo si falla el envío de un lote: ese lote
+     * vuelve a la cola y los demás se envían igual. Si no salió ninguno, el planificador está caído (503).
      */
-    public int ejecutar() {
+    public Resultado ejecutar() {
         vencerSolicitudesSinRespuesta();
         List<Entrega> pendientes = entregas.enEstado(EstadoEntrega.PENDIENTE);
         if (pendientes.isEmpty()) {
-            return 0;
+            return new Resultado(0, 0);
         }
         List<Camion> flota = camiones.activos();
         if (flota.isEmpty()) {
@@ -70,6 +74,8 @@ public class PlanificarRutas {
         pendientes.forEach(e -> porDeposito.computeIfAbsent(e.deposito(), d -> new ArrayList<>()).add(e));
         LocalDate fechaRutas = LocalDate.now(reloj).plusDays(1);
         int enviadas = 0;
+        int fallidas = 0;
+        RuntimeException ultimaFalla = null;
         for (Map.Entry<Deposito, List<Entrega>> grupo : porDeposito.entrySet()) {
             Deposito deposito = grupo.getKey();
             List<PlanificadorRutas.CamionDisponible> disponibles = flota.stream()
@@ -81,11 +87,20 @@ public class PlanificarRutas {
             }
             PlanificadorRutas.Ubicacion origen = new PlanificadorRutas.Ubicacion(deposito.latitud(), deposito.longitud());
             for (List<Entrega> lote : Lotes.partir(grupo.getValue(), Lotes.MAXIMO_PLANIFICADOR)) {
-                enviar(lote, origen, disponibles, fechaRutas);
-                enviadas++;
+                try {
+                    enviar(lote, origen, disponibles, fechaRutas);
+                    enviadas++;
+                } catch (RuntimeException falla) {
+                    fallidas++;
+                    ultimaFalla = falla;
+                }
             }
         }
-        return enviadas;
+        if (enviadas == 0 && fallidas > 0) {
+            throw new ServicioNoDisponibleException(
+                    "El planificador de rutas no respondió; las entregas siguen pendientes. Probá de nuevo en unos minutos.", ultimaFalla);
+        }
+        return new Resultado(enviadas, fallidas);
     }
 
     private void vencerSolicitudesSinRespuesta() {
@@ -123,7 +138,7 @@ public class PlanificarRutas {
             entregas.guardarTodas(lote);
             s.fallar(reloj.instant());
             solicitudes.guardar(s);
-            throw new IllegalStateException("El planificador de rutas no respondió: " + falla.getMessage(), falla);
+            throw falla;
         }
     }
 }

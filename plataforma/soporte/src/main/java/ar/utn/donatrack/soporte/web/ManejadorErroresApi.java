@@ -65,6 +65,12 @@ public class ManejadorErroresApi extends ResponseEntityExceptionHandler {
         return problema(HttpStatus.FORBIDDEN, "Operación no permitida", e.getMessage());
     }
 
+    @ExceptionHandler(ar.utn.donatrack.contratos.errores.ServicioNoDisponibleException.class)
+    public ProblemDetail servicioNoDisponible(ar.utn.donatrack.contratos.errores.ServicioNoDisponibleException e) {
+        log.warn("Servicio no disponible: {}", e.getCause() == null ? e.getMessage() : e.getCause().getMessage());
+        return problema(HttpStatus.SERVICE_UNAVAILABLE, "Servicio no disponible", e.getMessage());
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail argumentoInvalido(IllegalArgumentException e) {
         return problema(HttpStatus.BAD_REQUEST, "Datos inválidos", e.getMessage());

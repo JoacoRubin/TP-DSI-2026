@@ -93,6 +93,17 @@ class DepositosEnAdminTest {
                         containsString("data-etiqueta=\"Depósito\">Campus Mozart 2300<"))));
     }
 
+    /** Auditoría H10: si el lote de una sede no llega al planificador, la otra sale igual y se avisa cuál quedó. */
+    @Test
+    void siUnLoteNoLlegaAlPlanificadorSeAvisaQueVuelveALaCola() throws Exception {
+        when(logistica.post("/api/planificaciones", null)).thenReturn(Map.of("lotesEnviados", 1, "lotesFallidos", 1));
+
+        mvc.perform(post("/admin/logistica/planificacion").with(csrf()).with(authentication(admin())))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                        .attribute("aviso", org.hamcrest.Matchers.hasEntry(org.hamcrest.Matchers.equalTo("mensaje"),
+                                allOf(containsString("Se envió 1 lote"), containsString("1 lote no llegó al planificador")))));
+    }
+
     @Test
     void elCamionSeRegistraEnSuDeposito() throws Exception {
         mvc.perform(get("/admin/camiones").with(authentication(admin())))

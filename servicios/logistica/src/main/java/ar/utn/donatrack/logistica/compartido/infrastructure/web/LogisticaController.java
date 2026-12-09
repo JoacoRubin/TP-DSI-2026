@@ -190,7 +190,8 @@ class LogisticaController {
     @PostMapping("/api/planificaciones")
     @ResponseStatus(HttpStatus.ACCEPTED)
     Map<String, Object> planificar() {
-        return Map.of("lotesEnviados", planificar.ejecutar());
+        PlanificarRutas.Resultado r = planificar.ejecutar();
+        return Map.of("lotesEnviados", r.enviados(), "lotesFallidos", r.fallidos());
     }
 
     /** URL de callback del planificador externo. Se autentica con un secreto compartido. */

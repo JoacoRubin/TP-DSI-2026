@@ -135,7 +135,8 @@ public class ConfiguracionLogistica {
         @Scheduled(cron = "${donatrack.cron.planificacion:0 0 2 * * *}", zone = "America/Argentina/Buenos_Aires")
         void ejecutar() {
             try {
-                log.info("Planificación nocturna: {} lotes enviados", planificar.ejecutar());
+                PlanificarRutas.Resultado r = planificar.ejecutar();
+                log.info("Planificación nocturna: {} lotes enviados, {} fallidos", r.enviados(), r.fallidos());
             } catch (RuntimeException e) {
                 log.error("Falló la planificación nocturna: {}", e.getMessage());
             }

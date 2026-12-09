@@ -46,9 +46,13 @@ class AdminLogisticaController {
         try {
             Map<String, Object> r = apis.logistica().post("/api/planificaciones", null);
             Object lotes = r.get("lotesEnviados");
+            String fallidos = String.valueOf(r.getOrDefault("lotesFallidos", 0));
+            String noLlegaron = "0".equals(fallidos) ? ""
+                    : " Atención: " + ("1".equals(fallidos) ? "1 lote no llegó" : fallidos + " lotes no llegaron")
+                      + " al planificador; sus entregas vuelven a la cola para la próxima planificación.";
             Avisos.exito(ra, "0".equals(String.valueOf(lotes)) ? "No hay entregas pendientes para planificar"
                     : ("1".equals(String.valueOf(lotes)) ? "Se envió 1 lote" : "Se enviaron " + lotes + " lotes")
-                      + " al planificador. Las rutas aparecerán en unos segundos.");
+                      + " al planificador. Las rutas aparecerán en unos segundos." + noLlegaron);
         } catch (ErrorApi | ServicioNoDisponible e) {
             Avisos.error(ra, e);
         }

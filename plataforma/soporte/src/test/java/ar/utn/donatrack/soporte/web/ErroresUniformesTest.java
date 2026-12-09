@@ -70,6 +70,11 @@ class ErroresUniformesTest {
             return archivo.getOriginalFilename();
         }
 
+        @GetMapping("/sin-servicio")
+        String sinServicio() {
+            throw new ar.utn.donatrack.contratos.errores.ServicioNoDisponibleException("El planificador de rutas no respondió");
+        }
+
         @GetMapping("/roto")
         String roto() {
             throw new IllegalStateException("NullPointer en RepositorioSecreto línea 42");
@@ -148,5 +153,14 @@ class ErroresUniformesTest {
     @Test
     void losErroresDeSeguridadLosSigueResolviendoSpringSecurity() {
         assertThatThrownBy(() -> mvc.perform(get("/prohibido"))).hasRootCauseInstanceOf(AccessDeniedException.class);
+    }
+
+    /** Auditoría H9: con el planificador caído, planificar respondía 500 "error inesperado". */
+    @Test
+    void unServicioExternoCaidoEsUn503ConSuMensaje() throws Exception {
+        mvc.perform(get("/sin-servicio"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.title").value("Servicio no disponible"))
+                .andExpect(jsonPath("$.detail").value("El planificador de rutas no respondió"));
     }
 }
