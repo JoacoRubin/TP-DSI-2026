@@ -57,3 +57,11 @@ groups:
         labels: { severidad: media }
         annotations:
           resumen: "{{ $labels.servicio }}: {{ $value }} mensajes rechazados por el destino; revisar el log"
+
+      # La DLQ no tiene consumidor: un evento que falló 5 veces espera ahí a que alguien lo mire.
+      - alert: MensajesEnDlq
+        expr: donatrack_broker_dlq_mensajes > 0
+        for: 1m
+        labels: { severidad: alta }
+        annotations:
+          resumen: "{{ $value }} mensajes en la DLQ del broker: fallaron 5 entregas (ver logs del consumidor)"

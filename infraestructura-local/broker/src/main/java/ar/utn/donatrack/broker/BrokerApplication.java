@@ -1,6 +1,7 @@
 package ar.utn.donatrack.broker;
 
 import org.apache.activemq.artemis.api.core.SimpleString;
+import org.apache.activemq.artemis.core.server.embedded.EmbeddedActiveMQ;
 import org.apache.activemq.artemis.core.settings.impl.AddressSettings;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
@@ -29,10 +30,15 @@ public class BrokerApplication {
                 throw new IllegalStateException("No se pudo configurar el aceptor TCP " + aceptor, e);
             }
             configuracion.addAddressSetting("#", new AddressSettings()
-                    .setDeadLetterAddress(SimpleString.of("DLQ"))
+                    .setDeadLetterAddress(ProfundidadDlq.DLQ)
                     .setMaxDeliveryAttempts(5)
                     .setRedeliveryDelay(2000)
                     .setRedeliveryMultiplier(2.0));
         };
+    }
+
+    @Bean
+    ProfundidadDlq profundidadDlq(EmbeddedActiveMQ embebido) {
+        return new ProfundidadDlq(embebido::getActiveMQServer);
     }
 }

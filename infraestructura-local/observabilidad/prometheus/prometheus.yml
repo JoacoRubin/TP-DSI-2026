@@ -23,3 +23,5 @@ scrape_configs:
         labels: { servicio: autenticacion }
       - targets: ["host.docker.internal:8090"]
         labels: { servicio: planificador }
+      - targets: ["host.docker.internal:8161"]
+        labels: { servicio: broker }
