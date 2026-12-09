@@ -40,4 +40,30 @@ class AlmacenFotosTest {
 
         assertThat(almacen.guardar(List.of(png))).singleElement().asString().endsWith(".png");
     }
+
+    /** Auditoría B-08: subir fotos a una entrega cancelada daba 422, pero las fotos quedaban guardadas huérfanas. */
+    @Test
+    void siElCasoDeUsoFallaLasFotosRecienGuardadasSeBorran() throws Exception {
+        AlmacenFotos almacen = new AlmacenFotos(dir.toString());
+        MockMultipartFile png = new MockMultipartFile("fotos", "foto.png", "image/png", PNG_MINIMO);
+
+        assertThatThrownBy(() -> almacen.guardarPara(List.of(png), urls -> {
+            throw new ReglaDeNegocioException("La entrega fue cancelada");
+        })).isInstanceOf(ReglaDeNegocioException.class).hasMessage("La entrega fue cancelada");
+        try (var archivos = Files.list(dir)) {
+            assertThat(archivos).isEmpty();
+        }
+    }
+
+    @Test
+    void siElCasoDeUsoSaleBienLasFotosQuedan() throws Exception {
+        AlmacenFotos almacen = new AlmacenFotos(dir.toString());
+        MockMultipartFile png = new MockMultipartFile("fotos", "foto.png", "image/png", PNG_MINIMO);
+
+        List<String> urls = almacen.guardarPara(List.of(png), u -> u);
+        assertThat(urls).hasSize(1);
+        try (var archivos = Files.list(dir)) {
+            assertThat(archivos).hasSize(1);
+        }
+    }
 }

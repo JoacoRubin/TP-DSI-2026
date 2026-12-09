@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 
 /** Fotos de las entregas recibidas. En producción: object storage (S3/GCS) + CDN. */
 @Component
@@ -65,6 +66,26 @@ public class AlmacenFotos {
             urls.add("/api/fotos/" + nombre);
         }
         return urls;
+    }
+
+    /**
+     * Guarda las fotos y se las pasa a {@code uso}; si el caso de uso falla (entrega cancelada, otra persona ya la
+     * confirmó...), las borra: el 422 no deja archivos huérfanos publicados.
+     */
+    public <T> T guardarPara(List<MultipartFile> archivos, Function<List<String>, T> uso) {
+        List<String> urls = guardar(archivos);
+        try {
+            return uso.apply(urls);
+        } catch (RuntimeException e) {
+            for (String url : urls) {
+                try {
+                    Files.deleteIfExists(directorio.resolve(url.substring(url.lastIndexOf('/') + 1)));
+                } catch (IOException borrado) {
+                    e.addSuppressed(borrado);
+                }
+            }
+            throw e;
+        }
     }
 
     /**

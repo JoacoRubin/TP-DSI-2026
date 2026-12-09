@@ -164,12 +164,14 @@ class LogisticaController {
     EntregaVista confirmarRecepcion(@PathVariable UUID id,
                                     @RequestPart(value = "fotos", required = false) List<MultipartFile> archivos,
                                     Authentication auth) {
-        return EntregaVista.de(confirmarRecepcion.ejecutar(id, fotos.guardar(archivos), Vistas.actor(auth)));
+        Actor actor = Vistas.actor(auth);
+        return EntregaVista.de(fotos.guardarPara(archivos, urls -> confirmarRecepcion.ejecutar(id, urls, actor)));
     }
 
     @PostMapping(value = "/api/entregas/{id}/fotos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     EntregaVista agregarFotos(@PathVariable UUID id, @RequestPart("fotos") List<MultipartFile> archivos, Authentication auth) {
-        return EntregaVista.de(agregarFotos.ejecutar(id, fotos.guardar(archivos), Vistas.actor(auth)));
+        Actor actor = Vistas.actor(auth);
+        return EntregaVista.de(fotos.guardarPara(archivos, urls -> agregarFotos.ejecutar(id, urls, actor)));
     }
 
     record NoRecibidaRequest(@NotBlank String motivo) {
