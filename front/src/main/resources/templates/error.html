@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragmentos/layout :: pagina(titulo=${titulo ?: 'Error'}, contenido=~{::main})}">
+      th:replace="~{fragmentos/layout :: pagina(titulo=${titulo ?: (status == 404 ? 'No encontramos esta página' : (status == 403 ? 'No tenés acceso a esta página' : (status == 400 ? 'El pedido no es válido' : 'Algo salió mal')))}, contenido=~{::main})}">
 <body>
 <main id="contenido" tabindex="-1">
     <div class="contenedor" style="max-width:640px">
-        <div class="tarjeta centro">
+        <div class="tarjeta centro"
+             th:with="codigo=${status ?: 500},
+                      mensajePorCodigo=${codigo == 404 ? 'Puede que el enlace esté mal escrito o que la página ya no exista.' : (codigo == 403 ? 'Esta sección es para otro tipo de cuenta.' : (codigo == 400 ? 'Alguno de los datos de la dirección no es válido. Volvé a la página anterior e intentá de nuevo.' : 'No pudimos procesar tu pedido. Probá nuevamente en unos instantes.'))}">
             <p style="font-size:3rem" aria-hidden="true">🧭</p>
-            <h1 th:text="${titulo ?: 'Algo salió mal'}">Algo salió mal</h1>
-            <p class="suave" th:text="${mensaje ?: 'No pudimos procesar tu pedido. Probá nuevamente en unos instantes.'}"></p>
+            <!--/* ${titulo} acá es el parámetro del layout, ya calculado arriba según el código. */-->
+            <h1 th:text="${titulo}">Algo salió mal</h1>
+            <p class="suave" th:text="${mensaje ?: mensajePorCodigo}"></p>
             <div class="fila" style="justify-content:center">
                 <a class="boton" href="/">Ir al inicio</a>
                 <!-- Sin javascript: en el href (la CSP lo bloquea). Sin JS o sin historial, queda oculto. -->
