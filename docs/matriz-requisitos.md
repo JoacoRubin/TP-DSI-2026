@@ -219,6 +219,27 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 6 | A 360 px `/admin/logistica` medía 524 px por un `style` inline de dos columnas (hallado al verificar en vivo) | Columnas en el CSS | `AccesibilidadTest.ningunaPlantillaPisaLasColumnas…` |
 | 7 | Con dos sedes, el listado y el CSV de donaciones no decían dónde estaba cada una | Columna Depósito | `DepositosEnAdminTest.elListadoDeDonaciones…`, `ExportacionDonacionesTest` |
 
+## Auditoría en vivo (09/12/2026): bajas y mejoras de UI y accesibilidad
+
+| # | Hallazgo | Corrección | Prueba |
+|---|---|---|---|
+| 1 | Páginas de error engañosas: un 404 decía "probá nuevamente", un filtro inválido era un 500 con el nombre del parámetro, un recurso inexistente mostraba el UUID (M8) | Título y texto según el código; 400/404 con texto propio; "inexistente" en lugar de "no encontrado/a" | `PaginasDeErrorTest` (3) |
+| 2 | Sin sesión, un enlace roto mandaba al login (B3) | 404 si la ruta no existe; `/error/**` público | `RutaInexistenteSinSesionTest` (2) |
+| 3 | Tablas de entidades y donantes sin estado vacío (B4) | "No encontramos…" | `TablasVaciasTest` (2) |
+| 4 | Faltaba `autocomplete` en email, teléfono y razón social de la entidad (M9) | Agregado | `AccesibilidadTest.losCamposDeDatosPropiosDeclaranAutocomplete` |
+| 5 | Id `confirmacion` repetido entre el campo y el diálogo (B5) | El campo pasa a `clave-confirmacion` | `AccesibilidadTest.ningunaPlantillaRepiteUnIdDelLayout` |
+| 6 | Login: un h2 antes del h1 (E1) | Párrafo con el mismo estilo | `AccesibilidadTest.ningunSubtituloApareceAntesDelTituloPrincipal` |
+| 7 | Emojis leídos en voz alta (E4): 26 en botones, títulos y avisos | `<span aria-hidden="true">` | `AccesibilidadTest.losEmojisDecorativosNoLosLeeElLector` |
+| 8 | Tabla apilada de entidades desbordada a 360 px (M2) | Tabla en bloque y valores que se parten | `AccesibilidadTest.lasTablasApiladasNoSeDesbordanEnElCelular` |
+| 9 | Ayudas "?" sin asociar al campo y sin cierre con Escape (B8) | `aria-describedby` y Escape | `AccesibilidadTest.lasAyudasEstanAsociadasAlCampoYSeCierranConEscape` |
+| 10 | Con movimiento reducido, el flujo quedaba en blanco al cambiar el tamaño (B2) | Se redibuja | `AccesibilidadTest.conMovimientoReducido…` |
+| 11 | A 360 px la tarjeta final se recortaba (M5) | La escena crece | `AccesibilidadTest.enPantallasAngostas…` |
+| 12 | Iframe de la sede oculta expuesto al lector (B7); chips de 40 px (E3) | `visibility: hidden`; 48 px | `AccesibilidadTest.laPortadaRespeta…` |
+| 13 | Fondos translúcidos anulados (E2); el cartel tapaba la etiqueta de Street View (E5) | Translúcidos (peor contraste 5,59:1); cartel a la derecha | `AccesibilidadTest.losPanelesDeLaPortada…` |
+| 14 | `AccesibilidadTest` no revisaba `portada.css` ni ids, emojis o autocomplete (E6) | 10 reglas nuevas | las de arriba |
+
+Verificado en vivo con Playwright a 360 y 1366 px. Sin cambios: los avisos de Permissions Policy de Street View (B6), porque darle el acelerómetro y el giroscopio a Google sólo para callarlos expone datos de quien visita; y el nombre de archivo truncado a 360 px (parte de B8), porque el botón nativo y el texto no entran en ese ancho.
+
 ## Auditoría en vivo (09/12/2026): bajas y mejoras de la API
 
 | # | Hallazgo | Corrección | Prueba |
