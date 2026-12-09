@@ -174,6 +174,18 @@ class DonacionesApiIntegracionTest {
         mvc.perform(get("/api/fotos/no-existe.jpg")).andExpect(status().isNotFound());
     }
 
+    /** Auditoría M-02: el OpenAPI sólo documentaba 200 y 201, sin las respuestas de error ni su esquema. */
+    @Test
+    void elOpenApiDocumentaLosErroresConProblemDetail() throws Exception {
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(jsonPath("$.components.schemas.ProblemDetail").exists())
+                .andExpect(jsonPath("$.paths['/api/donaciones'].post.responses['400'].content['application/problem+json']").exists())
+                .andExpect(jsonPath("$.paths['/api/donaciones'].post.responses['422'].content['application/problem+json'].schema['$ref']")
+                        .value("#/components/schemas/ProblemDetail"))
+                .andExpect(jsonPath("$.paths['/api/donaciones'].post.responses['409']").exists())
+                .andExpect(jsonPath("$.paths['/api/donaciones'].post.responses['201']").exists());
+    }
+
     /** Auditoría H-05: fotos e importaciones son multipart, pero el OpenAPI las publicaba como JSON (y así daban 500). */
     @Test
     void lasSubidasDeArchivosSeDeclaranMultipart() throws Exception {

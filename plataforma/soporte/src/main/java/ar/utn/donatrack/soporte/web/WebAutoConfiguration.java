@@ -35,6 +35,12 @@ public class WebAutoConfiguration {
         return Clock.system(ZoneId.of("America/Argentina/Buenos_Aires"));
     }
 
+    /** Las respuestas de error (Problem Details) en todas las operaciones del OpenAPI. */
+    @Bean
+    public ErroresEnOpenApi erroresEnOpenApi() {
+        return new ErroresEnOpenApi();
+    }
+
     @Bean
     @ConditionalOnMissingBean
     public OpenAPI openApi(@Value("${spring.application.name:donatrack}") String nombre) {
