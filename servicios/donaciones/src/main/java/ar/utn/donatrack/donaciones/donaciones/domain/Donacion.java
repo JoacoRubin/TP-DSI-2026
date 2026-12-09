@@ -150,8 +150,9 @@ public class Donacion {
         return bienes.stream().mapToInt(Bien::cantidad).sum();
     }
 
+    /** Sólo una carga errónea: sigue en depósito y su único movimiento es el ingreso (nunca se asignó). */
     public boolean puedeEliminarse() {
-        return estado == EstadoDonacion.EN_DEPOSITO;
+        return estado == EstadoDonacion.EN_DEPOSITO && historial.size() <= 1;
     }
 
     public boolean tieneVencimientoAnteriorA(LocalDate fecha) {

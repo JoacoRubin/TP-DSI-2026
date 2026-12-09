@@ -111,4 +111,15 @@ class DonacionEstadosTest {
         d.asignarA(UUID.randomUUID(), UUID.randomUUID(), "admin", AHORA);
         assertThat(d.puedeEliminarse()).isFalse();
     }
+
+    /** Auditoría B-10: asignada y devuelta al depósito se podía borrar, contra "una donación con historia no se borra". */
+    @Test
+    void unaDonacionQueYaTuvoMovimientosNoSeBorraAunqueHayaVueltoAlDeposito() {
+        Donacion d = nueva();
+        d.asignarA(UUID.randomUUID(), UUID.randomUUID(), "admin", AHORA);
+        d.devolverADeposito("admin", "la entidad la rechazó", AHORA);
+
+        assertThat(d.estado()).isEqualTo(EstadoDonacion.EN_DEPOSITO);
+        assertThat(d.puedeEliminarse()).isFalse();
+    }
 }

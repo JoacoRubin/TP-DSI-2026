@@ -30,7 +30,8 @@ public class EliminarDonacion {
     public void ejecutar(UUID id) {
         Donacion d = donaciones.buscar(id).orElseThrow(() -> new RecursoNoEncontradoException("Donación", id));
         if (!d.puedeEliminarse()) {
-            throw new ReglaDeNegocioException("Sólo pueden eliminarse donaciones que siguen 'En depósito' sin asignar");
+            throw new ReglaDeNegocioException("Sólo pueden eliminarse donaciones que nunca salieron del depósito: ésta ya "
+                    + "tuvo movimientos y queda registrada en su historial");
         }
         resultados.eliminarDeDonacion(id);
         donaciones.eliminar(id);
