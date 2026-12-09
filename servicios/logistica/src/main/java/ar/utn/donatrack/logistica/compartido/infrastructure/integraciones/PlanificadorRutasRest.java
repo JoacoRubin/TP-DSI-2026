@@ -1,34 +1,13 @@
 package ar.utn.donatrack.logistica.compartido.infrastructure.integraciones;
 
 import io.micrometer.observation.ObservationRegistry;
-import ar.utn.donatrack.contratos.Colas;
-import ar.utn.donatrack.contratos.eventos.EventosLogistica;
-import ar.utn.donatrack.logistica.compartido.application.PublicadorEventos;
 import ar.utn.donatrack.logistica.rutas.application.PlanificadorRutas;
-import ar.utn.donatrack.soporte.mensajeria.PublicadorMensajes;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
-import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
-
-@Component
-class PublicadorEventosPorCola implements PublicadorEventos {
-
-    private final PublicadorMensajes publicador;
-
-    PublicadorEventosPorCola(PublicadorMensajes publicador) {
-        this.publicador = publicador;
-    }
-
-    public void publicar(EventosLogistica.EntregaPlanificada e) { publicador.publicar(Colas.DONACIONES_DESDE_LOGISTICA, e); }
-    public void publicar(EventosLogistica.RutaIniciada e) { publicador.publicar(Colas.DONACIONES_DESDE_LOGISTICA, e); }
-    public void publicar(EventosLogistica.EntregaRealizada e) { publicador.publicar(Colas.DONACIONES_DESDE_LOGISTICA, e); }
-    public void publicar(EventosLogistica.EntregaNoSatisfactoria e) { publicador.publicar(Colas.DONACIONES_DESDE_LOGISTICA, e); }
-    public void publicar(EventosLogistica.EntregaReprogramada e) { publicador.publicar(Colas.DONACIONES_DESDE_LOGISTICA, e); }
-}
 
 /**
  * Contrato con el proveedor externo: POST del lote + URL de callback y un token secreto que el
