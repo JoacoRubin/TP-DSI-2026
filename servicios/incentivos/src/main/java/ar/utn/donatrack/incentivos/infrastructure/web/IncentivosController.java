@@ -1,5 +1,7 @@
 package ar.utn.donatrack.incentivos.infrastructure.web;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.Valid;
 import ar.utn.donatrack.contratos.errores.OperacionNoPermitidaException;
 import ar.utn.donatrack.incentivos.actividad.domain.HistorialDonante;
 import ar.utn.donatrack.incentivos.misiones.application.ActualizarPreferencias;
@@ -69,7 +71,8 @@ class IncentivosController {
                          List<PeriodoVista> evolucion, Integer posicionRanking, String categoria, int insignias) {
     }
 
-    record PreferenciasRequest(boolean insigniasVisibles) {
+    // Boolean y obligatorio: con boolean, un {} valía false y ocultaba las insignias sin que nadie lo pidiera.
+    record PreferenciasRequest(@NotNull Boolean insigniasVisibles) {
     }
 
     record PerfilPublicoVista(UUID donanteId, String nombre, String categoria, List<InsigniaVista> insignias) {
@@ -119,7 +122,7 @@ class IncentivosController {
 
     @PatchMapping("/api/donantes/{id}/preferencias")
     @Transactional
-    PanelVista preferencias(@PathVariable UUID id, @RequestBody PreferenciasRequest req, Authentication auth) {
+    PanelVista preferencias(@PathVariable UUID id, @Valid @RequestBody PreferenciasRequest req, Authentication auth) {
         exigirPropioOAdmin(id, auth);
         preferencias.ejecutar(id, req.insigniasVisibles());
         return panel(id, auth);
