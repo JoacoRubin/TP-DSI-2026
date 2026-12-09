@@ -179,6 +179,17 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 3 | Si el callback del planificador no llegaba, las entregas quedaban en planificación para siempre | Al planificar, las solicitudes con más de 2 min sin respuesta vencen y sus entregas se replanifican; la respuesta tardía se ignora | `CasosDeUsoLogisticaTest.unaSolicitudSinRespuestaVenceYSusEntregasSeVuelvenAPlanificar`, `…mientrasElPlanificadorEstaEnPlazoNoSeReenvia` |
 | 4 | Las donaciones eliminadas seguían sumando en las métricas del donante | Evento `DonacionEliminada` por el outbox; Incentivos borra la actividad. Las insignias ya otorgadas (y el ranking) se conservan | `EliminarDonacionTest`, `ProcesarDonacionRegistradaTest.unaDonacionEliminadaDejaDeContar`, `TiposMensajeTest` |
 
+## Auditoría en vivo (08/12/2026): accesibilidad
+
+| # | Hallazgo (WCAG) | Corrección | Prueba |
+|---|---|---|---|
+| 1 | **Crítico.** La ubicación de la entidad sólo se marcaba con el mouse y es obligatoria: sin mouse no había registro (2.1.1) | Mira en el centro del mapa; se mueve con las flechas y se marca con Enter o con "Marcar el centro del mapa" | `AccesibilidadTest.laUbicacionEnElMapaSePuedeMarcarConTeclado` |
+| 2 | Los errores de formulario no marcaban campos, mostraban claves internas y dejaban el foco en el body (3.3.1, 3.3.3, 4.1.3) | Mensaje con el nombre que ve el usuario; cada campo con `aria-invalid` y su mensaje por `aria-describedby`; foco en el primero | `ErrorApiTest` (3), `AvisosTest` (2), `AccesibilidadTest.losErroresDeUnFormularioSeMarcanEnCadaCampo` |
+| 3 | El "Volver" de las páginas de error (`javascript:`) lo bloqueaba la CSP | Botón con listener en `donatrack.js` | `AccesibilidadTest.ningunEnlaceEjecutaJavaScriptDesdeElHref` |
+| 4 | A 740×360 el menú de admin dejaba "Salir" fuera de alcance (1.4.10) | Panel con alto máximo y scroll propio | `AccesibilidadTest.elMenuDesplegadoSeDesplazaSiNoEntraEnLaPantalla` |
+| 5 | `/admin/importaciones` desbordaba a 360 px (1.4.10) | Columnas `minmax(0, …)` | `AccesibilidadTest.lasColumnasDeLaGrillaNoSeEstiranPorSuContenido` |
+| 6 | Simulador de la portada: radios sin flechas, región viva que no se anunciaba, foco perdido o fuera de pantalla, bajada a 4.24:1 (4.1.2, 4.1.3, 2.4.7, 1.4.3) | Radiogroup con tabindex itinerante, foco al título de la tarjeta, `aria-disabled`, texto pleno | `AccesibilidadTest.losRadiosDelSimulador…`, `…ningunaRegionVivaArrancaOculta`, `…elFocoDelSimulador…`, `…laBajadaDelHeroe…` |
+
 ## Prueba en Windows 11 + PowerShell 5.1 y tests nuevos (05/12/2026)
 
 | # | Hallazgo | Corrección | Prueba |
