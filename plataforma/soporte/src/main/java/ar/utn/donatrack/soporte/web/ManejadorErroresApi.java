@@ -97,6 +97,11 @@ public class ManejadorErroresApi extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException e, HttpHeaders headers,
                                                                   HttpStatusCode estado, WebRequest pedido) {
+        // Una regla que valida en el constructor (records de valor) llega envuelta por Jackson: sigue siendo un 422.
+        Throwable causa = e.getMostSpecificCause();
+        if (causa instanceof ReglaDeNegocioException regla) {
+            return ResponseEntity.unprocessableEntity().body(reglaDeNegocio(regla));
+        }
         if (e.getCause() instanceof JsonMappingException m && !m.getPath().isEmpty()) {
             String campo = m.getPath().stream()
                     .map(r -> r.getFieldName() != null ? r.getFieldName() : "[" + r.getIndex() + "]")

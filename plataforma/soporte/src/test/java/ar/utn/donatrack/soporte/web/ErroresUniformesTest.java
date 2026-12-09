@@ -39,11 +39,25 @@ class ErroresUniformesTest {
     record Pedido(@NotNull String nombre, Deposito deposito, Integer cantidad) {
     }
 
+    /** Valida en el constructor, como PesosSemanticos: Jackson envuelve la excepción al deserializar. */
+    record Porcentaje(double valor) {
+        Porcentaje {
+            if (valor > 1) {
+                throw new ar.utn.donatrack.contratos.errores.ReglaDeNegocioException("El porcentaje no puede superar 100%");
+            }
+        }
+    }
+
     @RestController
     static class ControladorDePrueba {
         @PostMapping("/pedidos")
         String crear(@Valid @RequestBody Pedido p) {
             return p.nombre();
+        }
+
+        @PostMapping("/porcentajes")
+        double porcentaje(@RequestBody Porcentaje p) {
+            return p.valor();
         }
 
         @PostMapping("/lotes")
@@ -88,6 +102,14 @@ class ErroresUniformesTest {
         mvc.perform(post("/pedidos").contentType(MediaType.APPLICATION_JSON).content("{\"nombre\":\"x\",\"cantidad\":\"diez\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errores.cantidad").exists());
+    }
+
+    /** Auditoría H-11: la regla quedaba envuelta por Jackson y salía un 400 genérico sin su mensaje. */
+    @Test
+    void unaReglaDeNegocioAlArmarElCuerpoSigueSiendoUn422ConSuMensaje() throws Exception {
+        mvc.perform(post("/porcentajes").contentType(MediaType.APPLICATION_JSON).content("{\"valor\":2}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("El porcentaje no puede superar 100%"));
     }
 
     @Test

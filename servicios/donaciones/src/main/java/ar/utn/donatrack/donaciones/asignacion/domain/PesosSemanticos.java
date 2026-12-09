@@ -9,7 +9,7 @@ public record PesosSemanticos(double textual, double volumen, double tipo) {
 
     public PesosSemanticos {
         for (double w : new double[]{textual, volumen, tipo}) {
-            if (w < 0 || w > 1) {
+            if (!(w >= 0 && w <= 1)) { // escrito así para que NaN también falle (toda comparación con NaN es false)
                 throw new ReglaDeNegocioException("Cada peso debe estar entre 0 y 1");
             }
         }
