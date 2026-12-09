@@ -104,7 +104,7 @@ public final class DatosDemo {
     public static final List<DonanteDemo> DONANTES = List.of(
             humano(DONANTE_ANA, DONANTE_ANA_EMAIL, "Ana", "Pérez", "30123456", 34, "FEMENINO", "+54 11 5555-5555",
                     "Medrano", "951", "CABA", "C1179AAQ", -34.5986, -58.4202, 120, true),
-            juridico(DONANTE_ARCOS, DONANTE_ARCOS_EMAIL, "Arcos Plateados S.A.", "EMPRESA", "Gastronomía", "30-71234567-8",
+            juridico(DONANTE_ARCOS, DONANTE_ARCOS_EMAIL, "Arcos Plateados S.A.", "EMPRESA", "Gastronomía", "30-71234567-1",
                     "Laura Gómez", "+54 11 4444-4444", "Av. Corrientes", "3200", "CABA", "C1193AAF", -34.6045, -58.4108, 60),
             humano(DONANTE_MARTIN, "martin@donatrack.org", "Martín", "Gómez", "28456123", 41, "MASCULINO",
                     "+54 11 4123-9876", "Av. Cabildo", "2150", "CABA", "C1428AAP", -34.5627, -58.4565, 200, true),
@@ -119,10 +119,10 @@ public final class DatosDemo {
             humano(DONANTE_CAMILA, "camila@donatrack.org", "Camila", "Benítez", "40111222", 21, "NO_BINARIO",
                     "+54 11 4890-9900", "Av. Maipú", "1800", "Vicente López", "B1638", -34.5250, -58.4800, 140, true),
             juridico(DONANTE_MANOS_UNIDAS, "manosunidas@donatrack.org", "Fundación Manos Unidas", "ONG", "Asistencia social",
-                    "30-70999888-1", "Pablo Ruiz", "+54 11 4300-1200", "Defensa", "1200", "CABA", "C1143AAH",
+                    "30-70999888-5", "Pablo Ruiz", "+54 11 4300-1200", "Defensa", "1200", "CABA", "C1143AAH",
                     -34.6240, -58.3710, 210),
             juridico(DONANTE_LA_ESTRELLA, "laestrella@donatrack.org", "Supermercados La Estrella S.R.L.", "EMPRESA",
-                    "Comercio minorista", "30-71555444-2", "Sofía Medina", "+54 11 4700-3400", "Av. Triunvirato",
+                    "Comercio minorista", "30-71555444-1", "Sofía Medina", "+54 11 4700-3400", "Av. Triunvirato",
                     "4300", "CABA", "C1431FBF", -34.5770, -58.4830, 180));
 
     /** Una entidad beneficiaria demo (mismos ids en Donaciones, Logística y Autenticación). */

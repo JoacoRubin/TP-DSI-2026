@@ -152,7 +152,7 @@ class SembradorDatosDemo implements ApplicationRunner {
             return p;
         }
         return PersonaJuridica.registrar(d.id(), d.nombre(), TipoPersonaJuridica.valueOf(d.tipoJuridica()), d.rubro(),
-                new Documento(TipoDocumento.CUIT, d.documento()), direccion,
+                Documento.ingresado(TipoDocumento.CUIT, d.documento()), direccion,
                 new MediosContacto(d.email(), d.telefono(), null, MedioNotificacion.EMAIL),
                 List.of(new Representante(d.representante(), d.email())), alta);
     }

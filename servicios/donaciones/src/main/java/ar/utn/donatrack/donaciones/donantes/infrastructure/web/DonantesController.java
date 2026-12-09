@@ -86,7 +86,7 @@ class DonantesController {
         }
 
         private RegistrarPersonaHumana.Comando aComando(String claveEfectiva, boolean aceptaDifusion) {
-            return new RegistrarPersonaHumana.Comando(nombre, apellido, edad, new Documento(tipoDocumento, numeroDocumento),
+            return new RegistrarPersonaHumana.Comando(nombre, apellido, edad, Documento.ingresado(tipoDocumento, numeroDocumento),
                     genero, direccion.aDominio(), contacto.aDominio(), claveEfectiva, aceptaDifusion);
         }
     }
@@ -98,7 +98,7 @@ class DonantesController {
                                   @NotBlank @Size(max = 255) String cuit, @Valid DireccionDto direccion, @Valid @NotNull ContactoDto contacto,
                                   List<@NotNull @Valid RepresentanteDto> representantes, String clave) {
         RegistrarPersonaJuridica.Comando aComando(String claveEfectiva) {
-            return new RegistrarPersonaJuridica.Comando(razonSocial, tipo, rubro, new Documento(TipoDocumento.CUIT, cuit),
+            return new RegistrarPersonaJuridica.Comando(razonSocial, tipo, rubro, Documento.ingresado(TipoDocumento.CUIT, cuit),
                     direccion == null ? null : direccion.aDominio(), contacto.aDominio(),
                     representantes == null ? List.of() : representantes.stream().map(r -> new Representante(r.nombre(), r.email())).toList(),
                     claveEfectiva);

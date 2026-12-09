@@ -55,7 +55,7 @@ class ProcesarImportacionTest {
         Importacion r = importar(List.of(
                 "TipoPersona,TipoDoc,Documento,Nombre/Razón Social,Email,Teléfono",
                 "HUMANA,DNI,12345678,Ana Pérez,ana@mail.com,+54 11 5555-5555",
-                "JURIDICA,CUIT,30-12345678-9,Arcos Plateados S.A.,contacto@empresa.com,+54 11 4444-4444"));
+                "JURIDICA,CUIT,30-12345678-1,Arcos Plateados S.A.,contacto@empresa.com,+54 11 4444-4444"));
 
         assertThat(r.estado()).isEqualTo(Importacion.Estado.FINALIZADA);
         assertThat(r.creados()).isEqualTo(2);
@@ -86,11 +86,12 @@ class ProcesarImportacionTest {
                 "HUMANA,DNI,12345678,Ana Pérez,ana@mail.com,",
                 "HUMANA,DNI,12345678,Sin Email,,",
                 "HUMANA,CUIT,1,Doc Malo,doc@mail.com,",
-                "JURIDICA,CUIT,30-12345678-9,Org,org@mail.com,"));
+                "JURIDICA,CUIT,30-12345678-1,Org,org@mail.com,",
+                "JURIDICA,CUIT,30-12345678-9,Dígito Malo,dm@mail.com,")); // auditoría B-11: el verificador es 1
 
         assertThat(r.creados()).isEqualTo(2);
-        assertThat(r.conError()).isEqualTo(2);
-        assertThat(r.errores()).extracting(Importacion.ErrorFila::linea).containsExactlyInAnyOrder(3, 4);
+        assertThat(r.conError()).isEqualTo(3);
+        assertThat(r.errores()).extracting(Importacion.ErrorFila::linea).containsExactlyInAnyOrder(3, 4, 6);
     }
 
     @Test

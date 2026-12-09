@@ -147,7 +147,7 @@ public class ProcesarImportacion {
             Map<String, Donante> porEmailGuardado = new LinkedHashMap<>();
             for (FilaDonante f : porEmail.values()) {
                 try {
-                    Documento doc = new Documento(f.tipoDocumento(), f.documento());
+                    Documento doc = Documento.ingresado(f.tipoDocumento(), f.documento());
                     UUID propio = existentes.containsKey(f.email()) ? existentes.get(f.email()).id() : null;
                     UUID dueno = duenoDelDocumento.get(doc);
                     if (dueno != null && !dueno.equals(propio)) {
@@ -205,7 +205,7 @@ public class ProcesarImportacion {
     }
 
     private Donante crear(FilaDonante f) {
-        Documento doc = new Documento(f.tipoDocumento(), f.documento());
+        Documento doc = Documento.ingresado(f.tipoDocumento(), f.documento());
         MediosContacto contacto = new MediosContacto(f.email(), f.telefono(), null, null);
         return f.tipo() == TipoDonante.HUMANA
                 ? PersonaHumana.importada(UUID.randomUUID(), f.nombreDePila(), f.apellido(), doc, contacto, reloj.instant())
@@ -217,7 +217,7 @@ public class ProcesarImportacion {
             throw new ReglaDeNegocioException("Línea " + f.numeroLinea() + ": el email ya pertenece a una persona "
                     + existente.tipo().name().toLowerCase());
         }
-        Documento doc = new Documento(f.tipoDocumento(), f.documento());
+        Documento doc = Documento.ingresado(f.tipoDocumento(), f.documento());
         MediosContacto actual = existente.contacto();
         existente.actualizarContacto(new MediosContacto(actual.email(),
                 f.telefono() != null ? f.telefono() : actual.telefono(), actual.whatsapp(), actual.preferido()));
