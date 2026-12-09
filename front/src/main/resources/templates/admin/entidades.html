@@ -13,7 +13,8 @@
             <input id="texto" name="texto" th:value="${texto}" placeholder="Buscar por nombre…" style="max-width:420px">
             <button class="boton" type="submit">Buscar</button>
         </form>
-        <div class="tabla-envoltura mt-4">
+        <p class="vacio mt-4" th:if="${#lists.isEmpty(entidades)}">No encontramos entidades.</p>
+        <div class="tabla-envoltura mt-4" th:unless="${#lists.isEmpty(entidades)}">
             <table class="apilable">
                 <thead><tr><th>Entidad</th><th>Dirección</th><th>Contacto</th><th>Alta</th></tr></thead>
                 <tbody>

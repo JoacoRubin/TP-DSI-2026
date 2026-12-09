@@ -17,7 +17,8 @@
             <button class="boton" type="submit">Buscar</button>
         </form>
         <p class="suave mt-4" th:text="${@fmt.cantidad(resultado.total, 'donante', 'donantes')}"></p>
-        <div class="tabla-envoltura">
+        <p class="vacio" th:if="${#lists.isEmpty(resultado.elementos)}">No encontramos donantes.</p>
+        <div class="tabla-envoltura" th:unless="${#lists.isEmpty(resultado.elementos)}">
             <table class="apilable">
                 <thead><tr><th>Nombre</th><th>Tipo</th><th>Documento</th><th>Email</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr></thead>
                 <tbody>
