@@ -207,6 +207,18 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 11 | `PATCH` con `{}` que borraba o cambiaba datos; `PUT` de camión que lo reactivaba | Lo que no viene no cambia; patente inmutable | `ActualizarDonacionTest` (2), `PreferenciasRequestTest`, `CasosDeUsoLogisticaTest.actualizarUnCamion…` |
 | 12 | Códigos equivocados: asignación sin `@Valid`, estado automático como 400, página negativa, foto inexistente como 422 | `@Valid`, 422, página acotada, 404 | `DonacionesApiIntegracionTest` (4 tests) |
 
+## Auditoría en vivo (09/12/2026): resiliencia y operación
+
+| # | Hallazgo | Corrección | Prueba |
+|---|---|---|---|
+| 1 | El freno anti-bucle del vigilante era inalcanzable con las gracias reales (H4) | Ventana por componente de al menos 5 × (gracia + 3 chequeos) | `scripts/pruebas/probar-vigilante.sh` (sandbox: abandona tras 5 relanzamientos) |
+| 2 | Al iniciarse, el vigilante no miraba nada durante 2-4 min (H13) | Sin gracia para lo que ya responde | `probar-vigilante.sh` (caída a los 8 s detectada) |
+| 3 | El outbox daba por perdido un mensaje tras ~66 min de caída (H5) y tardaba hasta 5 min en reaccionar cuando volvía el broker (H14) | Reintentos técnicos sin tope, espera máxima de 30 s | `BackoffOutboxTest.unaCaidaLarga…` (Donaciones e Incentivos), `OutboxLogisticaTest.unaCaidaLargaDelBroker…` |
+| 4 | Con el broker caído todo seguía "sano" y la DLQ no se veía (H15) | `donatrack_outbox_mensajes{estado}`, `donatrack_broker_dlq_mensajes` y tres alertas | `MetricasOutboxTest` (×3), `ProfundidadDlqTest` (2) |
+| 5 | `/actuator/prometheus` publicaba la ruta del proyecto con el usuario de Windows (B-16) | Sin etiqueta `path` en las métricas de disco | `MetricasSinRutasTest` (3) |
+| 6 | A 360 px `/admin/logistica` medía 524 px por un `style` inline de dos columnas (hallado al verificar en vivo) | Columnas en el CSS | `AccesibilidadTest.ningunaPlantillaPisaLasColumnas…` |
+| 7 | Con dos sedes, el listado y el CSV de donaciones no decían dónde estaba cada una | Columna Depósito | `DepositosEnAdminTest.elListadoDeDonaciones…`, `ExportacionDonacionesTest` |
+
 ## Prueba en Windows 11 + PowerShell 5.1 y tests nuevos (05/12/2026)
 
 | # | Hallazgo | Corrección | Prueba |

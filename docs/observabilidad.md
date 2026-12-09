@@ -56,15 +56,22 @@ desde una traza, "Logs for this span" vuelve a los logs de esa misma request.
 ## 2. Monitoreo proactivo y reinicio automático
 
 **Detectar** (Prometheus, `alertas.yml`): `ServicioCaido` (sin respuesta 30 s), `TasaDeErrores5xxAlta`
-(> 5%), `LatenciaP95Alta` (> 2 s), `MemoriaHeapAlta` (> 90%), `RateLimitingActivo`.
+(> 5%), `LatenciaP95Alta` (> 2 s), `MemoriaHeapAlta` (> 90%), `RateLimitingActivo`, y desde la auditoría
+de resiliencia (09/12/2026): `OutboxAtrasado` (mensajes sin poder salir hace más de 2 min: el broker o el destino
+no reciben, aunque los servicios sigan sanos), `OutboxConRechazados` y `MensajesEnDlq` (el broker ahora se
+consulta en `:8161/actuator/prometheus`). Las métricas de disco no llevan la ruta del proyecto: el endpoint es público.
 
 **Actuar** (`scripts/vigilante.ps1` / `.sh`, lo lanza `iniciar` salvo `-SinVigilante` / `--sin-vigilante`):
 
 * Cada 15 s: ¿vive el proceso? ¿`/actuator/health` responde 200?
 * Reinicia si el proceso murió o tras 3 health checks fallidos seguidos.
-* Gracia tras (re)iniciar: no evalúa hasta pasado el tiempo de arranque del componente.
-* **Freno anti-bucle**: 5 reinicios en 10 min → deja de reiniciar ese componente y registra ERROR
-  (un error de configuración no se arregla reiniciando; ocultarlo sería peor).
+* Gracia tras (re)iniciar: no evalúa hasta pasado el tiempo de arranque del componente. Lo que ya
+  responde cuando arranca el vigilante no tiene gracia: se vigila desde el primer ciclo.
+* **Freno anti-bucle**: 5 reinicios en la ventana → deja de reiniciar ese componente y registra ERROR
+  (un error de configuración no se arregla reiniciando; ocultarlo sería peor). La ventana es de 10 min o
+  más: al menos 5 × (gracia + 3 chequeos). Con gracias de 120-240 s, una ventana fija de 10 min nunca juntaba
+  5 reinicios y un servicio roto se relanzaba para siempre (auditoría H4). Prueba en sandbox, sin tocar
+  DonaTrack: `./scripts/pruebas/probar-vigilante.sh`.
 * Cada evento queda en `logs/vigilante.json` → visible en Grafana. El log del proceso caído se
   conserva en `logs/<componente>.anterior.log`.
 
