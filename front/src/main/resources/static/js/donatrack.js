@@ -90,7 +90,24 @@
     }));
 
     // Confirmaciones con <dialog> accesible (en lugar de window.confirm)
-    // Ayudas emergentes (.tip): Escape las cierra sin mover el foco; vuelven al salir del ícono (WCAG 1.4.13).
+    // En el celular el texto nativo del input de archivo no entra ("Si…os"): se muestra el nombre completo debajo.
+  // Por delegación, así también anda con los campos que se agregan después (bienes de una donación).
+  document.addEventListener('change', e => {
+    const input = e.target;
+    if (!input.matches || !input.matches('input[type=file]')) return;
+    let texto = input.nextElementSibling;
+    if (!texto || !texto.classList.contains('archivo-elegido')) {
+      texto = document.createElement('span');
+      texto.className = 'archivo-elegido';
+      texto.setAttribute('aria-hidden', 'true'); // el lector ya anuncia el archivo elegido en el propio input
+      input.after(texto);
+    }
+    const nombres = [...input.files].map(f => f.name);
+    texto.textContent = nombres.length === 0 ? 'Ningún archivo elegido'
+        : nombres.length === 1 ? nombres[0] : nombres.length + ' archivos: ' + nombres.join(', ');
+  });
+
+  // Ayudas emergentes (.tip): Escape las cierra sin mover el foco; vuelven al salir del ícono (WCAG 1.4.13).
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') document.querySelectorAll('.tip').forEach(t => t.classList.add('cerrado'));
   });

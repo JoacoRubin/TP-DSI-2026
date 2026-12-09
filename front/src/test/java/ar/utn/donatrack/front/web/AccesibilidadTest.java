@@ -636,4 +636,15 @@ class AccesibilidadTest {
         assertThat(regla(portada, ".cartel-sede")).as("E5: la etiqueta de Street View va arriba a la izquierda")
                 .contains("right:").doesNotContain("left:");
     }
+
+    /** B8: a 360 px el botón nativo y "Sin archivos seleccionados" no entran y el texto quedaba "Si…os". */
+    @Test
+    void enElCelularElNombreDelArchivoSeMuestraCompletoDebajoDelBoton() throws IOException {
+        String movil = media(css, "(max-width: 700px)");
+        assertThat(regla(movil, "input[type=file]")).as("el texto nativo truncado no se muestra").contains("color: transparent");
+        assertThat(regla(movil, ".archivo-elegido")).contains("display: block").contains("overflow-wrap: anywhere");
+        assertThat(regla(css, ".archivo-elegido")).as("en escritorio alcanza el texto nativo").contains("display: none");
+        assertThat(Files.readString(Path.of("src/main/resources/static/js/donatrack.js"), StandardCharsets.UTF_8))
+                .contains("archivo-elegido").contains("input[type=file]");
+    }
 }
