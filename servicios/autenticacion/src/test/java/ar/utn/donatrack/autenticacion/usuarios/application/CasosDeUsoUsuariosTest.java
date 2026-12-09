@@ -228,4 +228,13 @@ class CasosDeUsoUsuariosTest {
             return porEmail.containsKey(email);
         }
     }
+
+    /** Auditoría B-17: credenciales de cliente inválidas respondían "Email o contraseña incorrectos". */
+    @Test
+    void unServicioConCredencialesInvalidasRecibeUnMensajeDeCliente() {
+        EmitirTokenServicio servicio = new EmitirTokenServicio(java.util.Map.of("logistica", "secreto"), emisor);
+
+        assertThatThrownBy(() -> servicio.ejecutar("x", "y")).isInstanceOf(CredencialesInvalidasException.class)
+                .hasMessageContaining("clientId").hasMessageNotContaining("Email");
+    }
 }

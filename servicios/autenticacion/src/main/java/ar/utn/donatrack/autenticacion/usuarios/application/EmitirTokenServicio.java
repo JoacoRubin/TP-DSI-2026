@@ -19,7 +19,7 @@ public class EmitirTokenServicio {
         String esperado = clientId == null ? null : clientesRegistrados.get(clientId);
         if (esperado == null || clientSecret == null
                 || !MessageDigest.isEqual(esperado.getBytes(StandardCharsets.UTF_8), clientSecret.getBytes(StandardCharsets.UTF_8))) {
-            throw new CredencialesInvalidasException();
+            throw new CredencialesInvalidasException("clientId o clientSecret incorrectos");
         }
         return emisor.paraServicio(clientId);
     }
