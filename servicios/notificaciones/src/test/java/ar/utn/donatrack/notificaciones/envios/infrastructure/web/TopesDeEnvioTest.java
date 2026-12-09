@@ -14,7 +14,7 @@ class TopesDeEnvioTest {
         var envio = new NotificacionesController.EnvioRequest(largo, "ana@donatrack.org", largo, largo, null, largo, largo);
 
         var campos = Validation.buildDefaultValidatorFactory().getValidator().validate(envio).stream()
-                .map(v -> v.getPropertyPath().toString()).toList();
+                .map(v -> v.getPropertyPath().toString()).distinct().toList();
 
         assertThat(campos).containsExactlyInAnyOrder("nombre", "telefono", "whatsapp", "asunto", "mensaje");
     }

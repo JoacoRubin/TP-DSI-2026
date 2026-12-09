@@ -10,6 +10,8 @@ import ar.utn.donatrack.soporte.seguridad.Claims;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -42,9 +44,21 @@ class NotificacionesController {
     /** Componente notificador (Entrega 1): destinatario + mensaje + medio → envío. */
     // Topes = largo de cada columna: sin ellos, la base rechazaba el dato y salía un 409 engañoso.
     record EnvioRequest(@NotBlank @Size(max = 255) String nombre, @NotBlank @Email @Size(max = 254) String email,
-                        @Size(max = 255) String telefono, @Size(max = 255) String whatsapp,
+                        @Size(max = 255) @Pattern(regexp = NUMERO, message = MENSAJE_NUMERO) String telefono,
+                        @Size(max = 255) @Pattern(regexp = NUMERO, message = MENSAJE_NUMERO) String whatsapp,
                         MedioNotificacion medio, @Size(max = 255) String asunto, @NotBlank @Size(max = 4000) String mensaje) {
+
+        /** Pedir SMS o WhatsApp sin ese número antes caía a email sin avisar. */
+        @AssertTrue(message = "Para enviar por SMS hace falta el teléfono y por WhatsApp, el número de WhatsApp")
+        boolean isNumeroParaElMedio() {
+            return medio == MedioNotificacion.SMS ? telefono != null && !telefono.isBlank()
+                    : medio != MedioNotificacion.WHATSAPP || whatsapp != null && !whatsapp.isBlank();
+        }
     }
+
+    /** Dígitos con separadores habituales y + inicial opcional: "+54 11 4300-1200". */
+    static final String NUMERO = "\\+?[0-9][0-9 ()\\-]{5,24}";
+    static final String MENSAJE_NUMERO = "debe ser un número de teléfono, por ejemplo +54 11 4300-1200";
 
     record NotificacionVista(UUID id, String asunto, String mensaje, String tipo, String medio, String estado,
                              Instant creadaEn, boolean leida) {
