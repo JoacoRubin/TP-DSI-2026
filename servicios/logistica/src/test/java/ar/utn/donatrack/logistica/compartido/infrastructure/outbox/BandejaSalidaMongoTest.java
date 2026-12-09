@@ -1,9 +1,12 @@
 package ar.utn.donatrack.logistica.compartido.infrastructure.outbox;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.data.mongo.DataMongoTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Query;
 
 import java.time.Instant;
 
@@ -16,6 +19,13 @@ class BandejaSalidaMongoTest {
 
     @Autowired
     BandejaSalidaMongo bandeja;
+    @Autowired
+    MongoTemplate mongo;
+
+    @BeforeEach
+    void limpiar() {
+        mongo.remove(new Query(), BandejaSalidaMongo.COLECCION); // el directorio de Mongo del test persiste entre corridas
+    }
 
     private final Instant ahora = Instant.parse("2026-12-09T12:00:00Z");
 
