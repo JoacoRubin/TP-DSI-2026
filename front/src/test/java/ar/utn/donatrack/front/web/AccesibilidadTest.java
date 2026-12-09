@@ -619,4 +619,12 @@ class AccesibilidadTest {
         assertThat(regla(angosta, ".te-esperamos")).as("M5: en el flujo, no centrada en absoluto")
                 .contains("position: relative").contains("transform: none");
     }
+
+    @Test
+    void laPortadaRespetaElAreaTactilYNoExponeLaSedeOculta() {
+        String portada = hoja("portada.css");
+        assertThat(regla(portada, ".chip-cat")).as("E3: chips de 48 px").contains("min-height: var(--tactil)");
+        assertThat(regla(portada, ".vista-sede")).as("B7: la sede no elegida sale del árbol de accesibilidad").contains("visibility: hidden");
+        assertThat(regla(portada, ".vista-sede.activa")).contains("visibility: visible");
+    }
 }

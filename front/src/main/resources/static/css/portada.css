@@ -46,7 +46,7 @@
 .simulador-opciones fieldset { border: 0; padding: 0; margin: 0; }
 .simulador-opciones legend { font-weight: 600; margin-bottom: var(--e-2); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--e-2); }
-.chip-cat { min-height: 40px; padding: 0 var(--e-3); border-radius: var(--r-pildora); border: 2px solid var(--c-borde-suave);
+.chip-cat { min-height: var(--tactil); padding: 0 var(--e-3); border-radius: var(--r-pildora); border: 2px solid var(--c-borde-suave);
   background: var(--c-superficie); color: var(--c-texto); font: inherit; font-size: var(--f-chica); font-weight: 600; cursor: pointer;
   display: inline-flex; align-items: center; gap: var(--e-2); }
 .chip-cat::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--color, var(--c-acento)); }
@@ -62,9 +62,9 @@
 /* ---------- escena con la vista de la sede ---------- */
 .escena { position: relative; min-height: 380px; overflow: hidden; background: #c9d3de; --destino: 47%; }
 .escena[data-sede="MOZART"] { --destino: 34%; }
-.vista-sede { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .8s;
-  pointer-events: none; transform: scale(1.2); }
-.vista-sede.activa { opacity: 1; }
+.vista-sede { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .8s, visibility .8s;
+  pointer-events: none; transform: scale(1.2); visibility: hidden; } /* visibility: el lector tampoco la encuentra */
+.vista-sede.activa { opacity: 1; visibility: visible; }
 .velo { position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgb(28 36 48 / 0) 35%, rgb(28 36 48 / .35) 70%, rgb(28 36 48 / .55)); }
 .cartel-sede { position: absolute; left: var(--e-4); top: var(--e-4); z-index: 2; display: flex; flex-direction: column; gap: 2px;
