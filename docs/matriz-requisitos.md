@@ -80,7 +80,7 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 4 | Rate limiting | `front/limites` (Bucket4j: autenticación 10/min, GPS 60/min, general 300/min) | `LimiteSolicitudesTest`, `LimiteSolicitudesIntegracionTest.elLoginRepetidoDesdeLaMismaIpTermina429` | ✅ |
 | 5 | GraphQL en Logística (filtros dinámicos y selección de campos) | `logistica.graphqls`, `EntregasGraphQl` | `EntregasGraphQlTest.filtraDinamicamenteYDevuelveSoloLosCamposPedidos`, `BuscarEntregasMongoTest` | ✅ |
 | 6 | Bonus: registry + gateway | propuesta en `docs/arquitectura.md` §7 | no implementado | ❌ |
-| 7 | Bonus: Transactional Outbox para eventos de notificación | outbox en Donaciones para **comandos a Logística, notificaciones y eventos a Incentivos**, y en Incentivos para **avisos de misión cumplida y categoría** (`PublicadorColasConOutbox` + `DespachadorOutbox`) | `OutboxIncentivosTest`, `OutboxIncentivosJpaTest`, `OutboxColasTest`, `OutboxLogisticaTest`, `OutboxTransaccionalJpaTest` | ✅ |
+| 7 | Bonus: Transactional Outbox para eventos de notificación | outbox en Donaciones para **comandos a Logística, notificaciones y eventos a Incentivos**, en Incentivos para **avisos de misión cumplida y categoría**, y en Logística para **sus eventos a Donaciones** (sobre Mongo, sin atomicidad) (`PublicadorColasConOutbox` + `DespachadorOutbox`) | `OutboxIncentivosTest`, `OutboxIncentivosJpaTest`, `OutboxColasTest`, `OutboxLogisticaTest` (Donaciones y Logística), `BandejaSalidaMongoTest`, `OutboxTransaccionalJpaTest` | ✅ |
 | E | Diagrama de despliegue actual | `docs/diagramas/despliegue.puml` (local) y `docs/diagramas/despliegue-nube.puml` (nube) | revisión documental | ✅ |
 
 ## Correcciones de la auditoría, cada una con su prueba de regresión
@@ -169,6 +169,15 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 6 | La ruta guarda su sede y el GPS simulado del chofer arranca ahí | `Ruta`, `Vistas.RutaVista`, `chofer/ruta.html` | `DominioLogisticaTest.unaRutaSaleDeLaSedeDeSuCamion`, `DominioLogisticaTest.unaRutaGuardadaAntesDeLasDosSedesSaleDeMedrano`, `PosicionConcurrenteMongoTest.laSedeDeLaRutaSobreviveAlGuardado`, `RutaVistaTest` |
 | 7 | La portada, la constancia y el catálogo público muestran las sedes | `PublicoController`, `CatalogoDepositos`, `GET /api/publico/depositos` | `PortadaDosSedesTest` (2), `DepositosPublicosTest`, `ComprobanteDonacionTest.laConstanciaDiceEnQueSedeSeRecibioLaDonacion` |
 | 8 | Datos demo repartidos entre las sedes, con un chofer por camión | `DatosDemo` | `HistoriaDemoTest.lasDonacionesSeRepartenEntreLosDosDepositosSegunElCamion`, `HistoriaDemoTest.cadaCamionDemoTieneSuChoferParaQueLasRutasDeLasDosSedesPuedanIniciarse`, `HistoriaDemoTest.lasSillasDelRecorridoDelReadmeEsperanEnMozart` |
+
+## Auditoría en vivo con varios agentes (08/12/2026): integridad de datos
+
+| # | Hallazgo | Corrección | Prueba |
+|---|---|---|---|
+| 1 | **Crítico.** Con el broker caído, iniciar una ruta o confirmar una recepción daba 500 con el cambio ya guardado; el reintento daba 422 y Donaciones nunca se enteraba | Outbox de Logística sobre Mongo (`PublicadorEventosConOutbox`, `BandejaSalidaMongo`) | `OutboxLogisticaTest` (Logística), `BandejaSalidaMongoTest` |
+| 2 | Un `EntregaRealizada` sin su `RutaIniciada` se descartaba en silencio y la donación quedaba lista para entregar | La recepción confirmada implica los pasos que faltan (quedan en el historial); lo imposible se loguea | `RegistrarEntregaRealizadaTest` (3) |
+| 3 | Si el callback del planificador no llegaba, las entregas quedaban en planificación para siempre | Al planificar, las solicitudes con más de 2 min sin respuesta vencen y sus entregas se replanifican; la respuesta tardía se ignora | `CasosDeUsoLogisticaTest.unaSolicitudSinRespuestaVenceYSusEntregasSeVuelvenAPlanificar`, `…mientrasElPlanificadorEstaEnPlazoNoSeReenvia` |
+| 4 | Las donaciones eliminadas seguían sumando en las métricas del donante | Evento `DonacionEliminada` por el outbox; Incentivos borra la actividad. Las insignias ya otorgadas (y el ranking) se conservan | `EliminarDonacionTest`, `ProcesarDonacionRegistradaTest.unaDonacionEliminadaDejaDeContar`, `TiposMensajeTest` |
 
 ## Prueba en Windows 11 + PowerShell 5.1 y tests nuevos (05/12/2026)
 

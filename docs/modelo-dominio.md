@@ -504,4 +504,8 @@ rutas                        { _id, fecha, camionId, patente, deposito, estado,
                              índices: (estado, paradas.entregas.donanteId), (estado, paradas.entidadId), (patente, estado)
 
 solicitudes_planificacion    { _id, fechaRutas, entregaIds: [≤ 100], estado, enviadaEn, completadaEn, rutasGeneradas, sinAsignar }
+
+outbox_mensajes              { _id: secuencia, tipo ("JMS:ruta.iniciada"...), clave (cola), payload (JSON), estado,
+                               intentos, ultimoError, creadoEn, enviadoEn, proximoIntento }
+                             índice: (estado, _id) — se despacha en orden de inserción
 ```
