@@ -42,7 +42,10 @@ public class Segmentador {
 
         Map<Clave, List<BienDeclarado>> grupos = new LinkedHashMap<>();
         for (BienDeclarado b : carga.bienes()) {
-            Clave clave = new Clave(b.subcategoriaId(), normalizarUnidad(b.unidad()), b.fechaVencimiento(), b.estadoUso());
+            // Nuevo/usado sólo cuenta donde la categoría lo usa: "Arroz USADO" no es un dato, se descarta.
+            boolean usaEstado = catalogo.categoriaDe(b.subcategoriaId()).map(Categoria::requiereEstadoUso).orElse(false);
+            Clave clave = new Clave(b.subcategoriaId(), normalizarUnidad(b.unidad()), b.fechaVencimiento(),
+                    usaEstado ? b.estadoUso() : null);
             grupos.computeIfAbsent(clave, k -> new ArrayList<>()).add(b);
         }
 

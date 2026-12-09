@@ -21,6 +21,16 @@ class SegmentadorTest {
         return segmentador.segmentar(new CargaDonacion(donante, "Carga", bienes), "admin", HOY, AHORA);
     }
 
+    /** Auditoría M-05: se guardaba "Arroz USADO": el estado de uso en una categoría que no lo usa. */
+    @Test
+    void enUnaCategoriaSinEstadoDeUsoElDatoSeDescarta() {
+        List<Donacion> donaciones = segmentar(List.of(
+                new BienDeclarado("Fideos", FIDEOS.id(), 10, "paquetes", HOY.plusMonths(6), EstadoUso.USADO, null, null, null),
+                new BienDeclarado("Fideos", FIDEOS.id(), 5, "paquetes", HOY.plusMonths(6), EstadoUso.NUEVO, null, null, null)));
+
+        assertThat(donaciones).singleElement().satisfies(d -> assertThat(d.estadoUso()).isNull());
+    }
+
     @Test
     void cadaDonacionQuedaEnElDepositoDondeEntroLaCarga() {
         List<BienDeclarado> bienes = List.of(
