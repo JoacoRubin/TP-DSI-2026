@@ -15,14 +15,21 @@ VENTANA_MIN=${VENTANA_MIN:-10}
 mkdir -p "$DIR_PIDS"
 pid_windows $$ > "$DIR_PIDS/vigilante.pid" # lo usa detener.sh (y apagando(), más abajo)
 
-declare -A FALLOS GRACIA REINICIOS ABANDONADO
+declare -A FALLOS GRACIA REINICIOS ABANDONADO VENTANA
 mapfile -t LISTA < <(componentes)
 ahora() { date +%s; }
 for linea in "${LISTA[@]}"; do
-  read -r n _ _ e <<<"$linea"
-  FALLOS[$n]=0; GRACIA[$n]=$(( $(ahora) + e )); REINICIOS[$n]=""; ABANDONADO[$n]=0
+  read -r n _ p e <<<"$linea"
+  FALLOS[$n]=0; REINICIOS[$n]=""; ABANDONADO[$n]=0
+  # Lo que ya responde se vigila desde el primer ciclo: la gracia es para un arranque en curso.
+  GRACIA[$n]=$(ahora); salud_ok "http://localhost:$p/actuator/health" || GRACIA[$n]=$(( $(ahora) + e ))
+  # Entre dos reinicios pasan al menos la gracia y los health checks fallidos: una ventana fija de
+  # 10 min con gracias de 2-4 min nunca juntaría MAX_REINICIOS y el freno no se activaría jamás.
+  VENTANA[$n]=$(( VENTANA_MIN * 60 ))
+  minima=$(( MAX_REINICIOS * (e + INTERVALO * FALLOS_PARA_REINICIAR) ))
+  (( minima > VENTANA[$n] )) && VENTANA[$n]=$minima
 done
-log_json vigilante INFO "Vigilante iniciado: cada ${INTERVALO}s, reinicio tras ${FALLOS_PARA_REINICIAR} fallos, máx. ${MAX_REINICIOS} reinicios en ${VENTANA_MIN} min"
+log_json vigilante INFO "Vigilante iniciado: cada ${INTERVALO}s, reinicio tras ${FALLOS_PARA_REINICIAR} fallos, máx. ${MAX_REINICIOS} reinicios en ${VENTANA_MIN} min (o más, según la gracia de cada componente)"
 
 # detener.sh borra logs/pids/vigilante.pid: si ya no está, se está apagando DonaTrack y NO hay
 # que relanzar nada (segunda barrera, por si no se pudo matar este proceso).
@@ -50,12 +57,12 @@ while true; do
       log_json vigilante WARN "$n no responde al health check (${FALLOS[$n]}/${FALLOS_PARA_REINICIAR})"; continue
     fi
 
-    desde=$(( $(ahora) - VENTANA_MIN * 60 )); recientes=""
+    desde=$(( $(ahora) - VENTANA[$n] )); recientes=""
     for t in ${REINICIOS[$n]}; do (( t > desde )) && recientes+="$t "; done
     REINICIOS[$n]="$recientes"
     if (( $(wc -w <<<"$recientes") >= MAX_REINICIOS )); then
       ABANDONADO[$n]=1
-      log_json vigilante ERROR "$n se reinició ${MAX_REINICIOS} veces en ${VENTANA_MIN} min: NO se reintenta más. Revisá logs/$n.anterior.log"
+      log_json vigilante ERROR "$n se reinició ${MAX_REINICIOS} veces en $(( (VENTANA[$n] + 59) / 60 )) min: NO se reintenta más. Revisá logs/$n.anterior.log"
       continue
     fi
 
