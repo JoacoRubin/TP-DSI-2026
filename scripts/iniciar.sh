@@ -46,11 +46,29 @@ if salud_ok "http://localhost:3200/ready" 2; then
   echo "Stack de observabilidad detectado: trazas activadas (Grafana en http://localhost:3000)"
 fi
 
+# Cortar el arranque (Ctrl+C) termina este script, pero NO los java ya lanzados: corren con nohup
+# en segundo plano y quedaban sueltos, con su puerto y su base H2 tomados. Al cortar, se detiene
+# lo que ya se había lanzado. (Con el vigilante en marcha ya no aplica: ver más abajo.)
+LANZADOS=()
+cortar_arranque() {
+  trap - INT TERM
+  echo
+  echo "Arranque interrumpido: se detiene lo que ya se había lanzado."
+  local l n puerto
+  for l in "${LANZADOS[@]}"; do
+    read -r n puerto <<<"$l"
+    if detener_componente "$n" "$puerto"; then echo "  Detenido $n"; else echo "  $n NO se detuvo: revisalo con ./scripts/detener.sh"; fi
+  done
+  exit 130
+}
+trap cortar_arranque INT TERM
+
 CAIDOS=()
 for linea in "${LISTA[@]}"; do
   read -r n jar puerto espera <<<"$linea"
   echo "Iniciando $n..."
   iniciar_componente "$n" "$jar" >/dev/null
+  LANZADOS+=("$n $puerto")
   # broker y autenticación primero: el resto depende de ellos al arrancar.
   if [[ "$n" == "broker" || "$n" == "autenticacion" ]]; then
     if esperar_salud "$puerto" "$espera"; then confirmar_pid "$n" "$puerto"; echo "  $n OK"; else echo "  $n SIN RESPUESTA"; CAIDOS+=("$n"); fi
@@ -60,6 +78,9 @@ for linea in "${LISTA[@]:2}"; do
   read -r n _ puerto espera <<<"$linea"
   if esperar_salud "$puerto" "$espera"; then confirmar_pid "$n" "$puerto"; echo "  $n OK"; else echo "  $n SIN RESPUESTA"; CAIDOS+=("$n"); fi
 done
+
+# Arranque terminado: de acá en adelante, cortar el script no debe apagar DonaTrack.
+trap - INT TERM
 
 if (( VIGILANTE )); then
   nohup "$RAIZ/scripts/vigilante.sh" > logs/vigilante.log 2>&1 &
