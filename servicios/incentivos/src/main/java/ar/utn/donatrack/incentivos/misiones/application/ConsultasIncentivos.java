@@ -87,10 +87,12 @@ public class ConsultasIncentivos {
     }
 
     public List<InsigniaObtenida> insignias(UUID donanteId) {
+        perfil(donanteId); // como /metricas: un donante que no existe es un 404, no una lista vacía
         return insignias.deDonante(donanteId);
     }
 
     public List<Mision> misionesCompletadas(UUID donanteId) {
+        perfil(donanteId);
         Set<String> ids = insignias.deDonante(donanteId).stream().map(InsigniaObtenida::misionId).collect(Collectors.toSet());
         return motor.catalogo().misiones().stream().filter(m -> ids.contains(m.id())).toList();
     }
