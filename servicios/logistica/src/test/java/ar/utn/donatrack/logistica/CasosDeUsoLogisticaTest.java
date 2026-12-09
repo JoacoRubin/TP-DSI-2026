@@ -70,6 +70,16 @@ class CasosDeUsoLogisticaTest {
         return new RegistrarResultadoPlanificacion(solicitudes, entregas, camiones, rutas, eventos, reloj);
     }
 
+    /** Auditoría H-09: el chofer recibía 400 "Invalid UUID string: AE123BC" (su referencia es la patente). */
+    @Test
+    void unChoferNoTieneSeguimientoYSeLeDiceSinFiltrarErroresInternos() {
+        var consultas = new ar.utn.donatrack.logistica.rutas.application.ConsultasLogistica(rutas, entregas, solicitudes, reloj);
+
+        assertThatThrownBy(() -> consultas.seguimiento(new Actor("chofer", "CHOFER", "AE123BC")))
+                .isInstanceOf(ar.utn.donatrack.contratos.errores.OperacionNoPermitidaException.class)
+                .hasMessage("Sin acceso al seguimiento");
+    }
+
     @Test
     void planificar250EntregasGeneraTresLotesRespetandoElMaximoDe100() {
         IntStream.range(0, 250).forEach(i -> entregas.guardar(entrega(UUID.randomUUID())));

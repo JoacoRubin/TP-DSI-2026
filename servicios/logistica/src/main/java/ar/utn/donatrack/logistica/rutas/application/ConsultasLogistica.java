@@ -39,10 +39,10 @@ public class ConsultasLogistica {
 
     /** Seguimiento en tiempo real de las entregas activas que le interesan a quien consulta. */
     public List<Ruta> seguimiento(Actor actor) {
-        UUID ref = actor.referencia() == null ? null : UUID.fromString(actor.referencia());
+        // La referencia es un UUID sólo para donantes y entidades (la del chofer es la patente): se lee en cada caso.
         return switch (actor.rol()) {
-            case "DONANTE" -> rutas.activasDeDonante(ref);
-            case "BENEFICIARIA" -> rutas.activasDeEntidad(ref);
+            case "DONANTE" -> rutas.activasDeDonante(UUID.fromString(actor.referencia()));
+            case "BENEFICIARIA" -> rutas.activasDeEntidad(UUID.fromString(actor.referencia()));
             case "ADMIN", "SERVICIO" -> rutas.enEstados(List.of(EstadoRuta.EN_CURSO));
             default -> throw new OperacionNoPermitidaException("Sin acceso al seguimiento");
         };
