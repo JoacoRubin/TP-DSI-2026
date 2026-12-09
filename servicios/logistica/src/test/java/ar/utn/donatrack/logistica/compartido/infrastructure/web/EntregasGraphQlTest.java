@@ -91,7 +91,7 @@ class EntregasGraphQlTest {
         graphQl.document("{ entregas(filtro: { entidadId: \"xyz\" }) { total } }").execute()
                 .errors().satisfy(errores -> assertThat(errores).singleElement().satisfies(e -> {
                     assertThat(e.getErrorType()).isEqualTo(org.springframework.graphql.execution.ErrorType.BAD_REQUEST);
-                    assertThat(e.getMessage()).contains("entidadId");
+                    assertThat(e.getMessage()).contains("'entidadId'").doesNotContain("$."); // sin la ruta interna del binder
                 }));
         graphQl.document("{ entregas(filtro: { desde: \"+999999999-12-31T23:59:59Z\" }) { total } }").execute()
                 .errors().satisfy(errores -> assertThat(errores).singleElement().satisfies(e -> {

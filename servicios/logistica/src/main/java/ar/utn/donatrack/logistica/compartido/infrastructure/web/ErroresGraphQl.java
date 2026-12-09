@@ -32,7 +32,7 @@ class ErroresGraphQl extends DataFetcherExceptionResolverAdapter {
             tipo = ErrorType.FORBIDDEN;
         } else if (e instanceof BindException b) {
             // Un argumento que no se pudo convertir (p. ej. entidadId: "xyz" no es un UUID): es culpa del pedido.
-            String campos = b.getFieldErrors().stream().map(f -> "'" + f.getField() + "'").distinct()
+            String campos = b.getFieldErrors().stream().map(f -> "'" + f.getField().replaceFirst("^\\$\\.", "") + "'").distinct() // el binder antepone "$."
                     .collect(Collectors.joining(", "));
             return GraphqlErrorBuilder.newError(env).errorType(ErrorType.BAD_REQUEST)
                     .message("Valor con formato inválido en " + (campos.isEmpty() ? "los argumentos" : campos)).build();
