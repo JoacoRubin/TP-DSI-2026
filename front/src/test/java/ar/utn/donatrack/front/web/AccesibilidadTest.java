@@ -591,4 +591,18 @@ class AccesibilidadTest {
         assertThat(regla(movil, "table.apilable, table.apilable tbody")).as("M2: sin ancho de tabla").contains("display: block");
         assertThat(regla(movil, "table.apilable td > *")).contains("overflow-wrap: anywhere").contains("min-width: 0");
     }
+
+    @Test
+    void lasAyudasEstanAsociadasAlCampoYSeCierranConEscape() throws IOException {
+        List<String> sueltas = new ArrayList<>();
+        DOCUMENTOS.forEach((plantilla, doc) -> doc.select(".tip-texto").forEach(t -> {
+            if (!t.hasAttr("id") && !t.hasAttr("data-ayuda-de")) {
+                sueltas.add(plantilla + " → " + t.text());
+            }
+        }));
+        assertThat(sueltas).as("B8: aria-describedby necesita un id").isEmpty();
+        assertThat(regla(css, ".tip.cerrado .tip-texto")).as("WCAG 1.4.13").contains("visibility: hidden");
+        assertThat(Files.readString(Path.of("src/main/resources/static/js/donatrack.js"), StandardCharsets.UTF_8))
+                .contains("'Escape'").contains("cerrado");
+    }
 }

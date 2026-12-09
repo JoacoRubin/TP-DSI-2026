@@ -90,7 +90,16 @@
     }));
 
     // Confirmaciones con <dialog> accesible (en lugar de window.confirm)
-    const dialogo = document.getElementById('confirmacion');
+    // Ayudas emergentes (.tip): Escape las cierra sin mover el foco; vuelven al salir del ícono (WCAG 1.4.13).
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.tip').forEach(t => t.classList.add('cerrado'));
+  });
+  ['focusout', 'mouseout'].forEach(tipo => document.addEventListener(tipo, e => {
+    const tip = e.target.closest && e.target.closest('.tip');
+    if (tip) tip.classList.remove('cerrado');
+  }));
+
+  const dialogo = document.getElementById('confirmacion');
     document.querySelectorAll('form[data-confirmar]').forEach(f => f.addEventListener('submit', e => {
       if (f.dataset.confirmado === 'si' || !dialogo || !dialogo.showModal) return;
       e.preventDefault();

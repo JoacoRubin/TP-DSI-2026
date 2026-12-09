@@ -68,8 +68,8 @@
                             <datalist id="unidades"><option value="unidades"><option value="kg"><option value="paquetes"><option value="litros"></datalist>
                         </div>
                         <div class="campo">
-                            <label for="periodicidad">Período <span class="tip" tabindex="0">?<span class="tip-texto" role="tooltip">Sólo para recurrentes: cada cuánto se renueva la cantidad.</span></span></label>
-                            <select id="periodicidad" name="periodicidad">
+                            <label for="periodicidad">Período <span class="tip" tabindex="0">?<span class="tip-texto" role="tooltip" id="periodicidad-ayuda">Sólo para recurrentes: cada cuánto se renueva la cantidad.</span></span></label>
+                            <select id="periodicidad" name="periodicidad" aria-describedby="periodicidad-ayuda">
                                 <option value="SEMANAL" th:selected="${form['periodicidad'] == 'SEMANAL'}">Semanal</option>
                                 <option value="MENSUAL" th:selected="${form['periodicidad'] == 'MENSUAL'}">Mensual</option>
                             </select>

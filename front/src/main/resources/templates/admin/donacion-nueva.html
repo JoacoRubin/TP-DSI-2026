@@ -107,7 +107,7 @@
                         </select>
                     </div>
                     <div class="campo">
-                        <label data-para="pesoKg">Peso total (kg) <span class="tip" tabindex="0">?<span class="tip-texto" role="tooltip">Estimado. Se usa para cargar los camiones. Si lo dejás vacío lo estimamos.</span></span></label>
+                        <label data-para="pesoKg">Peso total (kg) <span class="tip" tabindex="0">?<span class="tip-texto" role="tooltip" data-ayuda-de="pesoKg">Estimado. Se usa para cargar los camiones. Si lo dejás vacío lo estimamos.</span></span></label>
                         <input data-campo="pesoKg" type="number" min="0" step="0.1">
                     </div>
                     <div class="campo">
@@ -159,6 +159,10 @@
                     if (campo === 'indice') c.value = i;
                 });
                 fila.querySelectorAll('[data-para]').forEach(l => l.htmlFor = 'bien-' + i + '-' + l.dataset.para);
+                fila.querySelectorAll('[data-ayuda-de]').forEach(t => {
+                    t.id = 'bien-' + i + '-' + t.dataset.ayudaDe + '-ayuda';
+                    fila.querySelector('[data-campo=' + t.dataset.ayudaDe + ']').setAttribute('aria-describedby', t.id);
+                });
                 fila.querySelector('[data-campo=subcategoriaId]').addEventListener('change', () => actualizarCondicionales(fila));
                 fila.querySelector('[data-quitar]').addEventListener('click', () => { fila.remove(); renumerar(); });
                 contenedor.appendChild(fila);
