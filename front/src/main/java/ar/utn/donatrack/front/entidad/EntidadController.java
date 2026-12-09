@@ -38,9 +38,19 @@ class EntidadController {
     @GetMapping
     String inicio(Model model) {
         String id = Sesion.referencia();
-        model.addAttribute("entidad", apis.donaciones().get("/api/entidades/{id}", id));
-        model.addAttribute("necesidades", apis.donaciones().lista("/api/entidades/{id}/necesidades", id));
-        model.addAttribute("entregas", apis.logistica().lista("/api/entregas"));
+        // Por bloque: lo que dependa de un servicio caído no se muestra, y se avisa en lugar de dar un 503 entero.
+        try {
+            model.addAttribute("entidad", apis.donaciones().get("/api/entidades/{id}", id));
+            model.addAttribute("necesidades", apis.donaciones().lista("/api/entidades/{id}/necesidades", id));
+        } catch (ServicioNoDisponible e) {
+            model.addAttribute("entidad", Map.of("razonSocial", Sesion.actual().nombre(), "direccionFormateada", ""));
+            Avisos.error(model, e.getMessage());
+        }
+        try {
+            model.addAttribute("entregas", apis.logistica().lista("/api/entregas"));
+        } catch (ServicioNoDisponible e) {
+            Avisos.error(model, e.getMessage());
+        }
         model.addAttribute("estadisticas", Estadisticas.de(apis));
         return "entidad/inicio";
     }

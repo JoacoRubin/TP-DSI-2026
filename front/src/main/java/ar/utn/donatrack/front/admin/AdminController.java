@@ -44,7 +44,12 @@ class AdminController {
 
     @GetMapping
     String inicio(Model model) {
-        model.addAttribute("pendientes", apis.donaciones().lista("/api/matchmaking/pendientes"));
+        // Cada bloque se carga por separado: si un servicio está caído, el panel avisa y muestra el resto.
+        try {
+            model.addAttribute("pendientes", apis.donaciones().lista("/api/matchmaking/pendientes"));
+        } catch (ServicioNoDisponible e) {
+            Avisos.error(model, e.getMessage());
+        }
         model.addAttribute("estadisticas", Estadisticas.de(apis));
         try {
             model.addAttribute("monitoreo", apis.logistica().lista("/api/monitoreo"));

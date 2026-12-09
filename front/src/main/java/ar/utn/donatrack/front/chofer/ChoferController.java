@@ -2,6 +2,7 @@ package ar.utn.donatrack.front.chofer;
 
 import ar.utn.donatrack.front.api.Apis;
 import ar.utn.donatrack.front.api.ErrorApi;
+import ar.utn.donatrack.front.api.ServicioNoDisponible;
 import ar.utn.donatrack.front.web.Avisos;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -31,7 +32,11 @@ class ChoferController {
 
     @GetMapping
     String rutas(Model model) {
-        model.addAttribute("rutas", apis.logistica().lista("/api/chofer/rutas"));
+        try {
+            model.addAttribute("rutas", apis.logistica().lista("/api/chofer/rutas"));
+        } catch (ServicioNoDisponible e) {
+            Avisos.error(model, e.getMessage()); // sin "no tenés rutas": no sabemos si tiene
+        }
         return "chofer/rutas";
     }
 

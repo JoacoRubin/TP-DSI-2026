@@ -16,7 +16,7 @@
         </header>
 
         <div class="grilla kpis mt-5">
-            <a class="tarjeta tarjeta-enlace kpi" href="/admin/asignaciones">
+            <a class="tarjeta tarjeta-enlace kpi" href="/admin/asignaciones" th:if="${pendientes != null}">
                 <span class="valor" th:text="${#lists.size(pendientes)}"></span><span class="etiqueta">donaciones en depósito por asignar</span></a>
             <a class="tarjeta tarjeta-enlace kpi" href="/admin/logistica?estado=PENDIENTE" th:if="${entregasPendientes != null}">
                 <span class="valor" th:text="${#lists.size(entregasPendientes)}"></span><span class="etiqueta">entregas por planificar</span></a>

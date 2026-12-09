@@ -4,12 +4,12 @@
 <body>
 <main id="contenido" tabindex="-1">
     <section class="encabezado-mio" aria-labelledby="titulo-entidad"
-             th:with="enCamino=${entregas.?[estado == 'EN_TRASLADO']}, recibidas=${entregas.?[estado == 'ENTREGADA']}">
+             th:with="enCamino=${entregas == null ? {} : entregas.?[estado == 'EN_TRASLADO']}, recibidas=${entregas == null ? {} : entregas.?[estado == 'ENTREGADA']}">
         <div class="contenedor">
             <div>
                 <h1 id="titulo-entidad" th:text="${entidad.razonSocial}">Entidad</h1>
                 <p class="lugar" th:text="${entidad.direccionFormateada}"></p>
-                <p class="resumen-mio">
+                <p class="resumen-mio" th:if="${necesidades != null and entregas != null}">
                     Tienen <strong th:text="${#lists.size(necesidades)}">0</strong> necesidades publicadas,
                     <strong th:text="${#lists.size(enCamino)}">0</strong> entregas en camino y ya recibieron
                     <strong th:text="${#lists.size(recibidas)}">0</strong> donaciones.
@@ -38,7 +38,7 @@
                         <a href="/entidad/donaciones">Confirmar cuando llegue</a>
                     </p>
                 </article>
-                <article class="remito remito-vacio" th:if="${u == null}" aria-labelledby="titulo-sin">
+                <article class="remito remito-vacio" th:if="${u == null and entregas != null}" aria-labelledby="titulo-sin">
                     <header class="remito-cabeza"><h2 id="titulo-sin">Todavía no hay entregas</h2></header>
                     <p>Cuando les asignemos una donación vas a ver acá por dónde va, hasta que el camión llegue a la puerta.</p>
                     <ol th:replace="~{fragmentos/recorrido :: avance('')}"></ol>

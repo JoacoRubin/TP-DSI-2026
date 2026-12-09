@@ -2,6 +2,7 @@ package ar.utn.donatrack.front.donante;
 
 import ar.utn.donatrack.front.api.Apis;
 import ar.utn.donatrack.front.sesion.UsuarioSesion;
+import ar.utn.donatrack.front.api.ServicioNoDisponible;
 import ar.utn.donatrack.front.web.Avisos;
 import ar.utn.donatrack.front.web.Estadisticas;
 import ar.utn.donatrack.front.web.Sesion;
@@ -32,7 +33,11 @@ class DonanteController {
     @GetMapping
     String inicio(Model model) {
         UsuarioSesion u = Sesion.actual();
-        model.addAttribute("recientes", apis.donaciones().get("/api/donaciones?tamanio=5").get("elementos"));
+        try {
+            model.addAttribute("recientes", apis.donaciones().get("/api/donaciones?tamanio=5").get("elementos"));
+        } catch (ServicioNoDisponible e) {
+            Avisos.error(model, e.getMessage()); // el resto del inicio carga igual
+        }
         model.addAttribute("estadisticas", Estadisticas.de(apis));
         if (u.esDonanteHumano()) {
             try {
