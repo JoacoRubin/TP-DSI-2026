@@ -219,6 +219,16 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 6 | A 360 px `/admin/logistica` medía 524 px por un `style` inline de dos columnas (hallado al verificar en vivo) | Columnas en el CSS | `AccesibilidadTest.ningunaPlantillaPisaLasColumnas…` |
 | 7 | Con dos sedes, el listado y el CSV de donaciones no decían dónde estaba cada una | Columna Depósito | `DepositosEnAdminTest.elListadoDeDonaciones…`, `ExportacionDonacionesTest` |
 
+## Auditoría en vivo (09/12/2026): cierre
+
+| # | Hallazgo | Corrección | Prueba |
+|---|---|---|---|
+| 1 | El error de formato de GraphQL nombraba `'$.entidadId'` (B-01) | `'entidadId'` | `EntregasGraphQlTest.unIdMalFormado…` |
+| 2 | OpenAPI: respuestas `*/*`, `@NotBlank` con `minLength: 0`, sin requeridos en `cantidad` ni en las medidas del camión, sin el 202 de posiciones (M-02) | `OpenApiExacto` en soporte: JSON salvo binarios y mínimo 1; `@Schema(requiredMode = REQUIRED)`; 202 documentado. `latitud`/`longitud` descritas como obligatorias sólo para entidades (el DTO se comparte con donantes) | `OpenApiExactoTest` (2), `DonacionesApiIntegracionTest.elOpenApiDiceQue…` |
+| 3 | A 360 px el nombre del archivo quedaba "Si…os" (B8) | Debajo de 700 px se oculta el texto nativo y se muestra el nombre completo debajo del botón | `AccesibilidadTest.enElCelularElNombreDelArchivo…` |
+
+Verificado en vivo: el único `*/*` que queda en cada servicio es `GET /api/fotos/{nombre}` (imagen binaria). Con esto queda cerrada la auditoría; el único hallazgo sin cambios es B6, por privacidad.
+
 ## Auditoría en vivo (09/12/2026): bajas y mejoras de UI y accesibilidad
 
 | # | Hallazgo | Corrección | Prueba |
@@ -238,7 +248,7 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 13 | Fondos translúcidos anulados (E2); el cartel tapaba la etiqueta de Street View (E5) | Translúcidos (peor contraste 5,59:1); cartel a la derecha | `AccesibilidadTest.losPanelesDeLaPortada…` |
 | 14 | `AccesibilidadTest` no revisaba `portada.css` ni ids, emojis o autocomplete (E6) | 10 reglas nuevas | las de arriba |
 
-Verificado en vivo con Playwright a 360 y 1366 px. Sin cambios: los avisos de Permissions Policy de Street View (B6), porque darle el acelerómetro y el giroscopio a Google sólo para callarlos expone datos de quien visita; y el nombre de archivo truncado a 360 px (parte de B8), porque el botón nativo y el texto no entran en ese ancho.
+Verificado en vivo con Playwright a 360 y 1366 px. Sin cambios: los avisos de Permissions Policy de Street View (B6), porque darle el acelerómetro y el giroscopio a Google sólo para callarlos expone datos de quien visita.
 
 ## Auditoría en vivo (09/12/2026): bajas y mejoras de la API
 
