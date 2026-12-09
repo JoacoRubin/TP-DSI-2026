@@ -144,6 +144,36 @@ class DonacionesApiIntegracionTest {
                 .andExpect(jsonPath("$.errores['representantes[0]']").exists());
     }
 
+    /** Auditoría B-13: sin @Valid, una asignación sin necesidad llegaba al caso de uso y daba un 422 confuso. */
+    @Test
+    void unaAsignacionSinNecesidadEsUn400() throws Exception {
+        mvc.perform(post("/api/donaciones/" + UUID.randomUUID() + "/asignacion").with(admin())
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.necesidadId").exists());
+    }
+
+    /** Auditoría B-14: pedir un estado que sólo alcanza el flujo es una regla de negocio (422), no un dato inválido. */
+    @Test
+    void pedirUnEstadoQueSoloAlcanzaElFlujoEsUn422() throws Exception {
+        mvc.perform(patch("/api/donaciones/" + UUID.randomUUID() + "/estado").with(admin())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"estado\":\"ENTREGADA\"}"))
+                .andExpect(status().isUnprocessableEntity());
+    }
+
+    /** Auditoría B-20: ?pagina=-1 respondía 400 "Page index must not be less than zero" (interno y en inglés). */
+    @Test
+    void unaPaginaNegativaSeTomaComoLaPrimera() throws Exception {
+        mvc.perform(get("/api/donaciones?pagina=-1").with(admin())).andExpect(status().isOk());
+        mvc.perform(get("/api/donantes?pagina=-1").with(admin())).andExpect(status().isOk());
+    }
+
+    /** Auditoría B-07: una foto que no existe respondía 422 "Imagen inexistente" en vez de 404. */
+    @Test
+    void unaFotoQueNoExisteEsUn404() throws Exception {
+        mvc.perform(get("/api/fotos/no-existe.jpg")).andExpect(status().isNotFound());
+    }
+
     /** Auditoría H-05: fotos e importaciones son multipart, pero el OpenAPI las publicaba como JSON (y así daban 500). */
     @Test
     void lasSubidasDeArchivosSeDeclaranMultipart() throws Exception {

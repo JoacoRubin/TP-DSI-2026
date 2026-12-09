@@ -1,5 +1,6 @@
 package ar.utn.donatrack.donaciones.compartido.infrastructure;
 
+import ar.utn.donatrack.contratos.errores.RecursoNoEncontradoException;
 import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import ar.utn.donatrack.soporte.archivos.FormatoImagen;
 import ar.utn.donatrack.soporte.ilustraciones.IlustracionesDemo;
@@ -70,7 +71,7 @@ public class AlmacenFotos {
     public Path resolver(String nombre) {
         Path p = directorio.resolve(nombre).normalize();
         if (!p.startsWith(directorio) || !Files.isRegularFile(p)) {
-            throw new ReglaDeNegocioException("Imagen inexistente");
+            throw new RecursoNoEncontradoException("No existe esa imagen"); // 404: no es una regla de negocio
         }
         return p;
     }
