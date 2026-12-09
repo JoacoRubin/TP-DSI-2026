@@ -32,17 +32,24 @@ public class GestionarFlota {
         return c;
     }
 
-    /** {@code deposito} null deja el camión donde está. */
-    public Camion actualizar(UUID id, double volumenM3, double alturaM, double cargaKg, boolean activo,
+    /**
+     * {@code deposito} o {@code activo} null dejan el camión como está (antes, sin "activo" se reactivaba uno dado
+     * de baja). La patente identifica al camión: otra distinta es un error, no se ignora.
+     */
+    public Camion actualizar(UUID id, String patente, double volumenM3, double alturaM, double cargaKg, Boolean activo,
                              Deposito deposito) {
         Camion c = buscar(id);
+        if (patente != null && !Camion.normalizarPatente(patente).equals(c.patente())) {
+            throw new ReglaDeNegocioException("La patente de un camión no se puede cambiar: registrá otro camión con "
+                    + Camion.normalizarPatente(patente));
+        }
         c.actualizar(volumenM3, alturaM, cargaKg);
         if (deposito != null) {
             c.asignarADeposito(deposito);
         }
-        if (activo) {
+        if (Boolean.TRUE.equals(activo)) {
             c.reactivar();
-        } else {
+        } else if (Boolean.FALSE.equals(activo)) {
             c.darDeBaja();
         }
         camiones.guardar(c);

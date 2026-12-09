@@ -293,8 +293,8 @@ class LogisticaController {
 
     @PutMapping("/api/camiones/{id}")
     CamionVista actualizarCamion(@PathVariable UUID id, @Valid @RequestBody CamionRequest req) {
-        return CamionVista.de(flota.actualizar(id, req.volumenM3(), req.alturaM(), req.cargaKg(),
-                req.activo() == null || req.activo(), req.deposito()));
+        return CamionVista.de(flota.actualizar(id, req.patente(), req.volumenM3(), req.alturaM(), req.cargaKg(),
+                req.activo(), req.deposito()));
     }
 
     @DeleteMapping("/api/camiones/{id}")

@@ -118,8 +118,22 @@ class CasosDeUsoLogisticaTest {
         Camion nuevo = flota.registrar("AD789EF", 20, 3, 3500, Deposito.MOZART);
         assertThat(nuevo.deposito()).isEqualTo(Deposito.MOZART);
 
-        flota.actualizar(nuevo.id(), 20, 3, 3500, true, Deposito.MEDRANO);
+        flota.actualizar(nuevo.id(), "AD789EF", 20, 3, 3500, true, Deposito.MEDRANO);
         assertThat(camiones.buscar(nuevo.id())).get().extracting(Camion::deposito).isEqualTo(Deposito.MEDRANO);
+    }
+
+    /** Auditoría B-06: un PUT sin "activo" reactivaba un camión dado de baja, y otra patente se ignoraba en silencio. */
+    @Test
+    void actualizarUnCamionNoLoReactivaSinPedirloNiLeCambiaLaPatente() {
+        GestionarFlota flota = new GestionarFlota(camiones);
+        Camion c = flota.registrar("AD789EF", 20, 3, 3500, Deposito.MOZART);
+        flota.actualizar(c.id(), "AD789EF", 20, 3, 3500, false, null);
+
+        flota.actualizar(c.id(), "AD789EF", 25, 3, 3500, null, null);
+
+        assertThat(camiones.buscar(c.id())).get().extracting(Camion::activo).isEqualTo(false);
+        assertThatThrownBy(() -> flota.actualizar(c.id(), "ZZ999ZZ", 25, 3, 3500, null, null))
+                .isInstanceOf(ReglaDeNegocioException.class).hasMessageContaining("patente");
     }
 
     @Test
