@@ -23,7 +23,7 @@
 .flujo, .simulador { background: rgb(255 255 255 / .72); backdrop-filter: blur(14px); box-shadow: 0 30px 70px rgb(28 36 48 / .12); }
 
 /* ---------- flujo donantes → depósitos → entidades ---------- */
-.flujo { position: relative; margin: 0; min-height: 380px; border-radius: var(--r-grande); background: var(--c-superficie);
+.flujo { position: relative; margin: 0; min-height: 380px; border-radius: var(--r-grande);
   border: 1px solid var(--c-borde-suave); overflow: hidden; }
 .flujo canvas { position: absolute; inset: 0 0 44px; width: 100%; height: calc(100% - 44px); }
 .flujo-depositos { display: none; }
@@ -41,7 +41,7 @@
 
 /* ---------- simulador ---------- */
 .simulador { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; border: 1px solid var(--c-borde-suave);
-  border-radius: var(--r-grande); overflow: hidden; background: var(--c-superficie); }
+  border-radius: var(--r-grande); overflow: hidden; }
 .simulador-opciones { padding: var(--e-5); display: flex; flex-direction: column; gap: var(--e-5); border-right: 1px solid var(--c-borde-suave); }
 .simulador-opciones fieldset { border: 0; padding: 0; margin: 0; }
 .simulador-opciones legend { font-weight: 600; margin-bottom: var(--e-2); }
@@ -67,7 +67,7 @@
 .vista-sede.activa { opacity: 1; visibility: visible; }
 .velo { position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgb(28 36 48 / 0) 35%, rgb(28 36 48 / .35) 70%, rgb(28 36 48 / .55)); }
-.cartel-sede { position: absolute; left: var(--e-4); top: var(--e-4); z-index: 2; display: flex; flex-direction: column; gap: 2px;
+.cartel-sede { position: absolute; right: var(--e-4); top: var(--e-4); /* arriba a la izquierda va la etiqueta de Street View */ z-index: 2; display: flex; flex-direction: column; gap: 2px;
   background: var(--c-acento); color: var(--c-acento-texto); padding: var(--e-2) var(--e-3); border-radius: var(--r-medio);
   border: 2px solid var(--c-acento-texto); transform: rotate(-1.5deg); box-shadow: var(--sombra-2); }
 .cartel-sede b { font-family: var(--f-titulos); font-size: 1.05rem; letter-spacing: .5px; }

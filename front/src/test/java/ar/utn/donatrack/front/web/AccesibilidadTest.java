@@ -627,4 +627,13 @@ class AccesibilidadTest {
         assertThat(regla(portada, ".vista-sede")).as("B7: la sede no elegida sale del árbol de accesibilidad").contains("visibility: hidden");
         assertThat(regla(portada, ".vista-sede.activa")).contains("visibility: visible");
     }
+
+    @Test
+    void losPanelesDeLaPortadaQuedanTranslucidosYElCartelNoTapaAGoogle() {
+        String portada = hoja("portada.css");
+        assertThat(regla(portada, ".flujo")).as("E2: no pisar el fondo translúcido").doesNotContain("background");
+        assertThat(regla(portada, ".simulador")).doesNotContain("background");
+        assertThat(regla(portada, ".cartel-sede")).as("E5: la etiqueta de Street View va arriba a la izquierda")
+                .contains("right:").doesNotContain("left:");
+    }
 }
