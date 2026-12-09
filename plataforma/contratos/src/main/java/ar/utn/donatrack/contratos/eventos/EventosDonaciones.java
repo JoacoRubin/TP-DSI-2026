@@ -36,4 +36,8 @@ public final class EventosDonaciones {
      */
     public record DonanteActualizado(DonanteResumen donante, Instant actualizadoEn) {
     }
+
+    /** Se borró una donación cargada por error (sólo se puede mientras sigue en depósito): deja de contar en las métricas de Incentivos. */
+    public record DonacionEliminada(UUID donacionId, UUID donanteId, Instant eliminadaEn) {
+    }
 }

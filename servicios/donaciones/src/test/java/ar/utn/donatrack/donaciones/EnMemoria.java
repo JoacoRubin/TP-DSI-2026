@@ -171,6 +171,7 @@ public final class EnMemoria {
         public void donacionRegistrada(EventosDonaciones.DonacionRegistrada e) { publicados.add(e); }
         public void donacionEntregada(EventosDonaciones.DonacionEntregada e) { publicados.add(e); }
         public void donanteActualizado(EventosDonaciones.DonanteActualizado e) { publicados.add(e); }
+        public void donacionEliminada(EventosDonaciones.DonacionEliminada e) { publicados.add(e); }
     }
 
     public static final Transaccion SIN_TRANSACCION = new Transaccion() {

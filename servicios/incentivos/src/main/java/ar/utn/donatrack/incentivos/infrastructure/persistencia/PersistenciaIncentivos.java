@@ -257,6 +257,10 @@ class RepositorioActividades implements ActividadRepositorio {
     public void guardar(ActividadDonacion a) {
         jpa.save(ActividadJpa.desde(a));
     }
+
+    public void eliminar(UUID donacionId) {
+        jpa.deleteById(donacionId);
+    }
 }
 
 @Repository

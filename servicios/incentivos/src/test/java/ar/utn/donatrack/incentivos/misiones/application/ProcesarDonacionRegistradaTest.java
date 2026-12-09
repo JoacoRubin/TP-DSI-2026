@@ -82,6 +82,20 @@ class ProcesarDonacionRegistradaTest {
         assertThat(perfiles.get(lucia).insigniasVisibles()).isFalse();
     }
 
+    /** Auditoría: una donación borrada en Donaciones seguía sumando en las métricas del donante. */
+    @Test
+    void unaDonacionEliminadaDejaDeContar() {
+        UUID lucia = UUID.randomUUID();
+        EventosDonaciones.DonacionRegistrada registrada = primeraDonacion(lucia, false);
+        caso.ejecutar(registrada);
+        ProcesarDonacionEliminada eliminada = new ProcesarDonacionEliminada(new Actividades());
+
+        eliminada.ejecutar(new EventosDonaciones.DonacionEliminada(registrada.donacionId(), lucia, AHORA));
+        eliminada.ejecutar(new EventosDonaciones.DonacionEliminada(registrada.donacionId(), lucia, AHORA)); // repetido
+
+        assertThat(new Actividades().deDonante(lucia)).isEmpty();
+    }
+
     // ------------------------------------------------------------------ fakes en memoria
 
     class Perfiles implements Repositorios.PerfilRepositorio {
@@ -98,6 +112,7 @@ class ProcesarDonacionRegistradaTest {
             return actividades.stream().filter(a -> a.donanteId().equals(id)).toList();
         }
         public void guardar(ActividadDonacion a) { actividades.add(a); }
+        public void eliminar(UUID donacionId) { actividades.removeIf(a -> a.donacionId().equals(donacionId)); }
     }
 
     static class Insignias implements Repositorios.InsigniaRepositorio {

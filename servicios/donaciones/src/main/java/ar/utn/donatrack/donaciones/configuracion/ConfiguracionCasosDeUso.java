@@ -231,8 +231,9 @@ public class ConfiguracionCasosDeUso {
     }
 
     @Bean
-    EliminarDonacion eliminarDonacion(DonacionRepositorio d, ResultadoMatchmakingRepositorio r) {
-        return new EliminarDonacion(d, r);
+    EliminarDonacion eliminarDonacion(DonacionRepositorio d, ResultadoMatchmakingRepositorio r, PublicadorEventos ev,
+                                      Clock reloj) {
+        return new EliminarDonacion(d, r, ev, reloj);
     }
 
     @Bean

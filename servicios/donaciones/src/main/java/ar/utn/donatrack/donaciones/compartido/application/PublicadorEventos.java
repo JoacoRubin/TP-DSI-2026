@@ -10,4 +10,6 @@ public interface PublicadorEventos {
     void donacionEntregada(EventosDonaciones.DonacionEntregada evento);
 
     void donanteActualizado(EventosDonaciones.DonanteActualizado evento);
+
+    void donacionEliminada(EventosDonaciones.DonacionEliminada evento);
 }

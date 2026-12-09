@@ -11,4 +11,6 @@ public interface ActividadRepositorio {
     List<ActividadDonacion> deDonante(UUID donanteId);
 
     void guardar(ActividadDonacion actividad);
+
+    void eliminar(UUID donacionId);
 }

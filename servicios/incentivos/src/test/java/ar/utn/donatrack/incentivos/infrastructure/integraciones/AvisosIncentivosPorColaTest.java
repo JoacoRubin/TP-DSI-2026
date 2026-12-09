@@ -168,6 +168,7 @@ class AvisosIncentivosPorColaTest {
             return porDonacion.values().stream().filter(a -> a.donanteId().equals(id)).toList();
         }
         public void guardar(ActividadDonacion a) { porDonacion.put(a.donacionId(), a); }
+        public void eliminar(UUID id) { porDonacion.remove(id); }
     }
 
     static class Perfiles implements Repositorios.PerfilRepositorio {
