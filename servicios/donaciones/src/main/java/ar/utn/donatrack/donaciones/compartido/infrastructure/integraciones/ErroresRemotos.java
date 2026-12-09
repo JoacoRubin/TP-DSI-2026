@@ -23,6 +23,8 @@ final class ErroresRemotos {
     static <T> T invocar(String servicio, Supplier<T> llamada) {
         try {
             return llamada.get();
+        } catch (HttpClientErrorException.Conflict e) {
+            throw new ar.utn.donatrack.contratos.errores.ConflictoException(detalle(e)); // conserva el 409 del otro servicio
         } catch (HttpClientErrorException e) {
             throw new ReglaDeNegocioException(detalle(e));
         } catch (ResourceAccessException e) {

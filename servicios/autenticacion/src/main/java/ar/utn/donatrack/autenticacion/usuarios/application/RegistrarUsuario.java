@@ -26,7 +26,7 @@ public class RegistrarUsuario {
     public ResultadoAlta ejecutar(NuevoUsuario cmd) {
         String email = Usuario.normalizarEmail(cmd.email());
         if (usuarios.existeEmail(email)) {
-            throw new ReglaDeNegocioException("Ya existe una cuenta registrada con el email " + email);
+            throw new ar.utn.donatrack.contratos.errores.ConflictoException("Ya existe una cuenta registrada con el email " + email);
         }
         Instant ahora = reloj.instant();
         Usuario usuario;

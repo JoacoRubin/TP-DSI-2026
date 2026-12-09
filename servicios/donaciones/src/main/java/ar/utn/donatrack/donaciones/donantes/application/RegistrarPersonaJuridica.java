@@ -33,10 +33,10 @@ public class RegistrarPersonaJuridica {
 
     public PersonaJuridica ejecutar(Comando c) {
         if (donantes.existeEmail(c.contacto().email())) {
-            throw new ReglaDeNegocioException("Ya existe una persona donante con el email " + c.contacto().email());
+            throw new ar.utn.donatrack.contratos.errores.ConflictoException("Ya existe una persona donante con el email " + c.contacto().email());
         }
         if (donantes.existeDocumento(c.cuit())) {
-            throw new ReglaDeNegocioException("Ya existe una organización donante con ese documento ("
+            throw new ar.utn.donatrack.contratos.errores.ConflictoException("Ya existe una organización donante con ese documento ("
                     + c.cuit().tipo() + " " + c.cuit().numero() + ")");
         }
         PersonaJuridica org = PersonaJuridica.registrar(UUID.randomUUID(), c.razonSocial(), c.tipo(), c.rubro(),

@@ -35,10 +35,10 @@ public class RegistrarPersonaHumana {
 
     public PersonaHumana ejecutar(Comando c) {
         if (donantes.existeEmail(c.contacto().email())) {
-            throw new ReglaDeNegocioException("Ya existe una persona donante con el email " + c.contacto().email());
+            throw new ar.utn.donatrack.contratos.errores.ConflictoException("Ya existe una persona donante con el email " + c.contacto().email());
         }
         if (donantes.existeDocumento(c.documento())) {
-            throw new ReglaDeNegocioException("Ya existe una persona donante con ese documento ("
+            throw new ar.utn.donatrack.contratos.errores.ConflictoException("Ya existe una persona donante con ese documento ("
                     + c.documento().tipo() + " " + c.documento().numero() + ")");
         }
         PersonaHumana persona = PersonaHumana.registrar(UUID.randomUUID(), c.nombre(), c.apellido(), c.edad(),

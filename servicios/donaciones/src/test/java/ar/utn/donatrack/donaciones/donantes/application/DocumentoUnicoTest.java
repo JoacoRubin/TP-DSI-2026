@@ -56,7 +56,7 @@ class DocumentoUnicoTest {
         humanas.ejecutar(persona(TipoDocumento.DNI, "32098596"));
 
         assertThatThrownBy(() -> humanas.ejecutar(persona(TipoDocumento.DNI, "32098596")))
-                .isInstanceOf(ReglaDeNegocioException.class)
+                .isInstanceOf(ar.utn.donatrack.contratos.errores.ConflictoException.class) // 409 (auditoría M-04)
                 .hasMessageContaining("documento");
         assertThat(donantes.datos).hasSize(1);
     }
@@ -66,7 +66,7 @@ class DocumentoUnicoTest {
         juridicas.ejecutar(empresa("30-71234567-8"));
 
         assertThatThrownBy(() -> juridicas.ejecutar(empresa("30-71234567-8")))
-                .isInstanceOf(ReglaDeNegocioException.class);
+                .isInstanceOf(ar.utn.donatrack.contratos.errores.ConflictoException.class);
     }
 
     @Test

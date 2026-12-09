@@ -90,7 +90,7 @@ class CasosDeUsoUsuariosTest {
         RegistrarUsuario registrar = new RegistrarUsuario(repositorio, hasheador, secretos, reloj);
         registrar.ejecutar(nuevo("ana@mail.com", "Donar2026"));
         assertThatThrownBy(() -> registrar.ejecutar(nuevo("ANA@mail.com", "Donar2026")))
-                .isInstanceOf(ReglaDeNegocioException.class);
+                .isInstanceOf(ar.utn.donatrack.contratos.errores.ConflictoException.class); // 409 (auditoría M-04)
     }
 
     @Test

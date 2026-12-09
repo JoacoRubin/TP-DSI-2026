@@ -55,6 +55,12 @@ public class ManejadorErroresApi extends ResponseEntityExceptionHandler {
         return problema(HttpStatus.UNPROCESSABLE_ENTITY, "Regla de negocio violada", e.getMessage());
     }
 
+    /** Más específico que ReglaDeNegocioException: Spring elige este handler para los duplicados. */
+    @ExceptionHandler(ar.utn.donatrack.contratos.errores.ConflictoException.class)
+    public ProblemDetail conflicto(ar.utn.donatrack.contratos.errores.ConflictoException e) {
+        return problema(HttpStatus.CONFLICT, "El dato ya está registrado", e.getMessage());
+    }
+
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ProblemDetail noEncontrado(RecursoNoEncontradoException e) {
         return problema(HttpStatus.NOT_FOUND, "Recurso no encontrado", e.getMessage());

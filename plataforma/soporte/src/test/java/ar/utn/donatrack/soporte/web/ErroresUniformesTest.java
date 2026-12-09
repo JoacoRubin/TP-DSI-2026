@@ -75,6 +75,11 @@ class ErroresUniformesTest {
             throw new ar.utn.donatrack.contratos.errores.ServicioNoDisponibleException("El planificador de rutas no respondió");
         }
 
+        @GetMapping("/duplicado")
+        String duplicado() {
+            throw new ar.utn.donatrack.contratos.errores.ConflictoException("Ya existe una persona donante con ese documento");
+        }
+
         @GetMapping("/roto")
         String roto() {
             throw new IllegalStateException("NullPointer en RepositorioSecreto línea 42");
@@ -153,6 +158,14 @@ class ErroresUniformesTest {
     @Test
     void losErroresDeSeguridadLosSigueResolviendoSpringSecurity() {
         assertThatThrownBy(() -> mvc.perform(get("/prohibido"))).hasRootCauseInstanceOf(AccessDeniedException.class);
+    }
+
+    /** Auditoría M-04: un DNI, CUIT o email repetido respondía 422; la convención reserva 409 para la unicidad. */
+    @Test
+    void unDatoQueYaEstaRegistradoEsUn409ConSuMensaje() throws Exception {
+        mvc.perform(get("/duplicado"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Ya existe una persona donante con ese documento"));
     }
 
     /** Auditoría H9: con el planificador caído, planificar respondía 500 "error inesperado". */
