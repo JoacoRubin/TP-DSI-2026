@@ -105,8 +105,10 @@
                     </div>
                     <canvas id="confeti" aria-hidden="true"></canvas>
 
-                    <div class="te-esperamos" id="te-esperamos" role="status" aria-live="polite" hidden>
-                        <h3>¡Te esperamos en <span id="espera-sede">la sede</span>!</h3>
+                    <div class="te-esperamos" id="te-esperamos" hidden>
+                        <!-- Al llegar, el foco viene acá: se lee el título y sigue el texto (una región viva que
+                             aparece ya cargada no se anuncia). -->
+                        <h3 tabindex="-1">¡Te esperamos en <span id="espera-sede">la sede</span>!</h3>
                         <p class="mb-0"><span id="espera-direccion"></span>. Traé lo que quieras donar: el equipo lo registra a tu
                             nombre y te avisamos a qué entidad va.</p>
                         <div class="fila">

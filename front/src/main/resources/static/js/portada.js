@@ -193,7 +193,8 @@
 
     llevar.addEventListener('click', async () => {
       if (enCurso) return;
-      enCurso = true; llevar.disabled = true; ocupado(true);
+      // aria-disabled y no disabled: deshabilitar el botón que tiene el foco lo manda al <body>.
+      enCurso = true; llevar.setAttribute('aria-disabled', 'true'); ocupado(true);
       escena.classList.add('arrancando'); humo();
       await esperar(800);
       escena.classList.remove('arrancando'); escena.classList.add('andando');
@@ -206,7 +207,7 @@
       document.getElementById('espera-sede').textContent = sedes[sede].nombre;
       document.getElementById('espera-direccion').textContent = sedes[sede].direccion + ', ' + sedes[sede].barrio;
       aviso.hidden = false;
-      const primero = aviso.querySelector('a, button'); if (primero) primero.focus({ preventScroll: true });
+      aviso.querySelector('h3').focus(); // con scroll: el foco tiene que quedar a la vista
     });
 
     document.getElementById('otra-vez').addEventListener('click', () => {
@@ -214,7 +215,7 @@
       auto.style.transition = 'none'; auto.style.opacity = '0';
       escena.classList.remove('andando', 'llego');
       requestAnimationFrame(() => requestAnimationFrame(() => { auto.style.transition = ''; auto.style.opacity = ''; }));
-      enCurso = false; llevar.disabled = false; ocupado(false); llevar.focus();
+      enCurso = false; llevar.removeAttribute('aria-disabled'); ocupado(false); llevar.focus();
     });
   }
 
