@@ -17,7 +17,10 @@ public class ActualizarDonacion {
 
     public Donacion ejecutar(UUID id, String descripcionGeneral) {
         Donacion d = donaciones.buscar(id).orElseThrow(() -> new RecursoNoEncontradoException("Donación", id));
-        d.actualizarDescripcion(descripcionGeneral);
+        // Semántica de PATCH: lo que no viene (null) no cambia; un texto en blanco borra la descripción.
+        if (descripcionGeneral != null) {
+            d.actualizarDescripcion(descripcionGeneral.isBlank() ? null : descripcionGeneral.trim());
+        }
         donaciones.guardar(d);
         return d;
     }
