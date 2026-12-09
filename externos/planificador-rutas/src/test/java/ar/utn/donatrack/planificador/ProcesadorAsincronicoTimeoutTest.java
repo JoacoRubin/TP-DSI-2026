@@ -40,7 +40,7 @@ class ProcesadorAsincronicoTimeoutTest {
 
     @Test
     void unCallbackQueNoRespondeNoDejaElHiloColgado() throws Exception {
-        ProcesadorAsincronico procesador = new ProcesadorAsincronico(0, RestClient.builder());
+        ProcesadorAsincronico procesador = new ProcesadorAsincronico(0, 1, 0, RestClient.builder()); // un intento: se mide el timeout, no los reintentos
         PlanificacionesController.Solicitud solicitud = new PlanificacionesController.Solicitud(
                 UUID.randomUUID(),
                 new Algoritmo.Punto(-34.60, -58.38),
