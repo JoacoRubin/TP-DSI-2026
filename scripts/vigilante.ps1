@@ -7,8 +7,12 @@
 #   - Cada $Intervalo s verifica que el proceso exista y que /actuator/health dé 200.
 #   - Reinicia si el proceso murió, o tras $FallosParaReiniciar chequeos fallidos seguidos.
 #   - Gracia: después de (re)iniciar no evalúa hasta que pase el tiempo de arranque del componente.
-#   - Freno anti-bucle: más de $MaxReinicios reinicios en $VentanaMin minutos => deja de reiniciar
-#     ese componente y registra ERROR (un error de configuración no se arregla reiniciando).
+#     Lo que ya responde al iniciarse el vigilante no tiene gracia: se vigila desde el primer ciclo.
+#   - Freno anti-bucle: $MaxReinicios reinicios en la ventana => deja de reiniciar ese componente y
+#     registra ERROR (un error de configuración no se arregla reiniciando). La ventana es de
+#     $VentanaMin minutos o más: al menos $MaxReinicios × (gracia + $FallosParaReiniciar chequeos),
+#     porque con gracias de 2-4 min una ventana fija de 10 min nunca juntaría los reinicios.
+#   - Si falta logs\pids\vigilante.pid (lo borra detener.ps1), DonaTrack se está apagando: termina.
 #  Todo queda en logs\vigilante.json (visible en Grafana vía Loki).
 # =============================================================================
 param(
@@ -20,15 +24,22 @@ param(
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "comun.ps1")
 
+New-Item -ItemType Directory -Force -Path $DirPids | Out-Null
+$archivoPid = Join-Path $DirPids "vigilante.pid"
+$PID | Set-Content $archivoPid # lo usa detener.ps1 (y la barrera de apagado, más abajo)
+
 $componentes = Get-Componentes
 $estado = @{}
 foreach ($c in $componentes) {
-    $estado[$c.nombre] = @{ fallos = 0; reinicios = @(); graciaHasta = (Get-Date).AddSeconds([int]$c.espera); abandonado = $false }
+    $gracia = if (Test-Salud $c.salud) { Get-Date } else { (Get-Date).AddSeconds([int]$c.espera) }
+    $ventana = [Math]::Max($VentanaMin * 60, $MaxReinicios * ([int]$c.espera + $Intervalo * $FallosParaReiniciar))
+    $estado[$c.nombre] = @{ fallos = 0; reinicios = @(); graciaHasta = $gracia; ventanaSeg = $ventana; abandonado = $false }
 }
-Escribir-LogJson "vigilante" "INFO" "Vigilante iniciado: cada $Intervalo s, reinicio tras $FallosParaReiniciar fallos, máx. $MaxReinicios reinicios en $VentanaMin min"
+Escribir-LogJson "vigilante" "INFO" "Vigilante iniciado: cada $Intervalo s, reinicio tras $FallosParaReiniciar fallos, máx. $MaxReinicios reinicios en $VentanaMin min (o más, según la gracia de cada componente)"
 
 while ($true) {
     foreach ($c in $componentes) {
+        if (-not (Test-Path $archivoPid)) { Escribir-LogJson "vigilante" "INFO" "Vigilante detenido (DonaTrack se está apagando)"; exit 0 }
         $e = $estado[$c.nombre]
         if ($e.abandonado -or (Get-Date) -lt $e.graciaHasta) { continue }
 
@@ -46,14 +57,15 @@ while ($true) {
             continue
         }
 
-        $desde = (Get-Date).AddMinutes(-$VentanaMin)
+        $desde = (Get-Date).AddSeconds(-$e.ventanaSeg)
         $e.reinicios = @($e.reinicios | Where-Object { $_ -gt $desde })
         if ($e.reinicios.Count -ge $MaxReinicios) {
             $e.abandonado = $true
-            Escribir-LogJson "vigilante" "ERROR" "$($c.nombre) se reinició $MaxReinicios veces en $VentanaMin min: NO se reintenta más. Revisá logs\$($c.nombre).anterior.log"
+            Escribir-LogJson "vigilante" "ERROR" "$($c.nombre) se reinició $MaxReinicios veces en $([Math]::Ceiling($e.ventanaSeg / 60)) min: NO se reintenta más. Revisá logs\$($c.nombre).anterior.log"
             continue
         }
 
+        if (-not (Test-Path $archivoPid)) { Escribir-LogJson "vigilante" "INFO" "Vigilante detenido (DonaTrack se está apagando)"; exit 0 }
         $motivo = if ($vivo) { "health check fallido $($e.fallos) veces" } else { "el proceso terminó" }
         Escribir-LogJson "vigilante" "WARN" "Reiniciando $($c.nombre) ($motivo)"
         Detener-Componente $c.nombre
