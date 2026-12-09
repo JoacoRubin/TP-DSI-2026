@@ -1,5 +1,6 @@
 package ar.utn.donatrack.donaciones.asignacion.infrastructure.web;
 
+import jakarta.validation.Valid;
 import ar.utn.donatrack.donaciones.asignacion.application.ActualizarPesos;
 import ar.utn.donatrack.donaciones.asignacion.application.ConfirmarAsignacion;
 import ar.utn.donatrack.donaciones.asignacion.application.ConsultasAsignacion;
@@ -104,7 +105,7 @@ class MatchmakingController {
 
     @PostMapping("/api/donaciones/{id}/asignacion")
     @Transactional
-    Map<String, String> asignar(@PathVariable UUID id, @RequestBody AsignacionRequest req, Authentication auth) {
+    Map<String, String> asignar(@PathVariable UUID id, @Valid @RequestBody AsignacionRequest req, Authentication auth) {
         Donacion d = confirmar.ejecutar(id, req.necesidadId(), Solicitantes.de(auth));
         return Map.of("donacionId", d.id().toString(), "estado", d.estado().name(), "entidadId", d.entidadId().toString());
     }
