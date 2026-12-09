@@ -25,6 +25,21 @@ class NecesidadTest {
         assertThat(sillas.admiteDonaciones(HOY)).isFalse();
     }
 
+    /** Auditoría B-09: se podía bajar a 3 una necesidad con 10 comprometidas (requerida 3, comprometida 10). */
+    @Test
+    void noSePuedeBajarLaCantidadPorDebajoDeLoYaComprometido() {
+        NecesidadExtraordinaria sillas = extraordinaria(escuela, SILLAS, "sillas", 30);
+        sillas.comprometer(10);
+
+        assertThatThrownBy(() -> sillas.actualizar("otra cosa", 3, null))
+                .isInstanceOf(ReglaDeNegocioException.class).hasMessageContaining("10");
+        assertThat(sillas.cantidadRequerida()).isEqualTo(30);
+        assertThat(sillas.descripcion()).as("no queda a medio cambiar").isEqualTo("sillas");
+
+        sillas.actualizar("sillas", 10, null);
+        assertThat(sillas.cantidadRequerida()).isEqualTo(10);
+    }
+
     @Test
     void lasCantidadesComprometidasReducenLoPendienteHastaQueSeRecibenOLiberan() {
         NecesidadExtraordinaria sillas = extraordinaria(escuela, SILLAS, "sillas", 30);

@@ -1,5 +1,6 @@
 package ar.utn.donatrack.donaciones.beneficiarias.domain;
 
+import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import ar.utn.donatrack.donaciones.compartido.domain.Textos;
 
 import java.time.Instant;
@@ -76,8 +77,14 @@ public abstract class Necesidad {
     }
 
     public void actualizar(String descripcion, int cantidadRequerida, String unidad) {
-        this.descripcion = Textos.requerido(descripcion, "descripción");
-        this.cantidadRequerida = validarCantidad(cantidadRequerida);
+        String nuevaDescripcion = Textos.requerido(descripcion, "descripción");
+        int nueva = validarCantidad(cantidadRequerida);
+        if (nueva < cantidadComprometida) {
+            throw new ReglaDeNegocioException("Ya hay " + cantidadComprometida + " " + this.unidad
+                    + " comprometidas en donaciones asignadas: la cantidad requerida no puede ser menor.");
+        }
+        this.descripcion = nuevaDescripcion;
+        this.cantidadRequerida = nueva;
         if (unidad != null && !unidad.isBlank()) {
             this.unidad = unidad.trim();
         }
