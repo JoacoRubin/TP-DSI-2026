@@ -26,6 +26,15 @@ if ($versionJava -match '"(\d+)' -and ([int]$Matches[1] -lt 21 -or [int]$Matches
 
 $componentes = Get-Componentes
 
+$ocupados = @(Get-PuertosOcupados)
+if ($ocupados.Count -gt 0) {
+    Write-Host "No se inicia DonaTrack: estos puertos ya están en uso." -ForegroundColor Red
+    $ocupados | ForEach-Object { Write-Host ("  {0} (puerto {1}): PID {2}" -f $_.nombre, $_.puerto, $_.proceso) }
+    Write-Host "Si es una instancia anterior de DonaTrack, detenela con .\scripts\detener.ps1."
+    Write-Host "Si sigue ocupado, cerrá ese proceso: Stop-Process -Id <PID> -Force"
+    exit 1
+}
+
 $faltaAlguno = $componentes | Where-Object { -not (Test-Path $_.jar) }
 if ($Recompilar -or $faltaAlguno) {
     Write-Host "Compilando todos los módulos (la primera vez descarga dependencias)..." -ForegroundColor Cyan

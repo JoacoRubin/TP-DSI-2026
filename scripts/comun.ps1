@@ -66,6 +66,32 @@ function Detener-MongodHuerfanos {
         }
 }
 
+# PID que escucha en el puerto TCP ($null si nadie).
+function Get-PidEnPuerto([int]$puerto) {
+    $conexion = Get-NetTCPConnection -State Listen -LocalPort $puerto -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($conexion) { return [int]$conexion.OwningProcess }
+    return $null
+}
+
+# Puertos de DonaTrack que ya atiende algún proceso. Arrancar encima de otra instancia (o de un proceso
+# que quedó de un arranque interrumpido) hacía que el health check le respondiera al viejo: el nuevo
+# moría sin que nadie lo notara y la base H2 quedaba tomada. (Se usa "proceso": $pid es automática.)
+function Get-PuertosOcupados {
+    Get-Componentes | ForEach-Object {
+        $escucha = Get-PidEnPuerto ([int]$_.puerto)
+        if ($escucha) { [pscustomobject]@{ nombre = $_.nombre; puerto = $_.puerto; proceso = $escucha } }
+    }
+}
+
+# PID que el propio servicio anota al arrancar (Spring Boot: "... with PID N"): el del java.exe real.
+function Get-PidDelLog([string]$nombre) {
+    $log = Join-Path $script:Raiz "logs\$nombre.log"
+    if (-not (Test-Path $log)) { return $null }
+    $m = Select-String -Path $log -Pattern 'with PID (\d+)' -List -ErrorAction SilentlyContinue
+    if ($m) { return [int]$m.Matches[0].Groups[1].Value }
+    return $null
+}
+
 # Log en JSON (mismo formato ECS que los servicios) para que Alloy/Loki lo muestren en Grafana.
 function Escribir-LogJson([string]$servicio, [string]$nivel, [string]$mensaje) {
     $linea = [ordered]@{

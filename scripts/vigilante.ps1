@@ -33,7 +33,7 @@ $estado = @{}
 foreach ($c in $componentes) {
     $gracia = if (Test-Salud $c.salud) { Get-Date } else { (Get-Date).AddSeconds([int]$c.espera) }
     $ventana = [Math]::Max($VentanaMin * 60, $MaxReinicios * ([int]$c.espera + $Intervalo * $FallosParaReiniciar))
-    $estado[$c.nombre] = @{ fallos = 0; reinicios = @(); graciaHasta = $gracia; ventanaSeg = $ventana; abandonado = $false }
+    $estado[$c.nombre] = @{ fallos = 0; reinicios = @(); graciaHasta = $gracia; ventanaSeg = $ventana; abandonado = $false; ajeno = $false }
 }
 Escribir-LogJson "vigilante" "INFO" "Vigilante iniciado: cada $Intervalo s, reinicio tras $FallosParaReiniciar fallos, máx. $MaxReinicios reinicios en $VentanaMin min (o más, según la gracia de cada componente)"
 
@@ -44,6 +44,22 @@ while ($true) {
         if ($e.abandonado -or (Get-Date) -lt $e.graciaHasta) { continue }
 
         $vivo = Test-ProcesoVivo (Get-PidComponente $c.nombre)
+        # Igual que vigilante.sh: el PID registrado no está vivo, pero el puerto responde. Si quien escucha
+        # es nuestro servicio (el PID que anotó en su log), se adopta. Si es otro proceso, relanzar no sirve:
+        # el nuevo muere por el puerto o la base tomada, y se entraba en un bucle de reinicios.
+        if (-not $vivo -and (Test-Salud $c.salud)) {
+            $escucha = Get-PidEnPuerto ([int]$c.puerto)
+            if ($escucha -and $escucha -eq (Get-PidDelLog $c.nombre)) {
+                $escucha | Set-Content (Join-Path $DirPids "$($c.nombre).pid")
+                $vivo = $true
+            } else {
+                if (-not $e.ajeno) {
+                    Escribir-LogJson "vigilante" "ERROR" "$($c.nombre): el puerto $($c.puerto) lo atiende otro proceso (PID $escucha), no el registrado. No se reinicia: detené DonaTrack, cerrá ese proceso y volvé a iniciar."
+                    $e.ajeno = $true
+                }
+                continue
+            }
+        }
         $sano = $vivo -and (Test-Salud $c.salud)
         if ($sano) {
             if ($e.fallos -gt 0) { Escribir-LogJson "vigilante" "INFO" "$($c.nombre) se recuperó sin reiniciar" }
