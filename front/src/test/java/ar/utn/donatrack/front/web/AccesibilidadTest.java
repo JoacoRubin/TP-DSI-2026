@@ -527,4 +527,18 @@ class AccesibilidadTest {
         });
         assertThat(repetidos).isEmpty();
     }
+
+    /** E1 (WCAG 1.3.1): en cada página el primer título es el h1. */
+    @Test
+    void ningunSubtituloApareceAntesDelTituloPrincipal() {
+        List<String> mal = new ArrayList<>();
+        DOCUMENTOS.forEach((plantilla, doc) -> {
+            Element main = doc.selectFirst("main");
+            Element primero = main == null ? null : main.selectFirst("h1, h2, h3, h4, h5, h6");
+            if (esPagina(plantilla) && main != null && main.selectFirst("h1") != null && !primero.tagName().equals("h1")) {
+                mal.add(plantilla + " → " + primero.tagName() + " \"" + primero.text() + "\"");
+            }
+        });
+        assertThat(mal).isEmpty();
+    }
 }
