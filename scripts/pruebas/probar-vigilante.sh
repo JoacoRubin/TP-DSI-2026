@@ -30,6 +30,13 @@ vigilar() { # tipo sandbox segundos: corre el vigilante con intervalo de 2 s y v
   fi
 }
 
+# PowerShell tarda varios segundos en arrancar: antes de provocar la falla hay que esperar a que el
+# vigilante haya hecho su chequeo inicial (si no, el componente ya está caído al empezar y le toca gracia).
+esperar_inicio() { # sandbox
+  for _ in $(seq 1 60); do grep -q 'Vigilante iniciado' "$1/logs/vigilante.json" 2>/dev/null && return 0; sleep 0.5; done
+  return 1
+}
+
 veredicto() { # descripción condición
   if eval "$2"; then echo "OK    $1"; else echo "FALLA $1"; FALLAS=$((FALLAS + 1)); fi
 }
@@ -54,9 +61,9 @@ probar() { # tipo
   servidor=$!; winpid="$(pid_windows "$servidor")"
   for _ in $(seq 1 20); do salud_ok "http://localhost:18998/actuator/health" && break; sleep 0.5; done
   echo "$winpid" > "$S/logs/pids/sano.pid"
-  vigilar "$t" "$S" 30 &
+  vigilar "$t" "$S" 45 &
   vigilante=$!
-  sleep 8
+  esperar_inicio "$S"; sleep 2
   matar_pid "$winpid"; kill "$servidor" 2>/dev/null
   wait "$vigilante"
   veredicto "una caída en los primeros segundos se detecta sin esperar la gracia de 90 s" \
@@ -65,9 +72,9 @@ probar() { # tipo
   # Apagado: sin logs/pids/vigilante.pid (lo borra detener) el vigilante termina y no relanza nada.
   S="$(sandbox "$t")"
   printf 'nombre,jar,puerto,espera\nroto,no-existe.jar,18999,5\n' > "$S/scripts/componentes.csv"
-  vigilar "$t" "$S" 20 &
+  vigilar "$t" "$S" 30 &
   vigilante=$!
-  sleep 1; rm -f "$S/logs/pids/vigilante.pid"
+  esperar_inicio "$S"; rm -f "$S/logs/pids/vigilante.pid"
   wait "$vigilante"
   veredicto "si DonaTrack se está apagando, el vigilante se detiene sin relanzar" \
     "grep -q 'se está apagando' '$S/logs/vigilante.json' && ! grep -q 'relanzado' '$S/logs/vigilante.json'"
