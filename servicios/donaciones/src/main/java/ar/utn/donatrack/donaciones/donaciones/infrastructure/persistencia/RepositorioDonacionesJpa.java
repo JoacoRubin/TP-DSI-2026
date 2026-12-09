@@ -6,6 +6,7 @@ import ar.utn.donatrack.donaciones.donaciones.domain.DonacionRepositorio;
 import ar.utn.donatrack.donaciones.donaciones.domain.EstadoDonacion;
 import ar.utn.donatrack.donaciones.donaciones.domain.FiltroDonaciones;
 import ar.utn.donatrack.donaciones.donaciones.domain.ResumenDonacion;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -14,6 +15,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -31,6 +33,11 @@ import java.util.UUID;
 interface DonacionJpaRepository extends JpaRepository<DonacionJpa, UUID>, JpaSpecificationExecutor<DonacionJpa> {
 
     List<DonacionJpa> findByEstadoOrderByRegistradaEnAsc(EstadoDonacion estado);
+
+    /** SELECT ... FOR UPDATE: la fila queda bloqueada hasta que termine la transacción. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select d from DonacionJpa d where d.id = :id")
+    Optional<DonacionJpa> bloquear(@Param("id") UUID id);
 
     @Query("select d.entidadId, count(d) from DonacionJpa d where d.estado = :estado and d.entregadaEn >= :desde group by d.entidadId")
     List<Object[]> contarPorEntidad(@Param("estado") EstadoDonacion estado, @Param("desde") Instant desde);
@@ -78,6 +85,11 @@ class RepositorioDonacionesJpa implements DonacionRepositorio {
     @Transactional(readOnly = true)
     public Optional<Donacion> buscar(UUID id) {
         return jpa.findById(id).map(DonacionJpa::aDominio);
+    }
+
+    @Override
+    public Optional<Donacion> buscarParaModificar(UUID id) {
+        return jpa.bloquear(id).map(DonacionJpa::aDominio);
     }
 
     @Override

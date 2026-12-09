@@ -55,7 +55,8 @@ public class ConfirmarAsignacion {
     }
 
     public Donacion ejecutar(UUID donacionId, UUID necesidadId, Solicitante solicitante) {
-        Donacion d = donaciones.buscar(donacionId).orElseThrow(() -> new RecursoNoEncontradoException("Donación", donacionId));
+        // Bloquea la donación: una asignación simultánea espera y después la ve ASIGNADA (422 de siempre).
+        Donacion d = donaciones.buscarParaModificar(donacionId).orElseThrow(() -> new RecursoNoEncontradoException("Donación", donacionId));
         if (d.estado() != EstadoDonacion.EN_DEPOSITO) {
             throw new ReglaDeNegocioException("La donación ya no está disponible para asignar");
         }

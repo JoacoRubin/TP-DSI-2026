@@ -94,6 +94,7 @@ public final class EnMemoria {
     public static class Donaciones implements DonacionRepositorio {
         public final Map<UUID, Donacion> datos = new LinkedHashMap<>();
         public Optional<Donacion> buscar(UUID id) { return Optional.ofNullable(datos.get(id)); }
+        public Optional<Donacion> buscarParaModificar(UUID id) { return buscar(id); }
         public List<Donacion> buscarTodas(Collection<UUID> ids) { return ids.stream().map(datos::get).filter(Objects::nonNull).toList(); }
         public void guardar(Donacion d) { datos.put(d.id(), d); }
         public void guardarTodas(Collection<Donacion> ds) { ds.forEach(this::guardar); }

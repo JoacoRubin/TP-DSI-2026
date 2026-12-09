@@ -13,6 +13,12 @@ public interface DonacionRepositorio {
 
     Optional<Donacion> buscar(UUID id);
 
+    /**
+     * Lee la donación para cambiarla y la bloquea hasta el fin de la transacción: otro pedido que quiera
+     * modificarla a la vez espera y después la ve ya cambiada (no hay dos asignaciones de la misma donación).
+     */
+    Optional<Donacion> buscarParaModificar(UUID id);
+
     List<Donacion> buscarTodas(Collection<UUID> ids);
 
     void guardar(Donacion donacion);
