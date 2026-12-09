@@ -47,7 +47,7 @@ class ExportacionesController {
                         (a, b) -> a));
         Map<String, String> donantes = new HashMap<>();
         TablaCsv tabla = new TablaCsv(List.of("Donación", "Categoría", "Subcategoría", "Cantidad", "Unidad", "Estado",
-                "Donante", "Entidad", "Ingreso", "Entrega"));
+                "Depósito", "Donante", "Entidad", "Ingreso", "Entrega"));
 
         int pagina = 0;
         int totalPaginas;
@@ -58,7 +58,7 @@ class ExportacionesController {
             for (Map<String, Object> d : elementos) {
                 Object entidadId = d.get("entidadId");
                 tabla.fila(Arrays.asList(d.get("descripcionCorta"), d.get("categoria"), d.get("subcategoria"),
-                        d.get("cantidadTotal"), d.get("unidad"), d.get("estadoEtiqueta"),
+                        d.get("cantidadTotal"), d.get("unidad"), d.get("estadoEtiqueta"), d.get("depositoNombre"),
                         donantes.computeIfAbsent(String.valueOf(d.get("donanteId")), this::nombreDonante),
                         entidadId == null ? null : entidades.get(String.valueOf(entidadId)),
                         fecha(d.get("registradaEn")), fecha(d.get("entregadaEn"))));

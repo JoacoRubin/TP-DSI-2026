@@ -77,6 +77,22 @@ class DepositosEnAdminTest {
         verify(donaciones).postLista(eq("/api/donaciones"), argThat(c -> "MOZART".equals(((Map<?, ?>) c).get("deposito"))));
     }
 
+    /** Con dos sedes, el listado dice dónde está cada donación (antes había que abrir una por una). */
+    @Test
+    void elListadoDeDonacionesMuestraElDepositoDeCadaUna() throws Exception {
+        Map<String, Object> sillas = new java.util.HashMap<>(Map.of(
+                "id", "11111111-1111-1111-1111-111111111111", "descripcionCorta", "12 unidades de Sillas", "categoria", "Mobiliario",
+                "registradaEn", "2026-12-09T12:00:00Z", "estado", "EN_DEPOSITO", "estadoEtiqueta", "En depósito",
+                "deposito", "MOZART", "depositoNombre", "Campus Mozart 2300"));
+        sillas.put("fechaVencimiento", null);
+        when(donaciones.get("/api/donaciones?pagina=0&tamanio=15"))
+                .thenReturn(Map.of("elementos", List.of(sillas), "pagina", 0, "total", 1, "totalPaginas", 1));
+
+        mvc.perform(get("/admin/donaciones").with(authentication(admin())))
+                .andExpect(content().string(allOf(containsString("<th>Depósito</th>"),
+                        containsString("data-etiqueta=\"Depósito\">Campus Mozart 2300<"))));
+    }
+
     @Test
     void elCamionSeRegistraEnSuDeposito() throws Exception {
         mvc.perform(get("/admin/camiones").with(authentication(admin())))

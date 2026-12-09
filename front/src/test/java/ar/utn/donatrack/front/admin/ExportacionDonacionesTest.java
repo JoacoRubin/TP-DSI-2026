@@ -59,6 +59,7 @@ class ExportacionDonacionesTest {
         d.put("registradaEn", "2026-11-10T12:00:00Z");
         d.put("entregadaEn", "2026-11-13T15:00:00Z");
         d.put("entidadId", entidad);
+        d.put("depositoNombre", "Campus Mozart 2300");
         return d;
     }
 
@@ -92,8 +93,8 @@ class ExportacionDonacionesTest {
         assertThat(r.getHeader("Content-Disposition")).startsWith("attachment; filename=\"donaciones-").endsWith(".csv\"");
         String csv = new String(r.getContentAsByteArray(), StandardCharsets.UTF_8);
         assertThat(csv.lines().toList()).hasSize(3);
-        assertThat(csv).contains("Donación;Categoría;Subcategoría;Cantidad;Unidad;Estado;Donante;Entidad;Ingreso;Entrega")
-                .contains("20 unidades de Frazadas;Abrigo y descanso;Frazadas;20;unidades;Entregada;Ana Pérez;Hogar de Niños Medrano;")
+        assertThat(csv).contains("Donación;Categoría;Subcategoría;Cantidad;Unidad;Estado;Depósito;Donante;Entidad;Ingreso;Entrega")
+                .contains("20 unidades de Frazadas;Abrigo y descanso;Frazadas;20;unidades;Entregada;Campus Mozart 2300;Ana Pérez;Hogar de Niños Medrano;")
                 .contains("\"Sillas; mesas\"");
         // El nombre de cada donante se pide una sola vez aunque aparezca en varias donaciones.
         verify(donaciones, times(1)).get("/api/donantes/{id}", ANA);

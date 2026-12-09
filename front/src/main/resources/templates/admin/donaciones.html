@@ -17,17 +17,18 @@
         <p class="suave mt-4" th:text="${@fmt.cantidad(resultado.total, 'donación', 'donaciones')}"></p>
         <div class="tabla-envoltura">
             <table class="apilable">
-                <thead><tr><th>Donación</th><th>Categoría</th><th>Ingreso</th><th>Vence</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+                <thead><tr><th>Donación</th><th>Categoría</th><th>Ingreso</th><th>Vence</th><th>Depósito</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr></thead>
                 <tbody>
                 <tr th:each="d : ${resultado.elementos}">
                     <td data-etiqueta="Donación"><strong th:text="${d.descripcionCorta}"></strong></td>
                     <td data-etiqueta="Categoría" th:with="icono=${@fmt.iconoCategoria(d.categoria)}"><span class="categoria"><svg class="icono chico-icono" aria-hidden="true"><use th:href="${'/img/iconos.svg#' + icono}"/></svg><span th:text="${d.categoria}"></span></span></td>
                     <td data-etiqueta="Ingreso" th:text="${@fmt.fecha(d.registradaEn)}"></td>
                     <td data-etiqueta="Vence" th:text="${@fmt.fecha(d.fechaVencimiento)}"></td>
+                    <td data-etiqueta="Depósito" th:text="${d.depositoNombre}"></td>
                     <td data-etiqueta="Estado"><span class="estado" th:classappend="${@fmt.claseEstado(d.estado)}" th:text="${d.estadoEtiqueta}"></span></td>
                     <td><a class="boton chico secundario" th:href="@{/admin/donaciones/{id}(id=${d.id})}">Gestionar</a></td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(resultado.elementos)}"><td colspan="6" class="vacio">Sin resultados.</td></tr>
+                <tr th:if="${#lists.isEmpty(resultado.elementos)}"><td colspan="7" class="vacio">Sin resultados.</td></tr>
                 </tbody>
             </table>
         </div>
