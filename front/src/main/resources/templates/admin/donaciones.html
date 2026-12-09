@@ -10,7 +10,7 @@
                 <a class="boton secundario" download
                    th:href="@{/admin/donaciones/exportar(estado=${filtro.estado}, categoria=${filtro.categoria})}"
                    title="Descarga el listado con los filtros aplicados, para abrir con Excel">⬇ Exportar CSV</a>
-                <a class="boton" href="/admin/donaciones/nueva">➕ Registrar donación</a>
+                <a class="boton" href="/admin/donaciones/nueva"><span aria-hidden="true">➕</span> Registrar donación</a>
             </div>
         </div>
         <div class="mt-4" th:replace="~{fragmentos/filtros :: donaciones('/admin/donaciones', ${filtro}, ${categorias}, false)}"></div>

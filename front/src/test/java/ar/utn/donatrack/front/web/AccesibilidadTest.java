@@ -541,4 +541,18 @@ class AccesibilidadTest {
         });
         assertThat(mal).isEmpty();
     }
+
+    /** E4: un emoji en el texto se lee en voz alta ("camión, zzz"); va dentro de un elemento aria-hidden. */
+    @Test
+    void losEmojisDecorativosNoLosLeeElLector() {
+        Pattern emoji = Pattern.compile("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]");
+        List<String> leidos = new ArrayList<>();
+        DOCUMENTOS.forEach((plantilla, doc) -> doc.select("body *").forEach(e -> {
+            if (!e.tagName().equals("script") && emoji.matcher(e.ownText()).find()
+                    && e.closest("[aria-hidden=true]") == null) {
+                leidos.add(plantilla + " → " + e.ownText());
+            }
+        }));
+        assertThat(leidos).isEmpty();
+    }
 }

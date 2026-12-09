@@ -12,7 +12,7 @@
                  th:if="${donacion.estado == 'EN_DEPOSITO' or donacion.estado == 'ASIGNADA' or donacion.estado == 'LISTA_PARA_ENTREGAR' or donacion.estado == 'ENTREGA_FALLIDA'}">
             <h2 id="t-acciones">Acciones de depósito</h2>
             <div class="grilla">
-                <a class="boton" th:if="${donacion.estado == 'EN_DEPOSITO'}" th:href="@{/admin/asignaciones/{id}(id=${donacion.id})}">🎯 Asignar entidad</a>
+                <a class="boton" th:if="${donacion.estado == 'EN_DEPOSITO'}" th:href="@{/admin/asignaciones/{id}(id=${donacion.id})}"><span aria-hidden="true">🎯</span> Asignar entidad</a>
                 <form th:action="@{/admin/donaciones/{id}/estado(id=${donacion.id})}" method="post"
                       data-confirmar="La donación quedará como vencida y no podrá entregarse.">
                     <input type="hidden" name="estado" value="VENCIDA">

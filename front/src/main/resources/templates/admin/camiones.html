@@ -11,7 +11,7 @@
                 <div class="pila">
                     <form class="tarjeta" th:each="c : ${camiones}" th:action="@{/admin/camiones/{id}(id=${c.id})}" method="post">
                         <div class="fila-entre">
-                            <h3 class="mb-0">🚚 <span th:text="${c.patente}"></span></h3>
+                            <h3 class="mb-0"><span aria-hidden="true">🚚</span> <span th:text="${c.patente}"></span></h3>
                             <span class="estado" th:classappend="${c.activo ? 'exito' : 'neutro'}" th:text="${c.activo ? 'Activo' : 'Fuera de servicio'}"></span>
                         </div>
                         <input type="hidden" name="patente" th:value="${c.patente}">

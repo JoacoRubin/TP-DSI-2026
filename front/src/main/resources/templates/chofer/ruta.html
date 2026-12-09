@@ -20,12 +20,12 @@
         </form>
 
         <section class="tarjeta mt-4" th:if="${ruta.estado == 'EN_CURSO'}" aria-labelledby="t-gps">
-            <h2 id="t-gps">📡 Ubicación en tiempo real</h2>
+            <h2 id="t-gps"><span aria-hidden="true">📡</span> Ubicación en tiempo real</h2>
             <p class="chico suave">Mientras la ruta está activa, esta pantalla reporta tu ubicación (como la app móvil del chofer).</p>
             <p id="gps-estado" aria-live="polite">Esperando permiso de ubicación…</p>
             <div class="fila">
                 <button class="boton secundario chico" type="button" id="usar-gps">Usar GPS del dispositivo</button>
-                <button class="boton secundario chico" type="button" id="simular" aria-pressed="false">🧪 Simular recorrido</button>
+                <button class="boton secundario chico" type="button" id="simular" aria-pressed="false"><span aria-hidden="true">🧪</span> Simular recorrido</button>
             </div>
         </section>
 

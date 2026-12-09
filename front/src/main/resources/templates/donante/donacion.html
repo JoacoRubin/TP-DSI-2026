@@ -7,7 +7,7 @@
         <nav class="migas" aria-label="Ubicación"><a href="/donante/donaciones">Mis donaciones</a> › Detalle</nav>
         <div class="fila-entre">
             <h1 class="mb-0">Detalle de la donación</h1>
-            <a class="boton secundario" th:href="@{/donante/donaciones/{id}/comprobante(id=${donacion.id})}">🧾 Constancia de donación</a>
+            <a class="boton secundario" th:href="@{/donante/donaciones/{id}/comprobante(id=${donacion.id})}"><span aria-hidden="true">🧾</span> Constancia de donación</a>
         </div>
         <div class="mt-4"></div>
         <div class="banner info" th:if="${entidad != null}">

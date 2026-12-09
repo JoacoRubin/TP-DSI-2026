@@ -17,7 +17,7 @@
                 </div>
 
                 <th:block th:if="${e != null and e.estado == 'EN_TRASLADO'}">
-                    <div class="banner aviso mt-4">🚚 En camino en el camión <strong th:text="${e.patente}"></strong>.
+                    <div class="banner aviso mt-4"><span aria-hidden="true">🚚</span> En camino en el camión <strong th:text="${e.patente}"></strong>.
                         <a href="/entidad/seguimiento">Ver en el mapa</a></div>
                     <div class="grilla estirada">
                         <form th:action="@{/entidad/entregas/{id}/recepcion(id=${e.id})}" method="post" enctype="multipart/form-data">
@@ -27,7 +27,7 @@
                                        th:attr="aria-describedby='fotos-ayuda-' + ${e.id}">
                                 <span class="ayuda" th:id="'fotos-ayuda-' + ${e.id}">JPG, PNG o WEBP. Máximo 5 MB cada una.</span>
                             </div>
-                            <button class="boton" type="submit"><span class="spinner" aria-hidden="true"></span>✅ Confirmar recepción</button>
+                            <button class="boton" type="submit"><span class="spinner" aria-hidden="true"></span><span aria-hidden="true">✅</span> Confirmar recepción</button>
                         </form>
                         <form th:action="@{/entidad/entregas/{id}/no-recibida(id=${e.id})}" method="post"
                               data-confirmar="Vamos a informar a la administración y a la persona donante que la entrega no llegó.">

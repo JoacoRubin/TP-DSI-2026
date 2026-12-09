@@ -36,9 +36,9 @@
                         <p class="mt-4"><strong th:text="${panel.progreso.actual} + ' / ' + ${panel.progreso.mision.objetivo}"></strong>
                             · <span th:text="${panel.progreso.restante == 0 ? '¡Completada!' : 'Te faltan ' + panel.progreso.restante}"></span></p>
                         <p class="chico suave mb-0" th:if="${panel.progreso.mision.tipo == 'RACHA'}">
-                            ⚠️ Las rachas se pierden si pasa un mes completo sin donar.</p>
+                            <span aria-hidden="true">⚠️</span> Las rachas se pierden si pasa un mes completo sin donar.</p>
                     </th:block>
-                    <p th:if="${panel.progreso == null}">🏆 ¡Completaste todas las misiones! Sos parte del corazón de DonaTrack.</p>
+                    <p th:if="${panel.progreso == null}"><span aria-hidden="true">🏆</span> ¡Completaste todas las misiones! Sos parte del corazón de DonaTrack.</p>
 
                     <h3 class="mt-5">Todas las misiones</h3>
                     <div class="mision" th:each="m : ${panel.misiones}" th:classappend="${m.estado}">

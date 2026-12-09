@@ -7,7 +7,7 @@
         <div class="fila-entre">
             <h1 class="mb-0">Asignación de donaciones</h1>
             <form th:action="@{/admin/asignaciones/ejecucion}" method="post" class="mb-0">
-                <button class="boton" type="submit"><span class="spinner" aria-hidden="true"></span>⚙️ Ejecutar algoritmos ahora</button>
+                <button class="boton" type="submit"><span class="spinner" aria-hidden="true"></span><span aria-hidden="true">⚙️</span> Ejecutar algoritmos ahora</button>
             </form>
         </div>
         <p class="suave mt-4">Los algoritmos corren automáticamente todas las noches (3:00, horario de baja carga).
@@ -31,7 +31,7 @@
                             </td>
                             <td><a class="boton chico" th:href="@{/admin/asignaciones/{id}(id=${p.donacionId})}">Asignar</a></td>
                         </tr>
-                        <tr th:if="${#lists.isEmpty(pendientes)}"><td colspan="4" class="vacio">No hay donaciones esperando asignación 🎉</td></tr>
+                        <tr th:if="${#lists.isEmpty(pendientes)}"><td colspan="4" class="vacio">No hay donaciones esperando asignación <span aria-hidden="true">🎉</span></td></tr>
                         </tbody>
                     </table>
                 </div>
