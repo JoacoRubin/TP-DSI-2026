@@ -30,13 +30,21 @@ public class CrearEntrega {
         this.reloj = reloj;
     }
 
-    public Entrega ejecutar(Comando c) {
-        return entregas.buscarPorDonacion(c.donacionId())
-                .filter(e -> e.estado() != EstadoEntrega.CANCELADA)
-                .orElseGet(() -> entregas.registrarSiNoHayActiva(Entrega.nueva(UUID.randomUUID(), c.donacionId(),
-                        c.donanteId(), c.donanteNombre(), c.entidadId(),
-                        new Destino(c.entidadNombre(), c.direccion(), c.latitud(), c.longitud()),
-                        new DetalleDonacion(c.descripcion(), c.subcategoria(), c.cantidad(), c.unidad()),
-                        c.pesoKg(), c.volumenM3(), c.deposito(), reloj.instant())));
+    /** {@code creada}: false si ya había una entrega activa para la donación (el aviso repetido es idempotente). */
+    public record Resultado(Entrega entrega, boolean creada) {
+    }
+
+    public Resultado ejecutar(Comando c) {
+        var activa = entregas.buscarPorDonacion(c.donacionId()).filter(e -> e.estado() != EstadoEntrega.CANCELADA);
+        if (activa.isPresent()) {
+            return new Resultado(activa.get(), false);
+        }
+        Entrega nueva = Entrega.nueva(UUID.randomUUID(), c.donacionId(), c.donanteId(), c.donanteNombre(), c.entidadId(),
+                new Destino(c.entidadNombre(), c.direccion(), c.latitud(), c.longitud()),
+                new DetalleDonacion(c.descripcion(), c.subcategoria(), c.cantidad(), c.unidad()),
+                c.pesoKg(), c.volumenM3(), c.deposito(), reloj.instant());
+        Entrega registrada = entregas.registrarSiNoHayActiva(nueva);
+        // Si otro aviso simultáneo ganó la carrera, registrarSiNoHayActiva devuelve la suya.
+        return new Resultado(registrada, registrada.id().equals(nueva.id()));
     }
 }

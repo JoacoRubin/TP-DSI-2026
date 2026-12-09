@@ -106,10 +106,11 @@ class LogisticaController {
 
     // ================================================================ entregas
 
+    /** Idempotente por donación: 201 si la crea, 200 si ya existía (el aviso repetido no duplica). */
     @PostMapping("/api/entregas")
-    @ResponseStatus(HttpStatus.CREATED)
-    EntregaVista crear(@Valid @RequestBody EntregaRequest pedido) {
-        return EntregaVista.de(crearEntrega.ejecutar(pedido.aComando()));
+    ResponseEntity<EntregaVista> crear(@Valid @RequestBody EntregaRequest pedido) {
+        CrearEntrega.Resultado r = crearEntrega.ejecutar(pedido.aComando());
+        return ResponseEntity.status(r.creada() ? HttpStatus.CREATED : HttpStatus.OK).body(EntregaVista.de(r.entrega()));
     }
 
     /** Lo que llega de Donaciones. Sin donación o entidad, antes era un 500 (NullPointerException al crear la entrega). */

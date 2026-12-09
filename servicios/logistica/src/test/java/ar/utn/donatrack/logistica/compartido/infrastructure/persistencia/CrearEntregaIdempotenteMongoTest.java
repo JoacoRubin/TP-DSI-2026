@@ -69,9 +69,9 @@ class CrearEntregaIdempotenteMongoTest {
         int hilos = 8;
         CountDownLatch largada = new CountDownLatch(1);
         ExecutorService pool = Executors.newFixedThreadPool(hilos);
-        List<Future<Entrega>> resultados = new ArrayList<>();
+        List<Future<CrearEntrega.Resultado>> resultados = new ArrayList<>();
         for (int i = 0; i < hilos; i++) {
-            Callable<Entrega> tarea = () -> {
+            Callable<CrearEntrega.Resultado> tarea = () -> {
                 largada.await();
                 return crear.ejecutar(comando(donacionId));
             };
@@ -79,13 +79,17 @@ class CrearEntregaIdempotenteMongoTest {
         }
         largada.countDown();
         List<UUID> ids = new ArrayList<>();
-        for (Future<Entrega> f : resultados) {
-            ids.add(f.get().id());
+        int creadas = 0;
+        for (Future<CrearEntrega.Resultado> f : resultados) {
+            ids.add(f.get().entrega().id());
+            creadas += f.get().creada() ? 1 : 0;
         }
         pool.shutdown();
 
         assertThat(entregasDe(donacionId)).isEqualTo(1);
         assertThat(ids).containsOnly(ids.get(0));
+        // Auditoría M-06: sólo uno la creó (201); los demás la encontraron hecha (200), antes todos daban 201.
+        assertThat(creadas).isEqualTo(1);
     }
 
     @Test
