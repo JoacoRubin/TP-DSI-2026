@@ -10,7 +10,8 @@
             <p class="suave" th:text="${mensaje ?: 'No pudimos procesar tu pedido. Probá nuevamente en unos instantes.'}"></p>
             <div class="fila" style="justify-content:center">
                 <a class="boton" href="/">Ir al inicio</a>
-                <a class="boton secundario" href="javascript:history.back()">Volver</a>
+                <!-- Sin javascript: en el href (la CSP lo bloquea). Sin JS o sin historial, queda oculto. -->
+                <button type="button" class="boton secundario" data-volver hidden>Volver</button>
             </div>
         </div>
     </div>

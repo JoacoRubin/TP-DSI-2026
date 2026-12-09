@@ -69,6 +69,9 @@
 
     // Botones de impresión (la CSP no permite onclick en línea)
     document.querySelectorAll('[data-imprimir]').forEach(b => b.addEventListener('click', () => window.print()));
+    if (history.length > 1) {
+      document.querySelectorAll('[data-volver]').forEach(b => { b.hidden = false; b.addEventListener('click', () => history.back()); });
+    }
     marcarErroresDeCampos();
 
     // Marca el enlace de la sección actual

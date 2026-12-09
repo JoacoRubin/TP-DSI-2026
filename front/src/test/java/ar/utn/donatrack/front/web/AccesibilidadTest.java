@@ -263,6 +263,15 @@ class AccesibilidadTest {
         assertThat(css).containsPattern("\\[aria-invalid=\"?true\"?]");
     }
 
+    /** Auditoría: el "Volver" de las páginas de error era un href="javascript:", que la CSP (sin unsafe-inline) bloquea. */
+    @Test
+    void ningunEnlaceEjecutaJavaScriptDesdeElHref() {
+        List<String> problemas = new ArrayList<>();
+        DOCUMENTOS.forEach((plantilla, doc) -> doc.select("a[href^=javascript:], a[th:href^=javascript:], [onclick]")
+                .forEach(e -> problemas.add(plantilla + ": " + resumen(e))));
+        assertThat(problemas).as("la CSP bloquea JavaScript en línea: usar data-* y un listener en donatrack.js").isEmpty();
+    }
+
     // ================================================================== contraste (WCAG 1.4.3 y 1.4.11)
 
     /** Pares texto/fondo que usa la interfaz, con el mínimo de WCAG AA para texto normal (4.5:1). */
