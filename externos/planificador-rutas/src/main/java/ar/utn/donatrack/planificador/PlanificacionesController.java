@@ -32,9 +32,9 @@ class PlanificacionesController {
         this.procesador = procesador;
     }
 
-    record Solicitud(@NotNull UUID solicitudId, @NotNull Algoritmo.Punto deposito, @NotEmpty List<Algoritmo.Camion> camiones,
+    record Solicitud(@NotNull UUID solicitudId, @NotNull Algoritmo.Punto deposito, @NotEmpty List<Algoritmo.@NotNull Camion> camiones,
                      @NotEmpty @Size(max = 100, message = "El proveedor procesa como máximo 100 entregas por ejecución")
-                     List<Algoritmo.Entrega> entregas,
+                     List<Algoritmo.@NotNull Entrega> entregas,
                      @NotNull String callbackUrl, String callbackToken) {
     }
 

@@ -71,7 +71,7 @@ class UsuariosController {
 
     @PostMapping("/lote")
     @Transactional
-    List<ResultadoAlta> registrarLote(@RequestBody @Size(max = 1000, message = "Como máximo {max} cuentas por lote") List<@Valid NuevoUsuarioRequest> lote,
+    List<ResultadoAlta> registrarLote(@RequestBody @Size(max = 1000, message = "Como máximo {max} cuentas por lote") List<@NotNull @Valid NuevoUsuarioRequest> lote,
                                       Authentication auth) {
         Set<String> autoridades = autoridades(auth);
         lote.forEach(r -> PoliticaAltaCuentas.exigir(autoridades, r.rol()));

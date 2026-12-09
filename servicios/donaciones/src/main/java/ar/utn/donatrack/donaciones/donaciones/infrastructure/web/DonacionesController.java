@@ -91,7 +91,7 @@ class DonacionesController {
     }
 
     /** {@code deposito}: dónde se recibió la carga; si no viene, el depósito histórico (Medrano). */
-    record CargaRequest(@NotNull UUID donanteId, @Size(max = 1000) String descripcionGeneral, @NotEmpty List<@Valid BienRequest> bienes,
+    record CargaRequest(@NotNull UUID donanteId, @Size(max = 1000) String descripcionGeneral, @NotEmpty List<@NotNull @Valid BienRequest> bienes,
                         Deposito deposito) {
     }
 

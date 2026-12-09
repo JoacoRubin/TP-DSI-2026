@@ -130,6 +130,20 @@ class DonacionesApiIntegracionTest {
                 .andExpect(jsonPath("$.title").value("Sin permiso"));
     }
 
+    /** Auditoría H-03: un elemento null en una lista daba 500 (NullPointerException en el controlador). */
+    @Test
+    void unElementoNuloEnUnaListaEsUn400QueDiceCual() throws Exception {
+        mvc.perform(post("/api/donaciones").with(admin()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"donanteId\":\"" + UUID.randomUUID() + "\",\"bienes\":[null]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores['bienes[0]']").exists());
+        mvc.perform(post("/api/registro/donantes/juridicas").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"razonSocial":"QA","tipo":"EMPRESA","rubro":"x","cuit":"30-71234568-0",
+                         "contacto":{"email":"qa-nulo@prueba.test"},"representantes":[null],"clave":"Prueba1234!"}"""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores['representantes[0]']").exists());
+    }
+
     /** Auditoría H-05: fotos e importaciones son multipart, pero el OpenAPI las publicaba como JSON (y así daban 500). */
     @Test
     void lasSubidasDeArchivosSeDeclaranMultipart() throws Exception {

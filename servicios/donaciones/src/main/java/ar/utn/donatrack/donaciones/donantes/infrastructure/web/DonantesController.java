@@ -96,7 +96,7 @@ class DonantesController {
 
     record PersonaJuridicaRequest(@NotBlank @Size(max = 255) String razonSocial, @NotNull TipoPersonaJuridica tipo, @NotBlank @Size(max = 255) String rubro,
                                   @NotBlank @Size(max = 255) String cuit, @Valid DireccionDto direccion, @Valid @NotNull ContactoDto contacto,
-                                  List<@Valid RepresentanteDto> representantes, String clave) {
+                                  List<@NotNull @Valid RepresentanteDto> representantes, String clave) {
         RegistrarPersonaJuridica.Comando aComando(String claveEfectiva) {
             return new RegistrarPersonaJuridica.Comando(razonSocial, tipo, rubro, new Documento(TipoDocumento.CUIT, cuit),
                     direccion == null ? null : direccion.aDominio(), contacto.aDominio(),
