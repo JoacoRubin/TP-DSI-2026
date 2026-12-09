@@ -121,3 +121,6 @@
   .auto, .escena.llego .auto { transition: none; }
   .escena.andando .franjas, .escena.andando .rueda, .escena.arrancando .auto svg, .humo { animation: none; }
 }
+
+/* Mientras anda el auto, los radios no cambian: se ve (aria-disabled en el radiogroup, lo pone portada.js). */
+.simulador [role=radiogroup][aria-disabled="true"] [role=radio] { opacity: .6; cursor: not-allowed; }

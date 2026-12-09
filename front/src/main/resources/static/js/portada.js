@@ -132,13 +132,27 @@
     const ordenSedes = Object.keys(sedes);
     let sede = ordenSedes[0], colorCaja = color(0), enCurso = false;
 
+    // Patrón radiogroup de ARIA: una sola parada de Tab por grupo (tabindex itinerante) y flechas para elegir.
     function elegir(selector, alElegir) {
       const opciones = [...document.querySelectorAll(selector)];
-      opciones.forEach(b => b.addEventListener('click', () => {
+      function marcar(b) {
         if (enCurso) return;
-        opciones.forEach(x => x.setAttribute('aria-checked', String(x === b)));
+        opciones.forEach(x => { x.setAttribute('aria-checked', String(x === b)); x.tabIndex = x === b ? 0 : -1; });
         alElegir(b);
-      }));
+      }
+      opciones.forEach((b, i) => {
+        b.addEventListener('click', () => marcar(b));
+        b.addEventListener('keydown', ev => {
+          const paso = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key];
+          let destino = paso ? opciones[(i + paso + opciones.length) % opciones.length]
+            : ev.key === 'Home' ? opciones[0] : ev.key === 'End' ? opciones[opciones.length - 1] : null;
+          if (!destino || enCurso) return;
+          ev.preventDefault(); marcar(destino); destino.focus();
+        });
+      });
+    }
+    function ocupado(si) { // mientras anda el auto los radios no cambian: que se note
+      document.querySelectorAll('.simulador [role=radiogroup]').forEach(g => g.setAttribute('aria-disabled', String(si)));
     }
     document.querySelectorAll('.chip-cat').forEach(b => b.style.setProperty('--color', color(+b.dataset.color)));
     elegir('.chip-cat', b => { colorCaja = color(+b.dataset.color); document.getElementById('caja-color').setAttribute('fill', colorCaja); });
@@ -179,7 +193,7 @@
 
     llevar.addEventListener('click', async () => {
       if (enCurso) return;
-      enCurso = true; llevar.disabled = true;
+      enCurso = true; llevar.disabled = true; ocupado(true);
       escena.classList.add('arrancando'); humo();
       await esperar(800);
       escena.classList.remove('arrancando'); escena.classList.add('andando');
@@ -200,7 +214,7 @@
       auto.style.transition = 'none'; auto.style.opacity = '0';
       escena.classList.remove('andando', 'llego');
       requestAnimationFrame(() => requestAnimationFrame(() => { auto.style.transition = ''; auto.style.opacity = ''; }));
-      enCurso = false; llevar.disabled = false; llevar.focus();
+      enCurso = false; llevar.disabled = false; ocupado(false); llevar.focus();
     });
   }
 

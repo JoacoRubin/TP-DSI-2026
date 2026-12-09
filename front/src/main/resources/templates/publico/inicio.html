@@ -63,14 +63,14 @@
                         <legend>¿Qué traés?</legend>
                         <div class="chips" role="radiogroup" aria-label="Categoría">
                             <button type="button" class="chip-cat" role="radio" th:each="c, i : ${categorias}"
-                                    th:attr="data-categoria=${c}, data-color=${i.index}, aria-checked=${i.first}" th:text="${c}">Categoría</button>
+                                    th:attr="data-categoria=${c}, data-color=${i.index}, aria-checked=${i.first}, tabindex=${i.first ? 0 : -1}" th:text="${c}">Categoría</button>
                         </div>
                     </fieldset>
                     <fieldset>
                         <legend>¿A qué sede?</legend>
                         <div class="opciones-sede" role="radiogroup" aria-label="Sede">
                             <button type="button" class="op-sede" role="radio" th:each="d, i : ${depositos}"
-                                    th:attr="data-deposito=${d.codigo}, aria-checked=${i.first}">
+                                    th:attr="data-deposito=${d.codigo}, aria-checked=${i.first}, tabindex=${i.first ? 0 : -1}">
                                 <b th:text="${d.nombre}">Sede</b>
                                 <span th:text="${d.direccion} + ' · ' + ${d.barrio}">Dirección</span>
                             </button>
