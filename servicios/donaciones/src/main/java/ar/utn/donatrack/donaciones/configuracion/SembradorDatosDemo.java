@@ -15,6 +15,8 @@ import ar.utn.donatrack.donaciones.compartido.domain.Coordenadas;
 import ar.utn.donatrack.donaciones.compartido.domain.Direccion;
 import ar.utn.donatrack.contratos.demo.DatosDemo.DonacionDemo;
 import ar.utn.donatrack.contratos.demo.DatosDemo.DonanteDemo;
+import ar.utn.donatrack.contratos.demo.DatosDemo.EnCursoDemo;
+import ar.utn.donatrack.contratos.demo.DatosDemo.Etapa;
 import ar.utn.donatrack.donaciones.compartido.infrastructure.AlmacenFotos;
 import ar.utn.donatrack.donaciones.donaciones.domain.Bien;
 import ar.utn.donatrack.donaciones.donaciones.domain.CambioEstado;
@@ -133,8 +135,10 @@ class SembradorDatosDemo implements ApplicationRunner {
 
         // Historia compartida con Incentivos y Logística (mismos ids): ver DatosDemo.HISTORIA.
         HISTORIA.forEach(d -> donaciones.guardar(d.entregada() ? entregada(d, c) : d.vencida() ? vencida(d, c) : enDeposito(d, c)));
-        log.info("Datos demo sembrados: catálogo, {} donantes, {} entidades, necesidades y {} donaciones",
-                DONANTES.size(), ENTIDADES.size(), HISTORIA.size());
+        // Y las que quedan quietas en cada etapa del circuito (ver DatosDemo.EN_CURSO).
+        EN_CURSO.forEach(e -> donaciones.guardar(enCurso(e, bien(e.donacion()), estadoUso(e.donacion(), c), reloj)));
+        log.info("Datos demo sembrados: catálogo, {} donantes, {} entidades, necesidades y {} donaciones ({} en curso)",
+                DONANTES.size(), ENTIDADES.size(), HISTORIA.size() + EN_CURSO.size(), EN_CURSO.size());
     }
 
     private static Direccion direccion(String calle, String numero, String localidad, String cp, double lat, double lon) {
@@ -197,6 +201,49 @@ class SembradorDatosDemo implements ApplicationRunner {
                 sub(d.subcategoria()).id(), d.subcategoria(), d.categoria(), d.unidad(), vencimiento(d), estadoUso(d, c),
                 List.of(bien(d)), d.cantidad() * 0.5, d.cantidad() * 0.01, d.deposito(),
                 ADMIN_EMAIL, d.registradaEn(reloj));
+    }
+
+    /**
+     * Una donación quieta en una etapa del circuito ({@code DatosDemo.EN_CURSO}), con el historial que la
+     * llevó hasta ahí: cada paso es una transición que el dominio permite.
+     */
+    static Donacion enCurso(EnCursoDemo e, Bien bien, EstadoUso estadoUso, Clock reloj) {
+        DonacionDemo d = e.donacion();
+        Instant registrada = d.registradaEn(reloj);
+        Instant asignada = registrada.plus(Duration.ofHours(4));
+        Instant planificada = registrada.plus(Duration.ofHours(20));
+        Instant salio = reloj.instant().minus(Duration.ofMinutes(6));
+        List<CambioEstado> historial = new java.util.ArrayList<>(List.of(
+                new CambioEstado(null, EstadoDonacion.EN_DEPOSITO, registrada, ADMIN_EMAIL, "Ingreso al depósito"),
+                new CambioEstado(EstadoDonacion.EN_DEPOSITO, EstadoDonacion.ASIGNADA, asignada, ADMIN_EMAIL, null)));
+        String patente = null;
+        UUID entidad = e.destino();
+        switch (e.etapa()) {
+            case ASIGNADA -> { }
+            case PLANIFICADA -> historial.add(new CambioEstado(EstadoDonacion.ASIGNADA,
+                    EstadoDonacion.LISTA_PARA_ENTREGAR, planificada, "logistica", null));
+            case EN_CAMINO, NO_RECIBIDA -> {
+                Instant salida = e.etapa() == Etapa.EN_CAMINO ? salio : registrada.plus(Duration.ofDays(1));
+                historial.add(new CambioEstado(EstadoDonacion.ASIGNADA, EstadoDonacion.LISTA_PARA_ENTREGAR,
+                        planificada.isBefore(salida) ? planificada : salida.minus(Duration.ofHours(1)), "logistica", null));
+                historial.add(new CambioEstado(EstadoDonacion.LISTA_PARA_ENTREGAR, EstadoDonacion.EN_TRASLADO,
+                        salida, "logistica", null));
+                patente = e.patente();
+                if (e.etapa() == Etapa.NO_RECIBIDA) {
+                    historial.add(new CambioEstado(EstadoDonacion.EN_TRASLADO, EstadoDonacion.ENTREGA_FALLIDA,
+                            salida.plus(Duration.ofHours(2)), "entidad", "La entidad estaba cerrada al llegar el camión"));
+                }
+            }
+            case CANCELADA -> {
+                historial.add(new CambioEstado(EstadoDonacion.ASIGNADA, EstadoDonacion.EN_DEPOSITO,
+                        asignada.plus(Duration.ofHours(3)), ADMIN_EMAIL, "La entidad ya no necesita mesas"));
+                entidad = null;
+            }
+        }
+        return new Donacion(d.id(), d.cargaId(), d.donanteId(), "Donación de " + d.categoria().toLowerCase(),
+                sub(d.subcategoria()).id(), d.subcategoria(), d.categoria(), d.unidad(), d.vencimiento(reloj), estadoUso,
+                List.of(bien), d.cantidad() * 0.5, d.cantidad() * 0.01, e.deposito(),
+                EstadoDonacion.valueOf(e.etapa().estadoDonacion()), null, entidad, patente, null, registrada, historial);
     }
 
     private Donacion entregada(DonacionDemo d, Catalogo c) {

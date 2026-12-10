@@ -1,6 +1,7 @@
 package ar.utn.donatrack.incentivos.infrastructure;
 
 import ar.utn.donatrack.contratos.demo.DatosDemo.DonacionDemo;
+import ar.utn.donatrack.contratos.demo.DatosDemo.EnCursoDemo;
 import ar.utn.donatrack.contratos.notificaciones.MedioNotificacion;
 import ar.utn.donatrack.incentivos.actividad.domain.ActividadDonacion;
 import ar.utn.donatrack.incentivos.actividad.domain.ActividadRepositorio;
@@ -66,12 +67,15 @@ class SembradorDatosDemo implements ApplicationRunner {
      * panel cuenta es lo que el donante ve en "Mis donaciones". Se evalúa donación por donación, en orden,
      * para que cada insignia quede fechada cuando se ganó.
      */
+    /** Su historia y, después, las que tiene en curso ({@code DatosDemo.EN_CURSO}, ninguna entregada). */
+    static java.util.List<DonacionDemo> donacionesDe(java.util.UUID donante) {
+        return java.util.stream.Stream.concat(HISTORIA.stream(), EN_CURSO.stream().map(EnCursoDemo::donacion))
+                .filter(d -> d.donanteId().equals(donante)).toList();
+    }
+
     private void sembrar(PerfilDonante p) {
         ZoneId zona = reloj.getZone();
-        for (DonacionDemo d : HISTORIA) {
-            if (!d.donanteId().equals(p.donanteId())) {
-                continue;
-            }
+        for (DonacionDemo d : donacionesDe(p.donanteId())) {
             Instant registrada = d.registradaEn(reloj);
             ActividadDonacion a = ActividadDonacion.registrada(d.id(), p.donanteId(), d.cargaId(), d.categoria(),
                     d.subcategoria(), d.cantidad(), registrada);

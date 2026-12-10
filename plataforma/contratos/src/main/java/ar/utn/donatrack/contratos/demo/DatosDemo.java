@@ -320,6 +320,86 @@ public final class DatosDemo {
             d("f0143", DONANTE_LA_ESTRELLA, 0, 1, "Alimentos", "Fideos secos", "Fideos secos 500 g", 120, "paquetes", false, 9, null),
             d("f0144", DONANTE_MANOS_UNIDAS, 0, 7, "Higiene", "Pañales", "Pañales para adultos", 30, "paquetes", false, 12, null));
 
+    /**
+     * Etapa en la que una donación "en curso" queda quieta para la demo, con el estado que le corresponde
+     * en Donaciones y el de su entrega en Logística (como texto: este módulo no conoce los enums de cada
+     * servicio). "En planificación" no está: dura lo que tarda en responder el planificador.
+     */
+    public enum Etapa {
+        ASIGNADA("ASIGNADA", "PENDIENTE"),
+        PLANIFICADA("LISTA_PARA_ENTREGAR", "PLANIFICADA"),
+        EN_CAMINO("EN_TRASLADO", "EN_TRASLADO"),
+        NO_RECIBIDA("ENTREGA_FALLIDA", "NO_RECIBIDA"),
+        CANCELADA("EN_DEPOSITO", "CANCELADA");
+
+        private final String estadoDonacion;
+        private final String estadoEntrega;
+
+        Etapa(String estadoDonacion, String estadoEntrega) {
+            this.estadoDonacion = estadoDonacion;
+            this.estadoEntrega = estadoEntrega;
+        }
+
+        public String estadoDonacion() { return estadoDonacion; }
+        public String estadoEntrega() { return estadoEntrega; }
+    }
+
+    /**
+     * Una donación quieta en una etapa del circuito, para mostrar badges, filtros y el camión en el mapa
+     * sin depender de nada en vivo. Todas salen de Mozart en el camión 2: la planificación arma las rutas
+     * por sede, así no se mezclan con la de Ana (Medrano), que es la que maneja el recorrido de la demo.
+     *
+     * @param destino entidad a la que se asignó (en CANCELADA, la que tenía antes de volver al depósito)
+     */
+    public record EnCursoDemo(DonacionDemo donacion, Etapa etapa, UUID destino) {
+
+        public UUID camion() { return CAMION_2; }
+        public String patente() { return CAMION_2_PATENTE; }
+        public Deposito deposito() { return depositoDelCamion(CAMION_2); }
+    }
+
+    /** Un punto del recorrido GPS sembrado. */
+    public record PosicionDemo(double latitud, double longitud, double velocidadKmh, Instant registradaEn) {
+    }
+
+    public static final List<EnCursoDemo> EN_CURSO = List.of(
+            new EnCursoDemo(d("f0201", DONANTE_MARTIN, 0, 2, "Vestimenta", "Camperas de abrigo",
+                    "Camperas de abrigo talle niño", 10, "unidades", true, null, null), Etapa.EN_CAMINO, ENTIDAD_HOGAR),
+            new EnCursoDemo(d("f0202", DONANTE_DIEGO, 0, 1, "Alimentos", "Arroz",
+                    "Arroz largo fino 1 kg", 30, "paquetes", false, 9, null), Etapa.ASIGNADA, ENTIDAD_MERENDERO),
+            new EnCursoDemo(d("f0203", DONANTE_VALENTINA, 0, 3, "Útiles escolares", "Cuadernos",
+                    "Cuadernos tapa blanda", 25, "unidades", false, null, null), Etapa.PLANIFICADA, ENTIDAD_BIBLIOTECA),
+            new EnCursoDemo(d("f0204", DONANTE_CAMILA, 0, 4, "Higiene", "Jabón",
+                    "Jabón blanco en pan", 30, "unidades", false, 18, null), Etapa.NO_RECIBIDA, ENTIDAD_ISLA_MACIEL),
+            new EnCursoDemo(d("f0205", DONANTE_JAVIER, 0, 5, "Mobiliario", "Mesas",
+                    "Mesa de comedor", 2, "unidades", true, null, null), Etapa.CANCELADA, ENTIDAD_BARRIO_MITRE));
+
+    /**
+     * Lo que ya recorrió el camión en camino: de Mozart hacia el destino, a poco más de la mitad del
+     * trayecto, con el último reporte de hace unos segundos. Avanza en escalones (como por las calles)
+     * en lugar de una diagonal.
+     */
+    public static List<PosicionDemo> recorridoEnCamino(Clock reloj) {
+        EnCursoDemo enCamino = EN_CURSO.stream().filter(e -> e.etapa() == Etapa.EN_CAMINO).findFirst().orElseThrow();
+        EntidadDemo destino = ENTIDADES.stream().filter(e -> e.id().equals(enCamino.destino())).findFirst().orElseThrow();
+        double lat0 = Deposito.MOZART.latitud();
+        double lon0 = Deposito.MOZART.longitud();
+        double dLat = destino.latitud() - lat0;
+        double dLon = destino.longitud() - lon0;
+        int pasos = 10;
+        double avance = 0.55;
+        Instant ultimo = reloj.instant().minusSeconds(20);
+        List<PosicionDemo> recorrido = new java.util.ArrayList<>();
+        for (int i = 0; i <= pasos; i++) {
+            double f = avance * i / pasos;
+            // en los pasos impares avanza primero en latitud (una cuadra) y después alcanza la longitud
+            double fLon = i % 2 == 1 ? avance * (i - 1) / pasos : f;
+            recorrido.add(new PosicionDemo(lat0 + dLat * f, lon0 + dLon * fLon, i == 0 ? 0 : 28 + (i % 3) * 6,
+                    ultimo.minusSeconds(30L * (pasos - i))));
+        }
+        return List.copyOf(recorrido);
+    }
+
     private static DonacionDemo d(String sufijo, UUID donante, int mesesAtras, int diasAtras, String categoria,
                                   String subcategoria, String bien, int cantidad, String unidad, boolean usado,
                                   Integer venceEnMeses, UUID entregadaA) {
