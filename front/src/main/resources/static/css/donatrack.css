@@ -65,6 +65,20 @@ img { max-width: 100%; height: auto; display: block; }
 :focus-visible { outline: 3px solid var(--c-foco); outline-offset: 2px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
+/* ----------------------------------------------------------------------------- fondo de la portada, en todas las páginas
+   Manchas de color difusas detrás del contenido (el layout las pone en cada página). Los textos que van directo
+   sobre el fondo usan --c-texto, --c-texto-suave o --c-primario: con 4.5:1 aun en lo más intenso de cada mancha
+   (lo verifica EsteticaComunTest). Con movimiento reducido, la regla de arriba las deja quietas. */
+.aurora, .grano { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.aurora { overflow: hidden; }
+.aurora span { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .55; animation: flotar 22s ease-in-out infinite alternate; }
+.aurora .a1 { width: 620px; height: 620px; background: #ffd75e; top: -180px; left: -120px; }
+.aurora .a2 { width: 560px; height: 560px; background: #8cc4ff; top: 60px; right: -160px; animation-delay: -6s; }
+.aurora .a3 { width: 520px; height: 520px; background: #ffb1a5; top: 45%; left: 30%; animation-delay: -12s; }
+.aurora .a4 { width: 460px; height: 460px; background: #c9b5ff; bottom: -140px; right: 5%; animation-delay: -3s; }
+@keyframes flotar { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(80px, 60px) scale(1.12); } 100% { transform: translate(-60px, 120px) scale(.95); } }
+.grano { opacity: .5; background-image: radial-gradient(rgb(28 36 48 / .07) 1px, transparent 1px); background-size: 24px 24px; }
+
 .saltar {
   position: absolute; left: var(--e-4); top: -100px; background: var(--c-texto); color: #fff; padding: var(--e-3) var(--e-4);
   border-radius: var(--r-chico); z-index: 1000;
@@ -144,7 +158,7 @@ button.enlace { background: none; border: 0; font: inherit; cursor: pointer; }
 @keyframes girar { to { transform: rotate(360deg); } }
 
 /* ----------------------------------------------------------------------------- tarjetas */
-.tarjeta { background: var(--c-superficie); border: 1px solid var(--c-borde-suave); border-radius: var(--r-medio); padding: var(--e-5); box-shadow: var(--sombra-1); }
+.tarjeta { background: rgb(255 255 255 / .86); backdrop-filter: blur(14px); border: 1px solid var(--c-borde-suave); border-radius: var(--r-medio); padding: var(--e-5); box-shadow: 0 18px 44px rgb(28 36 48 / .08); }
 .tarjeta > :last-child { margin-bottom: 0; }
 .tarjeta h2, .tarjeta h3 { margin-bottom: var(--e-3); }
 .tarjeta-enlace { text-decoration: none; color: inherit; display: block; transition: border-color var(--transicion); }
@@ -265,7 +279,7 @@ tr:last-child td { border-bottom: 0; }
 .portada .boton { background: var(--c-acento); color: var(--c-acento-texto); }
 .portada .boton:hover { background: #ffcb2e; color: var(--c-acento-texto); }
 /* Sobre el azul oscuro el foco azul no se ve: va en amarillo. */
-.portada :focus-visible, .acceso-arte :focus-visible, .encabezado-mio :focus-visible { outline-color: var(--c-acento); }
+.portada :focus-visible { outline-color: var(--c-acento); } /* portada.css lo vuelve al azul: la portada ya no es una banda oscura */
 .portada .boton.secundario { background: transparent; color: #fff; border-color: rgb(255 255 255 / .7); }
 .portada .boton.secundario:hover { background: rgb(255 255 255 / .1); border-color: #fff; }
 
@@ -317,18 +331,18 @@ tr:last-child td { border-bottom: 0; }
 .recorrido.con-avance li.actual::before { background: var(--c-acento); border-color: var(--c-acento-texto); }
 .recorrido.con-avance li.actual.cortada::before { background: var(--c-error); border-color: var(--c-error); }
 
-/* Encabezado de los paneles de donante y entidad: la misma banda azul de la portada, más baja. */
-.encabezado-mio { background: var(--c-primario-oscuro); color: #fff; margin-top: calc(-1 * var(--e-5)); padding: var(--e-6) 0; overflow-x: clip; }
+/* Encabezado de los paneles de donante y entidad: como la portada, texto oscuro directo sobre el fondo de colores. */
+.encabezado-mio { background: transparent; color: var(--c-texto); margin-top: calc(-1 * var(--e-5)); padding: var(--e-6) 0; overflow-x: clip; }
 .encabezado-mio .contenedor { display: grid; gap: var(--e-6); align-items: center; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 960px) { .encabezado-mio .contenedor { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
-.encabezado-mio h1 { color: #fff; font-size: clamp(2.2rem, 1.4rem + 3vw, 3.4rem); margin-bottom: var(--e-3); }
-.encabezado-mio .lugar { color: var(--c-sobre-oscuro); margin-bottom: var(--e-4); }
-.resumen-mio { font-size: 1.15rem; line-height: 1.5; color: var(--c-sobre-oscuro); max-width: 46ch; margin-bottom: var(--e-5); }
-.resumen-mio strong { font-family: var(--f-titulos); font-stretch: 75%; font-size: 1.55em; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.encabezado-mio h1 { color: var(--c-texto); font-size: clamp(2.2rem, 1.4rem + 3vw, 3.4rem); margin-bottom: var(--e-3); }
+.encabezado-mio .lugar { color: var(--c-primario); font-weight: 600; margin-bottom: var(--e-4); }
+.resumen-mio { font-size: 1.15rem; line-height: 1.5; color: var(--c-texto); max-width: 46ch; margin-bottom: var(--e-5); }
+.resumen-mio strong { font-family: var(--f-titulos); font-stretch: 75%; font-size: 1.55em; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; color: var(--c-primario); }
 .encabezado-mio .boton { background: var(--c-acento); color: var(--c-acento-texto); }
 .encabezado-mio .boton:hover { background: #ffcb2e; color: var(--c-acento-texto); }
-.encabezado-mio .boton.secundario { background: transparent; color: #fff; border-color: rgb(255 255 255 / .7); }
-.encabezado-mio .boton.secundario:hover { background: rgb(255 255 255 / .1); border-color: #fff; }
+.encabezado-mio .boton.secundario { background: rgb(255 255 255 / .7); color: var(--c-primario); border-color: var(--c-primario); }
+.encabezado-mio .boton.secundario:hover { background: #fff; border-color: var(--c-primario); }
 .encabezado-mio .remito { transform: rotate(1deg); }
 .remito .estado { font-size: .8rem; }
 .remito-pie { display: flex; flex-wrap: wrap; gap: var(--e-4); margin: var(--e-5) 0 0; padding-top: var(--e-3); border-top: 1px dashed var(--c-borde); font-size: var(--f-chica); }
@@ -410,17 +424,18 @@ tr:last-child td { border-bottom: 0; }
 .categoria { display: inline-flex; align-items: center; gap: var(--e-2); }
 .icono.chico-icono { width: 22px; height: 22px; }
 
-/* Login: el texto de la izquierda sobre teal plano, con el mismo recorrido de la portada. */
+/* Login: el texto de la izquierda en un panel de vidrio sobre el fondo de colores, como el flujo de la portada. */
 .acceso-pantalla { display: grid; gap: var(--e-6); align-items: stretch; grid-template-columns: 1fr; }
 @media (min-width: 900px) { .acceso-pantalla { grid-template-columns: 1fr 1fr; } }
-.acceso-arte { display: none; border-radius: 2px; padding: var(--e-6); color: #fff; background: var(--c-primario-oscuro); }
+.acceso-arte { display: none; border-radius: var(--r-grande); padding: var(--e-6); color: var(--c-texto); background: rgb(255 255 255 / .72); backdrop-filter: blur(14px);
+  border: 1px solid var(--c-borde-suave); box-shadow: 0 30px 70px rgb(28 36 48 / .12); }
 @media (min-width: 900px) { .acceso-arte { display: flex; flex-direction: column; justify-content: space-between; gap: var(--e-6); } }
-.acceso-arte .acceso-titulo { color: #fff; font-size: 2.6rem; line-height: 1; max-width: 12ch; }
-.acceso-arte p { color: var(--c-sobre-oscuro); max-width: 40ch; }
-.acceso-arte .recorrido li { color: var(--c-sobre-oscuro); }
-.acceso-arte .recorrido li:last-child { color: #fff; }
+.acceso-arte .acceso-titulo { color: var(--c-texto); font-size: 2.6rem; line-height: 1; max-width: 12ch; }
+.acceso-arte p { color: var(--c-texto); max-width: 40ch; }
+.acceso-arte .recorrido li { color: var(--c-texto-suave); }
+.acceso-arte .recorrido li:last-child { color: var(--c-texto); }
 .acceso-arte .recorrido::before { background: var(--c-primario-suave); }
-.acceso-arte .recorrido li::before { background: var(--c-primario-oscuro); border-color: var(--c-primario-suave); }
+.acceso-arte .recorrido li::before { background: var(--c-superficie); border-color: var(--c-primario); }
 .acceso-arte .recorrido li:last-child::before { background: var(--c-acento); border-color: var(--c-acento); }
 .separador { display: flex; align-items: center; gap: var(--e-3); color: var(--c-texto-suave); margin: var(--e-4) 0; font-size: var(--f-chica); }
 .separador::before, .separador::after { content: ""; flex: 1; height: 1px; background: var(--c-borde-suave); }
@@ -512,3 +527,4 @@ dialog::backdrop { background: rgb(15 23 42 / .55); }
 .paginacion { display: flex; gap: var(--e-2); justify-content: center; margin-top: var(--e-4); }
 .migas { font-size: var(--f-chica); margin-bottom: var(--e-3); }
 .migas a { text-decoration: none; }
+
