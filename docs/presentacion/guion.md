@@ -2,7 +2,7 @@
 
 ## Reparto de los 20 minutos
 
-Seis bloques de 3 min 20 s cada uno. Cada integrante cuenta una parte de DonaTrack y la ata a un tema de la materia. La PPT va en la pantalla principal y el recorrido de la app corre en la compu secundaria ([`herramientas/recorrido-demo`](../../herramientas/recorrido-demo/README.md)), sincronizado con el guion.
+Seis bloques de 3 min 20 s cada uno, en 19 diapositivas más un anexo para las preguntas. Cada integrante cuenta una parte de DonaTrack y la ata a un tema de la materia. La PPT va en la pantalla principal y el recorrido de la app corre en la compu secundaria ([`herramientas/recorrido-demo`](../../herramientas/recorrido-demo/README.md)), sincronizado con el guion.
 
 | Minuto | Integrante | Bloque | Concepto de la materia | Compu secundaria |
 | --- | --- | --- | --- | --- |
@@ -73,11 +73,13 @@ Reemplacen "Integrante N" por los nombres. Cada speech tiene unas 430 palabras: 
 >
 > **Factory Method.** Una persona puede registrarse por el formulario, donde exigimos todos los datos, o venir importada de un CSV histórico, donde aceptamos lo mínimo. En vez de un flag booleano en el constructor, hay dos métodos de fábrica con nombre: `registrar` e `importada`.
 >
-> Y dos más que sostienen todo: **Value Object**, como el documento, que valida en su constructor, así que un CUIT con tres dígitos directamente no puede existir. Y **Repository** con puertos y adaptadores, que es un **Adapter**: el dominio pide "guardá esta donación" y no sabe si atrás hay JPA o Mongo.
+> Y como con los estilos de arquitectura, cada patrón le ganó a una alternativa concreta. Es la tabla que sigue. Strategy le ganó a un `switch` por tipo de algoritmo, que obligaba a tocar el motor cada vez. El State declarativo le ganó al State clásico con una clase por estado: son siete estados sin comportamiento propio, siete clases para lo que es una tabla de transiciones. Y el Factory Method le ganó a un flag booleano que cambia las reglas sin que se vea al leer el código.
 >
-> Justamente, cómo persistimos y cómo se comunican los servicios lo cuenta [Integrante 4].
+> Las dos últimas filas no son teoría: publicar después del commit y buscar antes de insertar estuvieron en nuestro código, y las pruebas las hicieron caer. Cómo las reemplazamos lo cuenta [Integrante 4], junto con cómo persistimos y cómo se comunican los servicios.
 
-**Si se traba:** nombrar el patrón y su problema en una frase: Strategy = algoritmos nuevos; State = transiciones válidas; Template Method = necesidades; Factory = dos formas de alta.
+**Si se traba:** nombrar el patrón y su problema en una frase: Strategy = algoritmos nuevos; State = transiciones válidas; Template Method = necesidades; Factory = dos formas de alta. Y la tabla: "cada uno le ganó a una alternativa, y dos de ellas las tuvimos y fallaron".
+
+Si preguntan por **Value Object** y **Repository**, que salieron de la diapositiva para ganar tiempo: el `Documento` valida en su constructor, así que un CUIT con tres dígitos no puede existir; y el repositorio es un puerto del dominio con un adaptador JPA o Mongo atrás.
 
 ## Integrante 4 — Persistencia e integración (10:00–13:20)
 
@@ -131,7 +133,9 @@ Reemplacen "Integrante N" por los nombres. Cada speech tiene unas 430 palabras: 
 
 > Gracias. Yo les voy a contar cómo sabemos que todo lo que dijeron mis compañeros es cierto.
 >
-> Lo primero son las **pruebas**. Tenemos 578 tests automatizados en Java y 4 en JavaScript, y todos pasan. Están organizados en capas: el dominio se prueba sin Spring ni base, los casos de uso con dobles en memoria, y arriba hay tests de integración que levantan la seguridad real y verifican los 401, 403 y 422. Trabajamos con TDD: primero el test que falla y después el código. Y cada requisito del enunciado está en una matriz que dice qué clase lo implementa y qué test lo prueba.
+> Lo primero son las **pruebas**. Tenemos 606 tests automatizados en Java y 9 en JavaScript, y todos pasan. Están organizados en capas: el dominio se prueba sin Spring ni base, los casos de uso con dobles en memoria, y arriba hay tests de integración que levantan la seguridad real y verifican los 401, 403 y 422. Y cada requisito del enunciado está en una matriz que dice qué clase lo implementa y qué test lo prueba.
+>
+> Esas pruebas son parte de un conjunto de **buenas prácticas** que se pueden comprobar, no solo declarar. Trabajamos con **TDD**: primero el test que falla y después el código. El **dominio está aislado**: no importa Spring ni la base. Todos los **errores** salen en un mismo formato, el estándar Problem Details, en castellano y campo por campo. La **accesibilidad** se verifica con tests: contraste, foco y etiquetas. Cada cambio es un **commit convencional** y la suite tiene que estar en verde antes de subir. Y todo se levanta con **un script**, que avisa si un puerto está ocupado.
 >
 > Además recibimos un **informe de pruebas exploratorias** externo. Encontró quince problemas, desde un ranking que aceptaba meses futuros hasta donantes de cero años, y los corregimos todos, cada uno con su test.
 >
@@ -145,7 +149,7 @@ Reemplacen "Integrante N" por los nombres. Cada speech tiene unas 430 palabras: 
 >
 > Muchas gracias, profe.
 
-**Si se traba:** "578 tests, observabilidad con Grafana, despliegue en Docker, y las limitaciones documentadas", y pasar directo al resumen final.
+**Si se traba:** "606 tests, buenas prácticas que se pueden comprobar, observabilidad con Grafana, despliegue en Docker, y las limitaciones documentadas", y pasar directo al resumen final.
 
 ## Recorrido en la compu secundaria
 
@@ -164,6 +168,48 @@ La historia cierra sola: la donación que se asigna en el bloque 3 es la que via
 
 **Antes de presentar:** regenerar los datos demo, porque cada pasada consume una donación de Ana. Levantar la observabilidad si quieren Grafana y correr `npm run recorrido`. Los pasos exactos están en el README de la carpeta. Para cronometrar los speeches usen `npm run recorrido -- --ensayo`, que avanza solo.
 
+## En vivo, en video o en captura
+
+La regla: **en vivo lo que demuestra que el sistema funciona de verdad, en video el respaldo de lo que depende de tiempos o de la red, y en captura lo que se explica mejor quieto.** Una demo en vivo que falla le resta más de lo que suma una que sale bien, así que todo lo que va en vivo tiene su clip de respaldo.
+
+| Qué | Cómo | Por qué |
+| --- | --- | --- |
+| Recorrido de los 6 bloques | **En vivo**, en la compu secundaria | Es la prueba de que todo está conectado. Corre solo y está ensayado (`--ensayo`) |
+| Camión moviéndose en el mapa | **En vivo**, con el clip 1 de respaldo | Depende del simulador de GPS y de los tiempos de refresco |
+| Aviso de notificación nueva | **Clip 2** (en vivo solo si sobra tiempo) | Necesita dos sesiones abiertas y tarda hasta 15 s: en 3 minutos de speech no hay margen |
+| Importación masiva de donantes | **Clip 3** | El archivo de 20.000 filas tarda un minuto. En vivo, solo el de 16 filas si preguntan |
+| Matchmaking con los dos algoritmos | **Captura** en la diapositiva 9 (ya está) | Se explica señalando columnas, no mirando cómo carga |
+| Tablero de Grafana | **Captura** si no levantan la observabilidad | Consume mucha memoria en la notebook de la demo |
+| Los siete estados de una donación | **Captura** de *Admin → Donaciones*, para las preguntas | Con datos recién generados se ven todos juntos sin tocar nada |
+
+Antes de grabar, regenerar los datos demo: los clips usan las donaciones que ya están cargadas en cada etapa (tabla en el [README](../../README.md#lo-que-ya-está-cargado-para-mostrar-sin-depender-de-nada-en-vivo)). Para grabar en Windows alcanza con la Barra de juegos (**Win + Alt + R** empieza y corta). Graben a pantalla completa, con el zoom del navegador al 125 % para que se lea desde el fondo del aula.
+
+### Clip 1 · El camión en camino (≈ 25 s)
+
+1. **0–5 s.** Sesión de **martin@donatrack.org** → *Seguimiento*. Se ve la donación "Camperas de abrigo talle niño", *En traslado*.
+2. **5–20 s.** El mapa con el camión AF456DE a mitad de camino entre el Campus Mozart y el Hogar de Niños Medrano. Esperar un refresco (10 s) para que se vea el avance.
+3. **20–25 s.** Bajar hasta la línea de tiempo: registrada → asignada → lista → en traslado.
+
+Locución sugerida: *"La donante no llama a nadie: ve dónde está el camión y en qué etapa va su donación."*
+
+### Clip 2 · Aviso en vivo de una notificación (≈ 20 s)
+
+1. **0–5 s.** Pantalla partida. A la izquierda, **martin@donatrack.org** en *Mis donaciones*, con el contador de *Notificaciones* en 0.
+2. **5–12 s.** A la derecha, **hogar@donatrack.org** → *Donaciones recibidas* → *No la recibimos* sobre las camperas, con el motivo.
+3. **12–20 s.** A la izquierda aparece abajo el aviso "🔔 Novedades sobre tu donación" y el contador pasa a 1, sin recargar la página. Clic en *Ver*.
+
+Locución sugerida: *"El evento viaja por la cola hasta Notificaciones, y el front lo muestra sin que la persona recargue nada."*
+
+### Clip 3 · Importación masiva (≈ 30 s)
+
+1. **0–8 s.** **admin** → *Importar*. Mostrar el formato esperado en pantalla y elegir `docs/datos/donantes-20000.csv`.
+2. **8–15 s.** *Importar*: la página de progreso se actualiza sola, porque el proceso corre en segundo plano y por lotes.
+3. **15–30 s.** Cortar el tramo de espera en la edición y mostrar el resultado: filas procesadas, creados y los errores con su número de línea.
+
+Locución sugerida: *"Veinte mil filas en menos de un minuto, sin bloquear a nadie: el servidor responde enseguida y procesa en lotes de quinientos."*
+
+Si en las preguntas piden verlo en vivo, usar `docs/datos/donantes-demo.csv`: son 16 donantes y termina en segundos, sin errores.
+
 ## Cómo hablar fluido frente al profe
 
 1. **Hablen mirando al profe, no a la pantalla.** La compu secundaria la maneja otra persona; ustedes solo la señalan.
@@ -171,5 +217,5 @@ La historia cierra sola: la donación que se asigna en el bloque 3 es la que via
 3. **Digan el nombre del concepto en voz alta.** "Esto es Strategy", "esto es A01 del OWASP", "esto es tabla por jerarquía de Ambler".
 4. **Siempre una alternativa descartada.** "Elegimos X porque Y; descartamos Z porque W" demuestra que se diseñó, no que se copió.
 5. **El pie al siguiente es parte del speech.** Cada bloque termina nombrando al compañero y su tema: así no hay silencios.
-6. **Ensayen con cronómetro.** Si un bloque pasa de 3:30, recorten primero los ejemplos, nunca el concepto. El bloque 3 es el más largo: si hace falta, saquen el párrafo de Value Object y Repository.
+6. **Ensayen con cronómetro.** Si un bloque pasa de 3:30, recorten primero los ejemplos, nunca el concepto. Los bloques 3 y 6 son los más cargados: si hace falta, en el 3 nombren solo las dos primeras filas de la tabla de patrones, y en el 6 saquen el párrafo del informe externo.
 7. **Por si hay preguntas:** tengan a mano por qué no microservicios, por qué Mongo solo en Logística, qué pasa si se cae el broker (outbox) y cómo se evita que una donante vea datos de otra.
