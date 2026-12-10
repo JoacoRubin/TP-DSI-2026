@@ -126,16 +126,25 @@ está vacía: para regenerarlos, ver *Regenerar los datos demo* más arriba.
 
 ### Lo que ya está cargado para mostrar (sin depender de nada en vivo)
 
-Con datos recién generados, además de la historia de seis meses hay una donación quieta en cada etapa del circuito
-(`DatosDemo.EN_CURSO`). Todas salen del Campus Mozart en el camión AF456DE, así no se mezclan con la ruta de Ana en Medrano:
+Con datos recién generados, además de la historia de seis meses hay donaciones en cada etapa del circuito
+(`DatosDemo.EN_CURSO`). Las quietas salen del Campus Mozart en el camión AF456DE, así no se mezclan con la ruta de Ana en Medrano:
 
 | Etapa | Donación | Estado de la donación | Estado de la entrega | Dónde verla |
 |---|---|---|---|---|
 | Asignada | Arroz de Diego | Asignación realizada | Pendiente | *Admin → Logística* |
 | Planificada | Cuadernos de Valentina | Lista para entregar | Planificada (ruta de mañana) | **chofer.mozart** → *Mis rutas* |
-| **En camino** | Camperas de Martín | En traslado | En traslado | *Admin → Monitoreo* y **martin@donatrack.org** → *Seguimiento*: el camión está a mitad de camino de Lugano a Almagro |
+| **En camino** | 20 envíos (ver abajo), entre ellos las camperas de Martín al Hogar en el AF456DE | En traslado | En traslado | *Seguimiento* de cualquier entidad o donante, y *Admin → Monitoreo* |
 | No recibida | Jabón de Camila | Entrega fallida | No recibida (con motivo) | *Admin → Donaciones* |
 | Cancelada | Mesas de Javier | En depósito (volvió) | Cancelada | *Admin → Logística* |
+
+**Camiones en camino, para todos:** cada una de las 8 entidades recibe 2 o 3 camiones (de las dos sedes) y cada uno de
+los 10 donantes, Ana incluida, tiene 2 envíos arriba. Son 20 camiones (el AF456DE y 19 nuevos, patentes `AG2xxMZ` y `AH3xxMD`) que
+**llegan a su entidad el 15/12/2026**, a horas distintas. En *Seguimiento* cada tarjeta dice cuánto del viaje lleva hecho
+y a qué hora llega; al llegar, el camión se queda en la puerta hasta que la entidad confirme la recepción. Con el perfil
+`local`, `SimuladorViajesDemo` (Logística) reporta la posición de cada uno cada 10 s por el mismo caso de uso que el GPS del
+chofer: el camión **circula por su zona a velocidad de ciudad** (se lo ve moverse en cada refresco) mientras esa zona
+avanza, en tiempo real, de la sede a la entidad. Es una simulación para la demo: línea recta y círculos, sin calles. Los
+camiones de viaje quedan dados de baja para planificar, así el recorrido de Ana sigue saliendo en el AE123BC.
 
 *Admin → Donaciones* muestra así los siete estados de una donación. Ojo: el bloque 4 del recorrido automático planifica
 también la entrega "Asignada" (como en el sistema real, la planificación toma todas las pendientes).
@@ -191,7 +200,7 @@ Cada servicio sigue **Arquitectura Hexagonal** con estructura que "grita" el neg
 ## Tests
 
 ```bash
-./mvnw test        # 606 tests: dominio, casos de uso con fakes, integración HTTP + JPA + seguridad y accesibilidad (detalle: docs/justificaciones.md §4)
+./mvnw test        # 668 tests: dominio, casos de uso con fakes, integración HTTP + JPA + seguridad y accesibilidad (detalle: docs/justificaciones.md §4)
 ```
 
 ## Configuración para integraciones reales

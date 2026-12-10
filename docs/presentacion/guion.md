@@ -133,7 +133,7 @@ Si preguntan por **Value Object** y **Repository**, que salieron de la diapositi
 
 > Gracias. Yo les voy a contar cómo sabemos que todo lo que dijeron mis compañeros es cierto.
 >
-> Lo primero son las **pruebas**. Tenemos 606 tests automatizados en Java y 9 en JavaScript, y todos pasan. Están organizados en capas: el dominio se prueba sin Spring ni base, los casos de uso con dobles en memoria, y arriba hay tests de integración que levantan la seguridad real y verifican los 401, 403 y 422. Y cada requisito del enunciado está en una matriz que dice qué clase lo implementa y qué test lo prueba.
+> Lo primero son las **pruebas**. Tenemos 668 tests automatizados en Java y 14 en JavaScript, y todos pasan. Están organizados en capas: el dominio se prueba sin Spring ni base, los casos de uso con dobles en memoria, y arriba hay tests de integración que levantan la seguridad real y verifican los 401, 403 y 422. Y cada requisito del enunciado está en una matriz que dice qué clase lo implementa y qué test lo prueba.
 >
 > Esas pruebas son parte de un conjunto de **buenas prácticas** que se pueden comprobar, no solo declarar. Trabajamos con **TDD**: primero el test que falla y después el código. El **dominio está aislado**: no importa Spring ni la base. Todos los **errores** salen en un mismo formato, el estándar Problem Details, en castellano y campo por campo. La **accesibilidad** se verifica con tests: contraste, foco y etiquetas. Cada cambio es un **commit convencional** y la suite tiene que estar en verde antes de subir. Y todo se levanta con **un script**, que avisa si un puerto está ocupado.
 >
@@ -149,7 +149,7 @@ Si preguntan por **Value Object** y **Repository**, que salieron de la diapositi
 >
 > Muchas gracias, profe.
 
-**Si se traba:** "606 tests, buenas prácticas que se pueden comprobar, observabilidad con Grafana, despliegue en Docker, y las limitaciones documentadas", y pasar directo al resumen final.
+**Si se traba:** "668 tests, buenas prácticas que se pueden comprobar, observabilidad con Grafana, despliegue en Docker, y las limitaciones documentadas", y pasar directo al resumen final.
 
 ## Recorrido en la compu secundaria
 
@@ -187,7 +187,7 @@ Antes de grabar, regenerar los datos demo: los clips usan las donaciones que ya 
 ### Clip 1 · El camión en camino (≈ 25 s)
 
 1. **0–5 s.** Sesión de **martin@donatrack.org** → *Seguimiento*. Se ve la donación "Camperas de abrigo talle niño", *En traslado*.
-2. **5–20 s.** El mapa con el camión AF456DE a mitad de camino entre el Campus Mozart y el Hogar de Niños Medrano. Esperar un refresco (10 s) para que se vea el avance.
+2. **5–20 s.** El mapa con los camiones de Martín (el AF456DE va al Hogar de Niños Medrano) dando vueltas por su zona. Esperar un refresco (10 s) para que se vean moverse y mostrar la tarjeta: "lleva hecho el N % del viaje · llega aprox. el 15/12".
 3. **20–25 s.** Bajar hasta la línea de tiempo: registrada → asignada → lista → en traslado.
 
 Locución sugerida: *"La donante no llama a nadie: ve dónde está el camión y en qué etapa va su donación."*
