@@ -46,9 +46,16 @@ class ComunController {
     @ResponseBody
     Map<String, Object> noLeidas() {
         try {
-            long n = apis.notificaciones().lista("/api/notificaciones/mias").stream()
-                    .filter(x -> !Boolean.TRUE.equals(x.get("leida"))).count();
-            return Map.of("cantidad", n);
+            List<Map<String, Object>> noLeidas = apis.notificaciones().lista("/api/notificaciones/mias").stream()
+                    .filter(x -> !Boolean.TRUE.equals(x.get("leida"))).toList();
+            // La última no leída alimenta el aviso en vivo (el JS la compara con la última que ya mostró).
+            return noLeidas.stream()
+                    .max(java.util.Comparator.comparing(x -> java.time.Instant.parse(String.valueOf(x.get("creadaEn")))))
+                    .<Map<String, Object>>map(u -> Map.of("cantidad", noLeidas.size(), "ultima", Map.of(
+                            "id", String.valueOf(u.get("id")),
+                            "asunto", String.valueOf(u.get("asunto")),
+                            "creadaEn", String.valueOf(u.get("creadaEn")))))
+                    .orElse(Map.of("cantidad", 0));
         } catch (RuntimeException e) {
             return Map.of("cantidad", 0);
         }

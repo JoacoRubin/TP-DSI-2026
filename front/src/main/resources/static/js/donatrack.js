@@ -23,13 +23,20 @@
   };
 
   // ------------------------------------------------------------------ toasts
-  DonaTrack.toast = function (mensaje, tipo) {
+  /** enlace opcional: { href, texto } (por ejemplo "Ver" en el aviso de una notificación). */
+  DonaTrack.toast = function (mensaje, tipo, enlace) {
     const zona = document.querySelector('.toasts');
     if (!zona) return;
     const t = document.createElement('div');
     t.className = 'toast ' + (tipo || '');
     t.innerHTML = '<span></span><button type="button" aria-label="Cerrar aviso">×</button>';
     t.querySelector('span').textContent = mensaje;
+    if (enlace) {
+      const a = document.createElement('a');
+      a.href = enlace.href;
+      a.textContent = enlace.texto;
+      t.querySelector('span').after(a);
+    }
     zona.appendChild(t);
     programarCierre(t);
   };
@@ -126,14 +133,43 @@
       dialogo.querySelector('[data-cancelar]').onclick = () => dialogo.close();
     }));
 
-    // Badge de notificaciones no leídas
+    // Notificaciones: contador de no leídas y aviso en vivo de las nuevas (sin recargar la página).
     const badge = document.getElementById('no-leidas');
     if (badge) {
-      DonaTrack.json('/front-api/notificaciones/no-leidas').then(r => {
-        if (r && r.cantidad > 0) { badge.textContent = r.cantidad; badge.hidden = false; badge.setAttribute('aria-label', r.cantidad + ' sin leer'); }
+      const CLAVE = 'donatrack.ultimaNotificacion';
+      const consultar = () => DonaTrack.json('/front-api/notificaciones/no-leidas').then(r => {
+        if (!r) return;
+        badge.hidden = !(r.cantidad > 0);
+        badge.textContent = r.cantidad > 0 ? r.cantidad : '';
+        if (r.cantidad > 0) badge.setAttribute('aria-label', r.cantidad + ' sin leer');
+        let vista = null;
+        try { vista = JSON.parse(sessionStorage.getItem(CLAVE)); } catch (e) { vista = null; }
+        const aviso = DonaTrack.avisoNuevo(r, vista);
+        if (aviso) DonaTrack.toast('🔔 ' + aviso.asunto, 'info', { href: '/notificaciones', texto: 'Ver' });
+        if (r.ultima && (!vista || new Date(r.ultima.creadaEn) > new Date(vista.creadaEn))) {
+          sessionStorage.setItem(CLAVE, JSON.stringify({ id: r.ultima.id, creadaEn: r.ultima.creadaEn }));
+        } else if (!vista) {
+          sessionStorage.setItem(CLAVE, JSON.stringify({ id: null, creadaEn: new Date(0).toISOString() }));
+        }
       }).catch(() => {});
+      consultar();
+      // Cada 15 s, sólo con la pestaña visible; al volver a ella, consulta en el momento.
+      setInterval(() => { if (!document.hidden) consultar(); }, 15000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) consultar(); });
     }
   });
+
+  /**
+   * Decide si la última notificación no leída merece un aviso: sólo si es MÁS NUEVA que la última vista.
+   * La primera vez (vista == null) no avisa: lo que ya estaba no es novedad. Tampoco avisa una más vieja,
+   * que aparece como "última no leída" al marcar como leída la más reciente.
+   */
+  DonaTrack.avisoNuevo = function (respuesta, vista) {
+    const ultima = respuesta && respuesta.ultima;
+    if (!ultima || !vista) return null;
+    if (ultima.id === vista.id) return null;
+    return new Date(ultima.creadaEn) > new Date(vista.creadaEn) ? ultima : null;
+  };
 
   // ------------------------------------------------------------------ mapas (Leaflet)
   const ORIGEN = [-34.5986, -58.4202]; // centro inicial del mapa (sede Medrano); las rutas salen del depósito de cada camión

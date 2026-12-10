@@ -44,3 +44,34 @@ test('icono conserva el emoji y un título normal', () => {
   assert.ok(icono.html.includes('aria-label="Camión AE123BC"'));
   assert.ok(icono.html.includes('🚚'));
 });
+
+// Aviso en vivo de notificaciones: decide si la última no leída merece un toast.
+const NOTI = (id, creadaEn) => ({ cantidad: 1, ultima: { id, asunto: 'Asunto ' + id, mensaje: 'm', creadaEn } });
+
+test('avisoNuevo no avisa la primera vez: lo que ya estaba no es novedad', () => {
+  assert.equal(cargarDonaTrack().avisoNuevo(NOTI('a', '2026-12-09T12:00:00Z'), null), null);
+});
+
+test('avisoNuevo avisa una notificación más nueva que la última vista', () => {
+  const vista = { id: 'a', creadaEn: '2026-12-09T12:00:00Z' };
+  const aviso = cargarDonaTrack().avisoNuevo(NOTI('b', '2026-12-09T12:05:00Z'), vista);
+  assert.equal(aviso.id, 'b');
+  assert.equal(aviso.asunto, 'Asunto b');
+});
+
+test('avisoNuevo no repite la misma notificación', () => {
+  const vista = { id: 'b', creadaEn: '2026-12-09T12:05:00Z' };
+  assert.equal(cargarDonaTrack().avisoNuevo(NOTI('b', '2026-12-09T12:05:00Z'), vista), null);
+});
+
+test('avisoNuevo no avisa una más vieja (pasa al marcar como leída la última)', () => {
+  const vista = { id: 'b', creadaEn: '2026-12-09T12:05:00Z' };
+  assert.equal(cargarDonaTrack().avisoNuevo(NOTI('a', '2026-12-09T12:00:00Z'), vista), null);
+});
+
+test('avisoNuevo tolera respuestas vacías o sin última', () => {
+  const D = cargarDonaTrack();
+  const vista = { id: 'a', creadaEn: '2026-12-09T12:00:00Z' };
+  assert.equal(D.avisoNuevo(null, vista), null);
+  assert.equal(D.avisoNuevo({ cantidad: 0 }, vista), null);
+});
