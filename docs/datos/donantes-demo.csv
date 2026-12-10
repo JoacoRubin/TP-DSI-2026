@@ -1,0 +1,17 @@
+TipoPersona,TipoDoc,Documento,Nombre/Razón Social,Email,Teléfono
+HUMANA,DNI,31456789,Florencia Acosta,florencia.acosta@correo.test,+54 11 5123-4401
+HUMANA,DNI,29874512,Gustavo Medina,gustavo.medina@correo.test,+54 11 4987-2210
+HUMANA,DNI,35612047,Carolina Ríos,carolina.rios@correo.test,+54 11 6012-7733
+HUMANA,DNI,26789301,Ricardo Domínguez,ricardo.dominguez@correo.test,+54 11 4455-9081
+HUMANA,DNI,40235678,Agustina Herrera,agustina.herrera@correo.test,+54 11 3302-1188
+HUMANA,DNI,33098124,Matías Castro,matias.castro@correo.test,+54 11 5541-6620
+HUMANA,DNI,28456990,Silvina Ortega,silvina.ortega@correo.test,+54 221 455-3017
+HUMANA,DNI,37811245,Tomás Giménez,tomas.gimenez@correo.test,+54 11 6678-0945
+HUMANA,DNI,30567812,Paula Navarro,paula.navarro@correo.test,+54 11 4120-5566
+HUMANA,DNI,24678123,Héctor Luna,hector.luna@correo.test,+54 11 4789-3342
+HUMANA,DNI,39144578,Micaela Vega,micaela.vega@correo.test,+54 11 3876-2219
+HUMANA,DNI,32001456,Nicolás Paz,nicolas.paz@correo.test,+54 348 442-7710
+JURIDICA,CUIT,30-71234598-1,Panificadora El Trigal S.R.L.,contacto@eltrigal.test,+54 11 4301-8800
+JURIDICA,CUIT,30-70555123-1,Fundación Abrazo Solidario,info@abrazosolidario.test,+54 11 4822-1900
+JURIDICA,CUIT,30-71888456-6,Distribuidora Norte S.A.,donaciones@distnorte.test,+54 11 4740-3355
+JURIDICA,CUIT,30-69874521-1,Club Atlético Villa Lugano,secretaria@clublugano.test,+54 11 4601-2277
