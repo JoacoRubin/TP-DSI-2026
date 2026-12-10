@@ -122,7 +122,28 @@ está vacía: para regenerarlos, ver *Regenerar los datos demo* más arriba.
 4. **contacto@arcosplateados.com** → *Seguimiento*: el camión se mueve en el mapa (se actualiza cada 10 s).
 5. **comedor@donatrack.org** (o la entidad elegida) → *Donaciones recibidas* → *Confirmar recepción* con una foto.
 6. Mirá las *Notificaciones* de cada cuenta (incluye el comprobante con fecha, hora y camión), la *Galería* pública y el *Mapa*.
-7. **admin** → *Importar* → subí `docs/datos/donantes-20000.csv` (20.000 filas, ~1 min). Generalo con `./scripts/generar-csv-donantes.sh`.
+7. **admin** → *Importar* → subí `docs/datos/donantes-demo.csv` (16 donantes, termina en segundos y sin errores: ideal para mostrar en vivo) o `docs/datos/donantes-20000.csv` (20.000 filas, ~1 min; generalo con `./scripts/generar-csv-donantes.sh`).
+
+### Lo que ya está cargado para mostrar (sin depender de nada en vivo)
+
+Con datos recién generados, además de la historia de seis meses hay una donación quieta en cada etapa del circuito
+(`DatosDemo.EN_CURSO`). Todas salen del Campus Mozart en el camión AF456DE, así no se mezclan con la ruta de Ana en Medrano:
+
+| Etapa | Donación | Estado de la donación | Estado de la entrega | Dónde verla |
+|---|---|---|---|---|
+| Asignada | Arroz de Diego | Asignación realizada | Pendiente | *Admin → Logística* |
+| Planificada | Cuadernos de Valentina | Lista para entregar | Planificada (ruta de mañana) | **chofer.mozart** → *Mis rutas* |
+| **En camino** | Camperas de Martín | En traslado | En traslado | *Admin → Monitoreo* y **martin@donatrack.org** → *Seguimiento*: el camión está a mitad de camino de Lugano a Almagro |
+| No recibida | Jabón de Camila | Entrega fallida | No recibida (con motivo) | *Admin → Donaciones* |
+| Cancelada | Mesas de Javier | En depósito (volvió) | Cancelada | *Admin → Logística* |
+
+*Admin → Donaciones* muestra así los siete estados de una donación. Ojo: el bloque 4 del recorrido automático planifica
+también la entrega "Asignada" (como en el sistema real, la planificación toma todas las pendientes).
+
+**Avisos en vivo:** con cualquier cuenta, el contador de *Notificaciones* se actualiza cada 15 s y una notificación nueva
+aparece como aviso abajo a la derecha, sin recargar. Para mostrarlo: dejá abierta la sesión de **martin@donatrack.org** y,
+desde otra ventana, **hogar@donatrack.org** → *Donaciones recibidas* → *No la recibimos* sobre las camperas: el aviso
+aparece en unos segundos.
 
 ### Servicios y puertos
 
@@ -170,7 +191,7 @@ Cada servicio sigue **Arquitectura Hexagonal** con estructura que "grita" el neg
 ## Tests
 
 ```bash
-./mvnw test        # 578 tests: dominio, casos de uso con fakes, integración HTTP + JPA + seguridad y accesibilidad (detalle: docs/justificaciones.md §4)
+./mvnw test        # 606 tests: dominio, casos de uso con fakes, integración HTTP + JPA + seguridad y accesibilidad (detalle: docs/justificaciones.md §4)
 ```
 
 ## Configuración para integraciones reales

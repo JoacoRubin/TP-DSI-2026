@@ -219,6 +219,14 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 6 | A 360 px `/admin/logistica` medía 524 px por un `style` inline de dos columnas (hallado al verificar en vivo) | Columnas en el CSS | `AccesibilidadTest.ningunaPlantillaPisaLasColumnas…` |
 | 7 | Con dos sedes, el listado y el CSV de donaciones no decían dónde estaba cada una | Columna Depósito | `DepositosEnAdminTest.elListadoDeDonaciones…`, `ExportacionDonacionesTest` |
 
+## Preparación de la demo final (10/12/2026)
+
+| Mejora | Implementación | Prueba |
+|---|---|---|
+| Una donación quieta en cada etapa del circuito y un camión en camino en el mapa | `DatosDemo.EN_CURSO` (contratos), sembrada con los mismos ids por Donaciones, Logística e Incentivos; ruta en curso del camión 2 con un recorrido GPS por CABA | `EnCursoDemoTest`, `DonacionesEnCursoDemoTest` (cada historial respeta `EstadoDonacion.siguientes()`), `LogisticaEnCursoDemoTest`, `IncentivosEnCursoDemoTest`. En vivo: los 7 estados en *Admin → Donaciones*, el camión en *Monitoreo* y en el seguimiento de Martín, y el recorrido automático completo (6 bloques) |
+| Aviso en vivo de notificaciones nuevas | `/front-api/notificaciones/no-leidas` devuelve también la última no leída; `donatrack.js` consulta cada 15 s con la pestaña visible y muestra un toast con enlace | `AvisoDeNotificacionesTest` y 5 tests de `DonaTrack.avisoNuevo` (no avisa lo que ya estaba, ni repite, ni una más vieja). En vivo: el aviso apareció a los 10 s de un evento real y no se repitió |
+| Archivo para mostrar la importación masiva | `docs/datos/donantes-demo.csv` (16 donantes, 4 con CUIT) | `DonantesDemoCsvTest` (mismo parser y validación que el importador). En vivo: 16 de 16 creados, 0 con error |
+
 ## Scripts de arranque en PowerShell 5.1 real (09/12/2026)
 
 Probados en Windows 11 con PowerShell 5.1, política `RemoteSigned` y la carpeta del proyecto con espacios dentro de OneDrive.
