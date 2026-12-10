@@ -98,7 +98,8 @@ public final class Vistas {
 
     public record RutaVista(UUID id, LocalDate fecha, String patente, String estado, Instant iniciadaEn,
                             Instant finalizadaEn, PosicionVista ultimaPosicion, List<ParadaVista> paradas,
-                            List<double[]> recorrido, int totalEntregas, DepositoVista deposito) {
+                            List<double[]> recorrido, int totalEntregas, DepositoVista deposito,
+                            Instant llegadaEstimada) {
 
         /** Completa (para administración y chofer). */
         public static RutaVista de(Ruta r) {
@@ -121,7 +122,7 @@ public final class Vistas {
             return new RutaVista(r.id(), r.fecha(), r.patente(), r.estado().name(), r.iniciadaEn(), r.finalizadaEn(),
                     PosicionVista.de(r.ultimaPosicion()), paradas,
                     r.recorrido().stream().map(p -> new double[]{p.latitud(), p.longitud()}).toList(),
-                    r.entregaIds().size(), DepositoVista.de(r.deposito()));
+                    r.entregaIds().size(), DepositoVista.de(r.deposito()), r.llegadaEstimada());
         }
 
         private static boolean visible(Parada p, Actor actor) {

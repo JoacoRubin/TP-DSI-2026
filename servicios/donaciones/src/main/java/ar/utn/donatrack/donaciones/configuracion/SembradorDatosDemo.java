@@ -212,7 +212,6 @@ class SembradorDatosDemo implements ApplicationRunner {
         Instant registrada = d.registradaEn(reloj);
         Instant asignada = registrada.plus(Duration.ofHours(4));
         Instant planificada = registrada.plus(Duration.ofHours(20));
-        Instant salio = reloj.instant().minus(Duration.ofMinutes(6));
         List<CambioEstado> historial = new java.util.ArrayList<>(List.of(
                 new CambioEstado(null, EstadoDonacion.EN_DEPOSITO, registrada, ADMIN_EMAIL, "Ingreso al depósito"),
                 new CambioEstado(EstadoDonacion.EN_DEPOSITO, EstadoDonacion.ASIGNADA, asignada, ADMIN_EMAIL, null)));
@@ -223,7 +222,7 @@ class SembradorDatosDemo implements ApplicationRunner {
             case PLANIFICADA -> historial.add(new CambioEstado(EstadoDonacion.ASIGNADA,
                     EstadoDonacion.LISTA_PARA_ENTREGAR, planificada, "logistica", null));
             case EN_CAMINO, NO_RECIBIDA -> {
-                Instant salida = e.etapa() == Etapa.EN_CAMINO ? salio : registrada.plus(Duration.ofDays(1));
+                Instant salida = e.etapa() == Etapa.EN_CAMINO ? e.salida(reloj) : registrada.plus(Duration.ofDays(1));
                 historial.add(new CambioEstado(EstadoDonacion.ASIGNADA, EstadoDonacion.LISTA_PARA_ENTREGAR,
                         planificada.isBefore(salida) ? planificada : salida.minus(Duration.ofHours(1)), "logistica", null));
                 historial.add(new CambioEstado(EstadoDonacion.LISTA_PARA_ENTREGAR, EstadoDonacion.EN_TRASLADO,

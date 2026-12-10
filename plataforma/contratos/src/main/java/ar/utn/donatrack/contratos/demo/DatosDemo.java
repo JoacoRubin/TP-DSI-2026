@@ -6,6 +6,8 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
@@ -344,18 +346,79 @@ public final class DatosDemo {
         public String estadoEntrega() { return estadoEntrega; }
     }
 
-    /**
-     * Una donación quieta en una etapa del circuito, para mostrar badges, filtros y el camión en el mapa
-     * sin depender de nada en vivo. Todas salen de Mozart en el camión 2: la planificación arma las rutas
-     * por sede, así no se mezclan con la de Ana (Medrano), que es la que maneja el recorrido de la demo.
-     *
-     * @param destino entidad a la que se asignó (en CANCELADA, la que tenía antes de volver al depósito)
-     */
-    public record EnCursoDemo(DonacionDemo donacion, Etapa etapa, UUID destino) {
+    /** Zona horaria de las fechas de la demo. */
+    public static final ZoneId ZONA = ZoneId.of("America/Argentina/Buenos_Aires");
 
-        public UUID camion() { return CAMION_2; }
-        public String patente() { return CAMION_2_PATENTE; }
-        public Deposito deposito() { return depositoDelCamion(CAMION_2); }
+    /** Día en que llegan a destino los camiones en camino (la presentación es antes). */
+    public static final LocalDate LLEGADA_EN_CAMINO = LocalDate.of(2026, 12, 15);
+
+    /** Un camión de la flota demo. */
+    public record CamionDemo(UUID id, String patente, Deposito deposito) {
+    }
+
+    public static final CamionDemo CAMION_MOZART = new CamionDemo(CAMION_2, CAMION_2_PATENTE, Deposito.MOZART);
+
+    /**
+     * Camiones que están de viaje hasta el 15/12: se siembran como no disponibles para rutas, así el planificador
+     * no los toma (sobre todo en Medrano, donde la demo de Ana tiene que caer en el camión 1).
+     */
+    public static final List<CamionDemo> CAMIONES_DE_VIAJE = List.of(
+            new CamionDemo(id("ca003"), "AG201MZ", Deposito.MOZART), new CamionDemo(id("ca004"), "AG202MZ", Deposito.MOZART),
+            new CamionDemo(id("ca005"), "AG203MZ", Deposito.MOZART), new CamionDemo(id("ca006"), "AG204MZ", Deposito.MOZART),
+            new CamionDemo(id("ca007"), "AG205MZ", Deposito.MOZART), new CamionDemo(id("ca008"), "AG206MZ", Deposito.MOZART),
+            new CamionDemo(id("ca009"), "AG207MZ", Deposito.MOZART),
+            new CamionDemo(id("ca010"), "AH301MD", Deposito.MEDRANO), new CamionDemo(id("ca011"), "AH302MD", Deposito.MEDRANO),
+            new CamionDemo(id("ca012"), "AH303MD", Deposito.MEDRANO), new CamionDemo(id("ca013"), "AH304MD", Deposito.MEDRANO),
+            new CamionDemo(id("ca014"), "AH305MD", Deposito.MEDRANO), new CamionDemo(id("ca015"), "AH306MD", Deposito.MEDRANO),
+            new CamionDemo(id("ca016"), "AH307MD", Deposito.MEDRANO), new CamionDemo(id("ca017"), "AH308MD", Deposito.MEDRANO),
+            new CamionDemo(id("ca018"), "AG208MZ", Deposito.MOZART), new CamionDemo(id("ca019"), "AG209MZ", Deposito.MOZART),
+            new CamionDemo(id("ca020"), "AH309MD", Deposito.MEDRANO), new CamionDemo(id("ca021"), "AH310MD", Deposito.MEDRANO));
+
+    private static CamionDemo deViaje(String patente) {
+        return CAMIONES_DE_VIAJE.stream().filter(c -> c.patente().equals(patente)).findFirst().orElseThrow();
+    }
+
+    /**
+     * Una donación "en curso" para la demo. Las quietas (asignada, planificada, no recibida, cancelada) salen de
+     * Mozart en el camión 2. Las que están en camino van cada una en su camión, rumbo a su entidad, y llegan el
+     * 15/12 en tiempo real: cada entidad recibe dos (uno de cada sede).
+     *
+     * @param destino   entidad a la que se asignó (en CANCELADA, la que tenía antes de volver al depósito)
+     * @param vehiculo  camión que la lleva
+     * @param salioHace cuánto antes de generar los datos salió el camión (sólo en camino)
+     * @param llegaA    hora del 15/12 a la que llega (sólo en camino)
+     */
+    public record EnCursoDemo(DonacionDemo donacion, Etapa etapa, UUID destino, CamionDemo vehiculo,
+                              Duration salioHace, LocalTime llegaA) {
+
+        static EnCursoDemo quieta(DonacionDemo d, Etapa etapa, UUID destino) {
+            return new EnCursoDemo(d, etapa, destino, CAMION_MOZART, null, null);
+        }
+
+        static EnCursoDemo enCamino(DonacionDemo d, UUID destino, CamionDemo camion, int salioHaceHoras, LocalTime llegaA) {
+            return new EnCursoDemo(d, Etapa.EN_CAMINO, destino, camion, Duration.ofHours(salioHaceHoras), llegaA);
+        }
+
+        public UUID camion() { return vehiculo.id(); }
+        public String patente() { return vehiculo.patente(); }
+        public Deposito deposito() { return vehiculo.deposito(); }
+
+        /** Cuándo salió el camión, contado desde el momento en que se generan los datos. */
+        public Instant salida(Clock reloj) {
+            return reloj.instant().minus(salioHace);
+        }
+
+        /** Cuándo llega a la entidad: el 15/12 a su hora. */
+        public Instant llegada() {
+            return LLEGADA_EN_CAMINO.atTime(llegaA).atZone(ZONA).toInstant();
+        }
+
+        /** El viaje de la sede a la entidad, para ubicar el camión en cada instante. */
+        public ViajesDemo.Tramo tramo(Clock reloj) {
+            EntidadDemo e = ENTIDADES.stream().filter(x -> x.id().equals(destino)).findFirst().orElseThrow();
+            return new ViajesDemo.Tramo(deposito().latitud(), deposito().longitud(), e.latitud(), e.longitud(),
+                    salida(reloj), llegada());
+        }
     }
 
     /** Un punto del recorrido GPS sembrado. */
@@ -363,42 +426,56 @@ public final class DatosDemo {
     }
 
     public static final List<EnCursoDemo> EN_CURSO = List.of(
-            new EnCursoDemo(d("f0201", DONANTE_MARTIN, 0, 2, "Vestimenta", "Camperas de abrigo",
-                    "Camperas de abrigo talle niño", 10, "unidades", true, null, null), Etapa.EN_CAMINO, ENTIDAD_HOGAR),
-            new EnCursoDemo(d("f0202", DONANTE_DIEGO, 0, 1, "Alimentos", "Arroz",
+            // La primera la usan el README y el clip 1 del guion: las camperas de Martín al Hogar, en el AF456DE.
+            EnCursoDemo.enCamino(d("f0201", DONANTE_MARTIN, 0, 3, "Vestimenta", "Camperas de abrigo",
+                    "Camperas de abrigo talle niño", 10, "unidades", true, null, null), ENTIDAD_HOGAR, CAMION_MOZART, 6, LocalTime.of(10, 0)),
+            EnCursoDemo.quieta(d("f0202", DONANTE_DIEGO, 0, 1, "Alimentos", "Arroz",
                     "Arroz largo fino 1 kg", 30, "paquetes", false, 9, null), Etapa.ASIGNADA, ENTIDAD_MERENDERO),
-            new EnCursoDemo(d("f0203", DONANTE_VALENTINA, 0, 3, "Útiles escolares", "Cuadernos",
+            EnCursoDemo.quieta(d("f0203", DONANTE_VALENTINA, 0, 3, "Útiles escolares", "Cuadernos",
                     "Cuadernos tapa blanda", 25, "unidades", false, null, null), Etapa.PLANIFICADA, ENTIDAD_BIBLIOTECA),
-            new EnCursoDemo(d("f0204", DONANTE_CAMILA, 0, 4, "Higiene", "Jabón",
+            EnCursoDemo.quieta(d("f0204", DONANTE_CAMILA, 0, 4, "Higiene", "Jabón",
                     "Jabón blanco en pan", 30, "unidades", false, 18, null), Etapa.NO_RECIBIDA, ENTIDAD_ISLA_MACIEL),
-            new EnCursoDemo(d("f0205", DONANTE_JAVIER, 0, 5, "Mobiliario", "Mesas",
-                    "Mesa de comedor", 2, "unidades", true, null, null), Etapa.CANCELADA, ENTIDAD_BARRIO_MITRE));
-
-    /**
-     * Lo que ya recorrió el camión en camino: de Mozart hacia el destino, a poco más de la mitad del
-     * trayecto, con el último reporte de hace unos segundos. Avanza en escalones (como por las calles)
-     * en lugar de una diagonal.
-     */
-    public static List<PosicionDemo> recorridoEnCamino(Clock reloj) {
-        EnCursoDemo enCamino = EN_CURSO.stream().filter(e -> e.etapa() == Etapa.EN_CAMINO).findFirst().orElseThrow();
-        EntidadDemo destino = ENTIDADES.stream().filter(e -> e.id().equals(enCamino.destino())).findFirst().orElseThrow();
-        double lat0 = Deposito.MOZART.latitud();
-        double lon0 = Deposito.MOZART.longitud();
-        double dLat = destino.latitud() - lat0;
-        double dLon = destino.longitud() - lon0;
-        int pasos = 10;
-        double avance = 0.55;
-        Instant ultimo = reloj.instant().minusSeconds(20);
-        List<PosicionDemo> recorrido = new java.util.ArrayList<>();
-        for (int i = 0; i <= pasos; i++) {
-            double f = avance * i / pasos;
-            // en los pasos impares avanza primero en latitud (una cuadra) y después alcanza la longitud
-            double fLon = i % 2 == 1 ? avance * (i - 1) / pasos : f;
-            recorrido.add(new PosicionDemo(lat0 + dLat * f, lon0 + dLon * fLon, i == 0 ? 0 : 28 + (i % 3) * 6,
-                    ultimo.minusSeconds(30L * (pasos - i))));
-        }
-        return List.copyOf(recorrido);
-    }
+            EnCursoDemo.quieta(d("f0205", DONANTE_JAVIER, 0, 5, "Mobiliario", "Mesas",
+                    "Mesa de comedor", 2, "unidades", true, null, null), Etapa.CANCELADA, ENTIDAD_BARRIO_MITRE),
+            // Dos camiones o más en camino a cada entidad (de las dos sedes) y dos por donante, Ana incluida. Llegan el 15/12.
+            EnCursoDemo.enCamino(d("f0213", DONANTE_LUCIA, 0, 4, "Vestimenta", "Ropa infantil",
+                    "Conjuntos de ropa infantil", 20, "unidades", false, null, null), ENTIDAD_HOGAR, deViaje("AH301MD"), 30, LocalTime.of(15, 30)),
+            EnCursoDemo.enCamino(d("f0206", DONANTE_LUCIA, 0, 3, "Útiles escolares", "Mochilas",
+                    "Mochilas escolares", 20, "unidades", false, null, null), ENTIDAD_ESCUELA, deViaje("AG201MZ"), 20, LocalTime.of(11, 0)),
+            EnCursoDemo.enCamino(d("f0214", DONANTE_DIEGO, 0, 3, "Útiles escolares", "Cuadernos",
+                    "Cuadernos rayados", 40, "unidades", false, null, null), ENTIDAD_ESCUELA, deViaje("AH302MD"), 8, LocalTime.of(16, 0)),
+            EnCursoDemo.enCamino(d("f0207", DONANTE_ARCOS, 0, 4, "Alimentos", "Fideos secos",
+                    "Fideos guiseros 500 g", 60, "paquetes", false, 10, null), ENTIDAD_COMEDOR, deViaje("AH303MD"), 26, LocalTime.of(9, 30)),
+            EnCursoDemo.enCamino(d("f0215", DONANTE_LA_ESTRELLA, 0, 3, "Alimentos", "Arroz",
+                    "Arroz largo fino 1 kg", 50, "paquetes", false, 9, null), ENTIDAD_COMEDOR, deViaje("AG202MZ"), 4, LocalTime.of(17, 0)),
+            EnCursoDemo.enCamino(d("f0208", DONANTE_LA_ESTRELLA, 0, 3, "Alimentos", "Leche en polvo",
+                    "Leche en polvo 800 g", 40, "unidades", false, 8, null), ENTIDAD_MERENDERO, deViaje("AH304MD"), 12, LocalTime.of(12, 0)),
+            EnCursoDemo.enCamino(d("f0216", DONANTE_ANA, 0, 4, "Alimentos", "Puré de tomate",
+                    "Puré de tomate 520 g", 36, "unidades", false, 12, null), ENTIDAD_MERENDERO, deViaje("AG203MZ"), 18, LocalTime.of(14, 0)),
+            EnCursoDemo.enCamino(d("f0209", DONANTE_DIEGO, 0, 3, "Útiles escolares", "Lápices y lapiceras",
+                    "Cajas de lápices de colores", 30, "cajas", false, null, null), ENTIDAD_BIBLIOTECA, deViaje("AG204MZ"), 3, LocalTime.of(10, 30)),
+            EnCursoDemo.enCamino(d("f0217", DONANTE_ARCOS, 0, 4, "Mobiliario", "Sillas",
+                    "Sillas apilables", 10, "unidades", true, null, null), ENTIDAD_BIBLIOTECA, deViaje("AH305MD"), 22, LocalTime.of(13, 0)),
+            EnCursoDemo.enCamino(d("f0210", DONANTE_MARTIN, 0, 4, "Abrigo y descanso", "Frazadas",
+                    "Frazadas de polar", 25, "unidades", false, null, null), ENTIDAD_ANCIANOS, deViaje("AG205MZ"), 28, LocalTime.of(9, 0)),
+            EnCursoDemo.enCamino(d("f0218", DONANTE_JAVIER, 0, 3, "Abrigo y descanso", "Sábanas",
+                    "Juegos de sábanas de 1 plaza", 15, "unidades", false, null, null), ENTIDAD_ANCIANOS, deViaje("AH306MD"), 10, LocalTime.of(16, 30)),
+            EnCursoDemo.enCamino(d("f0211", DONANTE_VALENTINA, 0, 3, "Higiene", "Pañales",
+                    "Pañales talle G", 30, "paquetes", false, 12, null), ENTIDAD_ISLA_MACIEL, deViaje("AH307MD"), 16, LocalTime.of(11, 30)),
+            EnCursoDemo.enCamino(d("f0219", DONANTE_VALENTINA, 0, 3, "Higiene", "Jabón",
+                    "Jabón blanco en pan", 40, "unidades", false, 18, null), ENTIDAD_ISLA_MACIEL, deViaje("AG206MZ"), 7, LocalTime.of(15, 0)),
+            EnCursoDemo.enCamino(d("f0212", DONANTE_JAVIER, 0, 4, "Mobiliario", "Mesas",
+                    "Mesas plegables", 4, "unidades", true, null, null), ENTIDAD_BARRIO_MITRE, deViaje("AG207MZ"), 14, LocalTime.of(12, 30)),
+            EnCursoDemo.enCamino(d("f0220", DONANTE_ANA, 0, 4, "Alimentos", "Legumbres secas",
+                    "Lentejas 500 g", 40, "paquetes", false, 12, null), ENTIDAD_BARRIO_MITRE, deViaje("AH308MD"), 24, LocalTime.of(17, 30)),
+            EnCursoDemo.enCamino(d("f0221", DONANTE_CAMILA, 0, 3, "Útiles escolares", "Lápices y lapiceras",
+                    "Lapiceras azules", 30, "cajas", false, null, null), ENTIDAD_ESCUELA, deViaje("AH309MD"), 9, LocalTime.of(13, 30)),
+            EnCursoDemo.enCamino(d("f0222", DONANTE_CAMILA, 0, 4, "Abrigo y descanso", "Frazadas",
+                    "Frazadas de lana", 12, "unidades", false, null, null), ENTIDAD_HOGAR, deViaje("AG208MZ"), 15, LocalTime.of(9, 30)),
+            EnCursoDemo.enCamino(d("f0223", DONANTE_MANOS_UNIDAS, 0, 3, "Alimentos", "Arroz",
+                    "Arroz integral 1 kg", 30, "paquetes", false, 9, null), ENTIDAD_COMEDOR, deViaje("AG209MZ"), 11, LocalTime.of(14, 30)),
+            EnCursoDemo.enCamino(d("f0224", DONANTE_MANOS_UNIDAS, 0, 4, "Mobiliario", "Mesas",
+                    "Mesas de lectura", 3, "unidades", true, null, null), ENTIDAD_BIBLIOTECA, deViaje("AH310MD"), 19, LocalTime.of(16, 0)));
 
     private static DonacionDemo d(String sufijo, UUID donante, int mesesAtras, int diasAtras, String categoria,
                                   String subcategoria, String bien, int cantidad, String unidad, boolean usado,

@@ -4,7 +4,7 @@ import ar.utn.donatrack.contratos.demo.DatosDemo.DonacionDemo;
 import ar.utn.donatrack.contratos.demo.DatosDemo.DonanteDemo;
 import ar.utn.donatrack.contratos.demo.DatosDemo.EnCursoDemo;
 import ar.utn.donatrack.contratos.demo.DatosDemo.Etapa;
-import ar.utn.donatrack.contratos.demo.DatosDemo.PosicionDemo;
+import ar.utn.donatrack.contratos.demo.ViajesDemo;
 import ar.utn.donatrack.contratos.demo.DatosDemo.EntidadDemo;
 import ar.utn.donatrack.logistica.compartido.infrastructure.AlmacenFotos;
 import ar.utn.donatrack.logistica.entregas.domain.DetalleDonacion;
@@ -68,8 +68,7 @@ class SembradorDatosDemo implements ApplicationRunner {
         if (camiones.buscar(CAMION_1).isPresent()) {
             return;
         }
-        camiones.guardar(Camion.registrar(CAMION_1, CAMION_1_PATENTE, 18, 3.2, 3500, depositoDelCamion(CAMION_1)));
-        camiones.guardar(Camion.registrar(CAMION_2, CAMION_2_PATENTE, 30, 3.8, 7000, depositoDelCamion(CAMION_2)));
+        flota().forEach(camiones::guardar);
 
         // Una entrega por cada donación entregada de la historia compartida (mismos ids que Donaciones).
         List<DonacionDemo> entregadas = HISTORIA.stream().filter(DonacionDemo::entregada).toList();
@@ -81,18 +80,38 @@ class SembradorDatosDemo implements ApplicationRunner {
         EnCurso enCurso = enCurso(reloj);
         enCurso.entregas().forEach(entregas::guardar);
         enCurso.rutas().forEach(rutas::guardar);
-        log.info("Datos demo de logística: 2 camiones, {} entregas históricas, {} en curso y {} rutas (una en camino)",
-                entregadas.size(), enCurso.entregas().size(), enCurso.rutas().size());
+        log.info("Datos demo de logística: {} camiones, {} entregas históricas, {} en curso y {} rutas",
+                flota().size(), entregadas.size(), enCurso.entregas().size(), enCurso.rutas().size());
     }
 
     /** Entregas y rutas de las donaciones quietas en cada etapa del circuito. */
     record EnCurso(List<Entrega> entregas, List<Ruta> rutas) {
     }
 
+    /**
+     * Los dos camiones de siempre, disponibles, y los que están de viaje hasta el 15/12, dados de baja para que el
+     * planificador no los tome: en Medrano la demo de Ana tiene que caer en el camión 1.
+     */
+    static List<Camion> flota() {
+        List<Camion> flota = new ArrayList<>(List.of(
+                Camion.registrar(CAMION_1, CAMION_1_PATENTE, 18, 3.2, 3500, depositoDelCamion(CAMION_1)),
+                Camion.registrar(CAMION_2, CAMION_2_PATENTE, 30, 3.8, 7000, depositoDelCamion(CAMION_2))));
+        for (CamionDemo c : CAMIONES_DE_VIAJE) {
+            Camion camion = Camion.registrar(c.id(), c.patente(), 24, 3.5, 5000, c.deposito());
+            camion.darDeBaja();
+            flota.add(camion);
+        }
+        return List.copyOf(flota);
+    }
+
+    /** La ruta en curso de un envío en camino: una por camión (la mueve {@link SimuladorViajesDemo}). */
+    static UUID rutaEnCamino(EnCursoDemo e) {
+        return UUID.nameUUIDFromBytes(("ruta-demo-en-camino-" + e.donacion().id()).getBytes());
+    }
+
     static EnCurso enCurso(Clock reloj) {
         Instant ahora = reloj.instant();
         LocalDate hoy = LocalDate.now(reloj);
-        UUID rutaEnCurso = UUID.nameUUIDFromBytes("ruta-demo-en-curso".getBytes());
         UUID rutaPlanificada = UUID.nameUUIDFromBytes("ruta-demo-planificada".getBytes());
         UUID rutaFinalizada = UUID.nameUUIDFromBytes("ruta-demo-no-recibida".getBytes());
         List<Entrega> lista = new ArrayList<>();
@@ -101,7 +120,7 @@ class SembradorDatosDemo implements ApplicationRunner {
             DonacionDemo d = e.donacion();
             Instant asignada = d.registradaEn(reloj).plus(Duration.ofHours(4));
             Instant planificada = d.registradaEn(reloj).plus(Duration.ofHours(20));
-            Instant salida = e.etapa() == Etapa.EN_CAMINO ? ahora.minus(Duration.ofMinutes(6))
+            Instant salida = e.etapa() == Etapa.EN_CAMINO ? e.salida(reloj)
                     : d.registradaEn(reloj).plus(Duration.ofDays(1));
             if (!planificada.isBefore(salida)) {
                 planificada = salida.minus(Duration.ofHours(1));
@@ -118,7 +137,7 @@ class SembradorDatosDemo implements ApplicationRunner {
                     historial.add(new RegistroEstado(EstadoEntrega.EN_PLANIFICACION, planificada.minusSeconds(5), null));
                     historial.add(new RegistroEstado(EstadoEntrega.PLANIFICADA, planificada, null));
                     ruta = e.etapa() == Etapa.PLANIFICADA ? rutaPlanificada
-                            : e.etapa() == Etapa.EN_CAMINO ? rutaEnCurso : rutaFinalizada;
+                            : e.etapa() == Etapa.EN_CAMINO ? rutaEnCamino(e) : rutaFinalizada;
                     if (e.etapa() != Etapa.PLANIFICADA) {
                         historial.add(new RegistroEstado(EstadoEntrega.EN_TRASLADO, salida, null));
                     }
@@ -139,16 +158,19 @@ class SembradorDatosDemo implements ApplicationRunner {
             if (ruta == null) {
                 continue;
             }
-            List<Parada> paradas = List.of(new Parada(1, e.destino(), DESTINOS.get(e.destino()),
-                    List.of(new Parada.EntregaEnRuta(entrega.id(), d.id(), d.donanteId(), d.titulo()))));
+            Parada.EntregaEnRuta enRuta = new Parada.EntregaEnRuta(entrega.id(), d.id(), d.donanteId(), d.titulo());
+            List<Parada> paradas = List.of(new Parada(1, e.destino(), DESTINOS.get(e.destino()), List.of(enRuta)));
             switch (e.etapa()) {
                 case PLANIFICADA -> rutasDemo.add(new Ruta(rutaPlanificada, hoy.plusDays(1), e.camion(), e.patente(),
                         paradas, EstadoRuta.PLANIFICADA, null, null, null, List.of(), planificada, e.deposito()));
                 case EN_CAMINO -> {
-                    List<Posicion> recorrido = recorridoEnCamino(reloj).stream()
+                    List<Posicion> recorrido = ViajesDemo.recorrido(e.tramo(reloj), ahora).stream()
                             .map(p -> new Posicion(p.latitud(), p.longitud(), p.velocidadKmh(), p.registradaEn())).toList();
-                    rutasDemo.add(new Ruta(rutaEnCurso, hoy, e.camion(), e.patente(), paradas, EstadoRuta.EN_CURSO,
-                            salida, null, recorrido.get(recorrido.size() - 1), recorrido, planificada, e.deposito()));
+                    Ruta enCamino = new Ruta(rutaEnCamino(e), LocalDate.ofInstant(salida, reloj.getZone()), e.camion(),
+                            e.patente(), paradas, EstadoRuta.EN_CURSO, salida, null, recorrido.get(recorrido.size() - 1),
+                            recorrido, planificada, e.deposito());
+                    enCamino.estimarLlegada(e.llegada());
+                    rutasDemo.add(enCamino);
                 }
                 case NO_RECIBIDA -> rutasDemo.add(new Ruta(rutaFinalizada, LocalDate.ofInstant(salida, reloj.getZone()),
                         e.camion(), e.patente(), paradas, EstadoRuta.FINALIZADA, salida, salida.plus(Duration.ofHours(3)),

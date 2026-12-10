@@ -32,6 +32,8 @@ public class Ruta {
     private final Instant creadaEn;
     /** Sede de la que sale el camión: de acá arranca el recorrido. */
     private final Deposito deposito;
+    /** Cuándo se espera que llegue a su última parada, si alguien lo informó (null si no se sabe). */
+    private Instant llegadaEstimada;
 
     public Ruta(UUID id, LocalDate fecha, UUID camionId, String patente, List<Parada> paradas, EstadoRuta estado,
                 Instant iniciadaEn, Instant finalizadaEn, Posicion ultimaPosicion, List<Posicion> recorrido,
@@ -63,6 +65,14 @@ public class Ruta {
      * si el chofer lo confirma explícitamente: sin eso, las donaciones pasaban a "En traslado" un día antes
      * de lo planificado sin que nadie lo decidiera.
      */
+    public void estimarLlegada(Instant llegada) {
+        this.llegadaEstimada = llegada;
+    }
+
+    public Instant llegadaEstimada() {
+        return llegadaEstimada;
+    }
+
     public Deposito deposito() {
         return deposito;
     }

@@ -29,8 +29,19 @@
                     const t = document.createElement('article');
                     t.className = 'tarjeta';
                     const entregas = r.paradas.flatMap(p => p.entregas).filter(e => e.propia).map(e => DonaTrack.escapar(e.descripcion));
+                    const v = DonaTrack.viaje(r);
+                    let viaje = '';
+                    if (v && v.llego) {
+                        viaje = '<p class="viaje"><strong>Llegó a destino.</strong> Falta que la entidad confirme la recepción.</p>';
+                    } else if (v) {
+                        const pct = Math.round(v.avance * 100);
+                        viaje = '<p class="viaje">Lleva hecho el ' + pct + ' % del viaje'
+                            + (v.llegada ? ' · llega aprox. el <strong>' + DonaTrack.diaYHora(v.llegada) + '</strong>' : '') + '</p>'
+                            + '<progress max="100" value="' + pct + '" aria-label="Avance del viaje: ' + pct + ' %"></progress>';
+                    }
                     t.innerHTML = '<h3>🚚 Camión ' + DonaTrack.escapar(r.patente) + '</h3>'
                         + '<p class="chico suave">Última actualización: ' + (r.ultimaPosicion ? DonaTrack.hora(r.ultimaPosicion.registradaEn) : 'esperando señal GPS') + '</p>'
+                        + viaje
                         + (entregas.length ? '<p class="mb-0">Lleva: ' + entregas.join(', ') + '</p>' : '');
                     detalle.appendChild(t);
                 });

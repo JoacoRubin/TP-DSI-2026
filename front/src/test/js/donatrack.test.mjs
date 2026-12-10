@@ -75,3 +75,47 @@ test('avisoNuevo tolera respuestas vacías o sin última', () => {
   assert.equal(D.avisoNuevo(null, vista), null);
   assert.equal(D.avisoNuevo({ cantidad: 0 }, vista), null);
 });
+
+// Seguimiento: cuánto del viaje lleva hecho y a qué hora llega, con lo que ya trae la ruta (sede, paradas,
+// posición e inicio). Velocidad promedio desde que salió: sirve igual para los camiones reales.
+function rutaDePrueba(posicion, registradaEn) {
+  return {
+    iniciadaEn: '2026-12-10T12:00:00Z',
+    deposito: { latitud: -34.60, longitud: -58.40 },
+    paradas: [{ orden: 1, latitud: -34.60, longitud: -58.00 }],
+    ultimaPosicion: posicion && { latitud: posicion[0], longitud: posicion[1], velocidadKmh: 36, registradaEn },
+  };
+}
+
+test('viaje: a mitad de camino en dos días, llega en otros dos', () => {
+  const v = cargarDonaTrack().viaje(rutaDePrueba([-34.60, -58.20], '2026-12-12T12:00:00Z'));
+  assert.ok(Math.abs(v.avance - 0.5) < 0.01, 'avance ' + v.avance);
+  assert.equal(v.llego, false);
+  assert.ok(Math.abs(v.llegada.getTime() - Date.parse('2026-12-14T12:00:00Z')) < 60 * 60 * 1000, 'llegada ' + v.llegada.toISOString());
+});
+
+test('viaje: en la puerta de la entidad ya llegó y no estima nada', () => {
+  const v = cargarDonaTrack().viaje(rutaDePrueba([-34.60, -58.00], '2026-12-15T12:00:00Z'));
+  assert.equal(v.llego, true);
+  assert.equal(v.avance, 1);
+  assert.equal(v.llegada, null);
+});
+
+test('viaje: recién salido o sin señal GPS no inventa una hora de llegada', () => {
+  const DonaTrack = cargarDonaTrack();
+  assert.equal(DonaTrack.viaje(rutaDePrueba([-34.60, -58.40], '2026-12-10T12:05:00Z')).llegada, null);
+  assert.equal(DonaTrack.viaje(rutaDePrueba(null)), null);
+});
+
+test('diaYHora da día, mes y hora en 24 h de Argentina', () => {
+  assert.equal(cargarDonaTrack().diaYHora(new Date('2026-12-15T19:30:00Z')), '15/12 16:30');
+});
+
+test('viaje: con llegada informada por Logística usa esa fecha y el avance por tiempo, aunque el camión dé vueltas', () => {
+  const r = rutaDePrueba([-34.59, -58.39], '2026-12-11T00:00:00Z'); // cerca de la sede, dando vueltas
+  r.llegadaEstimada = '2026-12-15T12:00:00Z';
+  const v = cargarDonaTrack().viaje(r);
+  assert.equal(v.llego, false);
+  assert.equal(v.llegada.toISOString(), '2026-12-15T12:00:00.000Z');
+  assert.ok(Math.abs(v.avance - 0.1) < 0.001, 'avance ' + v.avance);
+});

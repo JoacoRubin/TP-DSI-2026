@@ -36,7 +36,12 @@ class DonacionesEnCursoDemoTest {
 
         assertThat(d.id()).isEqualTo(e.donacion().id());
         assertThat(d.estado()).isEqualTo(EstadoDonacion.valueOf(e.etapa().estadoDonacion()));
-        assertThat(d.deposito()).isEqualTo(Deposito.MOZART);
+        assertThat(d.deposito()).isEqualTo(e.deposito());
+        if (e.etapa() == Etapa.EN_CAMINO) {
+            // Salió de la sede cuando salió el camión, igual que en Logística.
+            assertThat(d.historial()).filteredOn(c -> c.hasta() == EstadoDonacion.EN_TRASLADO).singleElement()
+                    .satisfies(c -> assertThat(c.fecha()).isEqualTo(e.salida(reloj)));
+        }
 
         List<CambioEstado> h = d.historial();
         assertThat(h.get(0).desde()).isNull();

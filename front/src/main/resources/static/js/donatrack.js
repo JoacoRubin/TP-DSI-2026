@@ -207,6 +207,46 @@
     return new Date(fecha).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: ZONA });
   };
 
+  DonaTrack.diaYHora = function (fecha) {
+    const partes = {};
+    new Intl.DateTimeFormat('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: ZONA })
+      .formatToParts(new Date(fecha)).forEach(p => { partes[p.type] = p.value; });
+    return partes.day + '/' + partes.month + ' ' + partes.hour + ':' + partes.minute;
+  };
+
+  function kmEntre(a, b) { // distancia en línea recta (haversine)
+    const rad = Math.PI / 180;
+    const dLat = (b[0] - a[0]) * rad;
+    const dLon = (b[1] - a[1]) * rad;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLon / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  }
+
+  /**
+   * Cuánto del viaje lleva hecho el camión y a qué hora llegaría a su última parada visible, con su velocidad
+   * promedio desde que salió. Recién salido no estima (no hay de dónde sacar un promedio); en la puerta, ya llegó.
+   * @return {{avance: number, llego: boolean, llegada: Date|null}|null} null sin señal GPS
+   */
+  DonaTrack.viaje = function (r) {
+    if (!r.ultimaPosicion || !r.deposito || !r.paradas || !r.paradas.length) return null;
+    const camino = [[r.deposito.latitud, r.deposito.longitud]]
+      .concat(r.paradas.slice().sort((a, b) => a.orden - b.orden).map(p => [p.latitud, p.longitud]));
+    let total = 0;
+    for (let i = 1; i < camino.length; i++) total += kmEntre(camino[i - 1], camino[i]);
+    const restante = kmEntre([r.ultimaPosicion.latitud, r.ultimaPosicion.longitud], camino[camino.length - 1]);
+    if (restante < 0.15) return { avance: 1, llego: true, llegada: null };
+    const inicio = Date.parse(r.iniciadaEn);
+    const transcurrido = Date.parse(r.ultimaPosicion.registradaEn) - inicio;
+    if (r.llegadaEstimada) { // la informó Logística: manda esa fecha, y el avance va por tiempo
+      const llegada = new Date(r.llegadaEstimada);
+      const duracion = llegada.getTime() - inicio;
+      return { avance: duracion > 0 ? Math.min(1, Math.max(0, transcurrido / duracion)) : 0, llego: false, llegada };
+    }
+    const avance = total > 0 ? Math.min(1, Math.max(0, (total - restante) / total)) : 0;
+    const llegada = avance >= 0.02 && transcurrido > 0 ? new Date(inicio + transcurrido / avance) : null;
+    return { avance, llego: false, llegada };
+  };
+
   /**
    * Dibuja rutas con camión, paradas y recorrido. Devuelve una función de actualización
    * para usar con polling (no recrea el mapa: mueve marcadores).

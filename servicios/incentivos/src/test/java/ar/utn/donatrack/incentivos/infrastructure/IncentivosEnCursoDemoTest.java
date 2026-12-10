@@ -25,8 +25,11 @@ class IncentivosEnCursoDemoTest {
     }
 
     @Test
-    void anaNoTieneDonacionesEnCurso() {
-        assertThat(SembradorDatosDemo.donacionesDe(DONANTE_ANA))
-                .containsExactlyElementsOf(HISTORIA.stream().filter(d -> d.donanteId().equals(DONANTE_ANA)).toList());
+    void anaSumaSusEnviosEnCaminoSinRepetirNiPerderLosDeSuHistoria() {
+        List<DonacionDemo> deAna = SembradorDatosDemo.donacionesDe(DONANTE_ANA);
+        assertThat(deAna).containsAll(HISTORIA.stream().filter(d -> d.donanteId().equals(DONANTE_ANA)).toList());
+        assertThat(deAna).containsAll(EN_CURSO.stream().map(EnCursoDemo::donacion)
+                .filter(d -> d.donanteId().equals(DONANTE_ANA)).toList());
+        assertThat(deAna).extracting(DonacionDemo::id).doesNotHaveDuplicates();
     }
 }

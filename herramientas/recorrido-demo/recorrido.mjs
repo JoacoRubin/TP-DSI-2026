@@ -297,7 +297,8 @@ function bloques(p, estado) {
           await resaltar(p.getByText('Viene en camino'), 4000);
           await dormir(6000);
           await p.goto(URL_FRONT + '/entidad/donaciones');
-          const form = p.locator('form[action$="/recepcion"]').first();
+          // La entidad tiene otros camiones en camino (los de la demo): confirma la que trajo el AE123BC, la de Ana.
+          const form = p.locator('article.tarjeta', { hasText: 'AE123BC' }).locator('form[action$="/recepcion"]').first();
           if (await form.count()) {
             await form.scrollIntoViewIfNeeded();
             await form.locator('input[type=file]').setInputFiles(fotoPara(estado.descripcion));
