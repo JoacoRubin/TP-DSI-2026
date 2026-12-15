@@ -29,7 +29,7 @@ import static ar.utn.donatrack.contratos.demo.DatosDemo.EN_CURSO;
 
 /**
  * Sólo para la demo (perfil {@code local}): mueve los camiones en camino sembrados, que circulan por su zona
- * mientras la zona avanza de su sede a su entidad hasta el 15/12 ({@link ViajesDemo}). Así cada entidad y cada donante con un envío arriba lo ven avanzar en
+ * mientras la zona avanza de su sede a su entidad hasta el 20/12 ({@link ViajesDemo}). Así cada entidad y cada donante con un envío arriba lo ven avanzar en
  * <em>Seguimiento</em> sin que ningún chofer tenga abierta su pantalla.
  * <p>
  * Reporta por {@link RegistrarPosicion}, el mismo caso de uso que el GPS real: valida igual y guarda igual. Cada
@@ -87,7 +87,7 @@ class SimuladorViajesDemo {
         return reportes;
     }
 
-    /** Desde la sede de la ruta, salida cuando se inició, hasta su parada, llegada el 15/12. */
+    /** Desde la sede de la ruta, salida cuando se inició, hasta su parada, llegada el 20/12. */
     private static ViajesDemo.Tramo tramo(Ruta ruta, EnCursoDemo envio) {
         Parada destino = ruta.paradas().get(ruta.paradas().size() - 1);
         return new ViajesDemo.Tramo(ruta.deposito().latitud(), ruta.deposito().longitud(),

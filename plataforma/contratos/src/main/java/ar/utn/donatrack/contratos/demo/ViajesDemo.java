@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Dónde está cada camión en camino de la demo: sale de su sede y llega a la entidad el 15/12. Mientras tanto
+ * Dónde está cada camión en camino de la demo: sale de su sede y llega a la entidad el 20/12. Mientras tanto
  * circula por su zona, que avanza por el camino en tiempo real; al llegar se queda en la puerta, quieto, hasta que
  * la entidad confirme la recepción.
  * <p>

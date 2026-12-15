@@ -112,9 +112,10 @@ class EnCursoDemoTest {
     }
 
     @Test
-    void todosLleganEl15DeDiciembreYSalieronAntesDeGenerarLosDatos() {
+    void todosLleganEl20DeDiciembreYSalieronAntesDeGenerarLosDatos() {
+        // La presentación es el jueves 17/12 a las 21: tienen que seguir andando por lo menos hasta el sábado 19/12.
         assertThat(enCamino()).allSatisfy(e -> {
-            assertThat(LocalDate.ofInstant(e.llegada(), ZONA)).isEqualTo(LocalDate.of(2026, 12, 15));
+            assertThat(LocalDate.ofInstant(e.llegada(), ZONA)).isEqualTo(LocalDate.of(2026, 12, 20));
             assertThat(e.salida(reloj)).isBefore(reloj.instant()).isBefore(e.llegada());
             // La donación ya estaba asignada y lista: registrada con tiempo antes de salir.
             assertThat(e.donacion().registradaEn(reloj)).isBefore(e.salida(reloj).minus(Duration.ofDays(1)));

@@ -187,7 +187,7 @@ Antes de grabar, regenerar los datos demo: los clips usan las donaciones que ya 
 ### Clip 1 · El camión en camino (≈ 25 s)
 
 1. **0–5 s.** Sesión de **martin@donatrack.org** → *Seguimiento*. Se ve la donación "Camperas de abrigo talle niño", *En traslado*.
-2. **5–20 s.** El mapa con los camiones de Martín (el AF456DE va al Hogar de Niños Medrano) dando vueltas por su zona. Esperar un refresco (10 s) para que se vean moverse y mostrar la tarjeta: "lleva hecho el N % del viaje · llega aprox. el 15/12".
+2. **5–20 s.** El mapa con los camiones de Martín (el AF456DE va al Hogar de Niños Medrano) dando vueltas por su zona. Esperar un refresco (10 s) para que se vean moverse y mostrar la tarjeta: "lleva hecho el N % del viaje · llega aprox. el 20/12".
 3. **20–25 s.** Bajar hasta la línea de tiempo: registrada → asignada → lista → en traslado.
 
 Locución sugerida: *"La donante no llama a nadie: ve dónde está el camión y en qué etapa va su donación."*

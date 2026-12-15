@@ -89,7 +89,7 @@ class SembradorDatosDemo implements ApplicationRunner {
     }
 
     /**
-     * Los dos camiones de siempre, disponibles, y los que están de viaje hasta el 15/12, dados de baja para que el
+     * Los dos camiones de siempre, disponibles, y los que están de viaje hasta el 20/12, dados de baja para que el
      * planificador no los tome: en Medrano la demo de Ana tiene que caer en el camión 1.
      */
     static List<Camion> flota() {

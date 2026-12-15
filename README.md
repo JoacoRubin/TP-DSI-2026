@@ -139,7 +139,7 @@ Con datos recién generados, además de la historia de seis meses hay donaciones
 
 **Camiones en camino, para todos:** cada una de las 8 entidades recibe 2 o 3 camiones (de las dos sedes) y cada uno de
 los 10 donantes, Ana incluida, tiene 2 envíos arriba. Son 20 camiones (el AF456DE y 19 nuevos, patentes `AG2xxMZ` y `AH3xxMD`) que
-**llegan a su entidad el 15/12/2026**, a horas distintas. En *Seguimiento* cada tarjeta dice cuánto del viaje lleva hecho
+**llegan a su entidad el 20/12/2026**, a horas distintas. En *Seguimiento* cada tarjeta dice cuánto del viaje lleva hecho
 y a qué hora llega; al llegar, el camión se queda en la puerta hasta que la entidad confirme la recepción. Con el perfil
 `local`, `SimuladorViajesDemo` (Logística) reporta la posición de cada uno cada 10 s por el mismo caso de uso que el GPS del
 chofer: el camión **circula por su zona a velocidad de ciudad** (se lo ve moverse en cada refresco) mientras esa zona

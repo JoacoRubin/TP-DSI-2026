@@ -22,6 +22,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static ar.utn.donatrack.contratos.demo.DatosDemo.EN_CURSO;
+import static ar.utn.donatrack.contratos.demo.DatosDemo.LLEGADA_EN_CAMINO;
+import static ar.utn.donatrack.contratos.demo.DatosDemo.ZONA;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -71,7 +73,9 @@ class SimuladorViajesDemoTest {
     @Test
     void elQueLlegoSeQuedaEnLaPuertaYNoSigueLlenandoElRecorrido() {
         sembrar();
-        Duration despuesDeLlegar = Duration.ofDays(6);
+        // El día siguiente a la llegada, contado desde la siembra: así no depende de qué fecha tenga la demo.
+        Duration despuesDeLlegar = Duration.between(siembra.instant(),
+                LLEGADA_EN_CAMINO.plusDays(1).atStartOfDay(ZONA).toInstant());
 
         simuladorA(despuesDeLlegar).avanzar();
         for (EnCursoDemo e : enCamino) {

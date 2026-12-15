@@ -350,7 +350,7 @@ public final class DatosDemo {
     public static final ZoneId ZONA = ZoneId.of("America/Argentina/Buenos_Aires");
 
     /** Día en que llegan a destino los camiones en camino (la presentación es antes). */
-    public static final LocalDate LLEGADA_EN_CAMINO = LocalDate.of(2026, 12, 15);
+    public static final LocalDate LLEGADA_EN_CAMINO = LocalDate.of(2026, 12, 20);
 
     /** Un camión de la flota demo. */
     public record CamionDemo(UUID id, String patente, Deposito deposito) {
@@ -359,7 +359,7 @@ public final class DatosDemo {
     public static final CamionDemo CAMION_MOZART = new CamionDemo(CAMION_2, CAMION_2_PATENTE, Deposito.MOZART);
 
     /**
-     * Camiones que están de viaje hasta el 15/12: se siembran como no disponibles para rutas, así el planificador
+     * Camiones que están de viaje hasta el 20/12: se siembran como no disponibles para rutas, así el planificador
      * no los toma (sobre todo en Medrano, donde la demo de Ana tiene que caer en el camión 1).
      */
     public static final List<CamionDemo> CAMIONES_DE_VIAJE = List.of(
@@ -381,12 +381,12 @@ public final class DatosDemo {
     /**
      * Una donación "en curso" para la demo. Las quietas (asignada, planificada, no recibida, cancelada) salen de
      * Mozart en el camión 2. Las que están en camino van cada una en su camión, rumbo a su entidad, y llegan el
-     * 15/12 en tiempo real: cada entidad recibe dos (uno de cada sede).
+     * 20/12 en tiempo real: cada entidad recibe dos (uno de cada sede).
      *
      * @param destino   entidad a la que se asignó (en CANCELADA, la que tenía antes de volver al depósito)
      * @param vehiculo  camión que la lleva
      * @param salioHace cuánto antes de generar los datos salió el camión (sólo en camino)
-     * @param llegaA    hora del 15/12 a la que llega (sólo en camino)
+     * @param llegaA    hora del 20/12 a la que llega (sólo en camino)
      */
     public record EnCursoDemo(DonacionDemo donacion, Etapa etapa, UUID destino, CamionDemo vehiculo,
                               Duration salioHace, LocalTime llegaA) {
@@ -408,7 +408,7 @@ public final class DatosDemo {
             return reloj.instant().minus(salioHace);
         }
 
-        /** Cuándo llega a la entidad: el 15/12 a su hora. */
+        /** Cuándo llega a la entidad: el 20/12 a su hora. */
         public Instant llegada() {
             return LLEGADA_EN_CAMINO.atTime(llegaA).atZone(ZONA).toInstant();
         }
@@ -437,7 +437,7 @@ public final class DatosDemo {
                     "Jabón blanco en pan", 30, "unidades", false, 18, null), Etapa.NO_RECIBIDA, ENTIDAD_ISLA_MACIEL),
             EnCursoDemo.quieta(d("f0205", DONANTE_JAVIER, 0, 5, "Mobiliario", "Mesas",
                     "Mesa de comedor", 2, "unidades", true, null, null), Etapa.CANCELADA, ENTIDAD_BARRIO_MITRE),
-            // Dos camiones o más en camino a cada entidad (de las dos sedes) y dos por donante, Ana incluida. Llegan el 15/12.
+            // Dos camiones o más en camino a cada entidad (de las dos sedes) y dos por donante, Ana incluida. Llegan el 20/12.
             EnCursoDemo.enCamino(d("f0213", DONANTE_LUCIA, 0, 4, "Vestimenta", "Ropa infantil",
                     "Conjuntos de ropa infantil", 20, "unidades", false, null, null), ENTIDAD_HOGAR, deViaje("AH301MD"), 30, LocalTime.of(15, 30)),
             EnCursoDemo.enCamino(d("f0206", DONANTE_LUCIA, 0, 3, "Útiles escolares", "Mochilas",
