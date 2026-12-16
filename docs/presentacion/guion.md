@@ -1,19 +1,20 @@
 # DonaTrack — Guion de la presentación final
 
-## Reparto de los 20 minutos
+## Reparto del tiempo (unos 48 minutos)
 
-Seis bloques de 3 min 20 s cada uno. Cada integrante cuenta una parte de DonaTrack, la ata a un tema de la materia y responde la **pregunta de discusión** de la consigna que le toca. En la pantalla principal va la página **[`donatrack-de-punta-a-punta.html`](donatrack-de-punta-a-punta.html)** (en esta misma carpeta): un bloque por integrante, en el mismo orden que este guion. El recorrido de la app corre en la compu secundaria ([`herramientas/recorrido-demo`](../../herramientas/recorrido-demo/README.md)), sincronizado con el guion. La PPT (`DonaTrack-Presentacion-Final.pptx`) queda de respaldo, por si falla la compu.
+Seis bloques de duración distinta: unos 5 minutos como mínimo cada uno, y el de patrones, el más importante de la materia, cerca de 11. El bloque 3 se parte en dos voces: **3A, dominio**, y **3B, patrones**. El speech completo, paso por paso del HTML, con las alternativas descartadas de cada decisión y las citas del material de la cursada, está en **[`speech-paso-a-paso.md`](speech-paso-a-paso.md)**: ese es el que se dice. Este guion queda como la versión corta, para ensayar rápido y para el "Si se traba". Cada integrante cuenta una parte de DonaTrack, la ata a un tema de la materia y responde la **pregunta de discusión** de la consigna que le toca. En la pantalla principal va la página **[`donatrack-de-punta-a-punta.html`](donatrack-de-punta-a-punta.html)** (en esta misma carpeta): un bloque por integrante, en el mismo orden que este guion. El recorrido de la app corre en la compu secundaria ([`herramientas/recorrido-demo`](../../herramientas/recorrido-demo/README.md)), sincronizado con el guion. La PPT (`DonaTrack-Presentacion-Final.pptx`) queda de respaldo, por si falla la compu.
 
 | Minuto | Integrante | Bloque | Concepto de la materia | Sección del HTML | Compu secundaria |
 | --- | --- | --- | --- | --- | --- |
-| 0:00–3:20 | Integrante 1 | Problema y atributos de calidad | Requerimientos, ISO/IEC 25010 (producto y uso), impulsores de arquitectura | Portada, *1 · Problema y calidad* y *El hilo* | Portada pública con la última entrega |
-| 3:20–6:40 | Integrante 2 | Arquitectura | Estilos de arquitectura, cohesión y acoplamiento, hexagonal, BFF, SSR vs. SPA | *2 · Arquitectura*, con la pregunta de la entrega 5 | Login |
-| 6:40–10:00 | Integrante 3 | Dominio y patrones | Modelo rico, Strategy, Template Method, Value Object, Repository | *3 · Dominio* y *3 · Patrones* | Asignaciones y matchmaking como admin |
-| 10:00–13:20 | Integrante 4 | Persistencia e integración | ORM de Ambler, NoSQL, mensajería, Observer, outbox, idempotencia | *4 · Persistencia* | Planificación, ruta del chofer y seguimiento del camión |
-| 13:20–16:40 | Integrante 5 | Seguridad y privacidad | OWASP Top 10:2025, el parcial 2025 contra DonaTrack, OAuth 2.0, Ley 25.326 | *5 · Seguridad* | Panel de la donante y el acceso denegado a una donación ajena |
-| 16:40–20:00 | Integrante 6 | Validación y cierre | Pruebas, observabilidad, GraphQL, despliegue, límites reconocidos | *6 · Validación* y *Llegada* | Grafana, la entidad recibe y la portada |
+| 0:00–5:00 | Integrante 1 | Problema y atributos de calidad | Requerimientos, ISO/IEC 25010 (producto y uso), impulsores de arquitectura | Portada, *1 · Problema y calidad* y *El hilo* | Portada pública con la última entrega |
+| 5:00–12:00 | Integrante 2 | Arquitectura | Estilos de arquitectura, cohesión y acoplamiento, hexagonal, BFF, SSR vs. SPA | *2 · Arquitectura*, con la pregunta de la entrega 5 | Login |
+| 12:00–17:00 | Integrante 3A | Dominio | Modelo rico contra anémico y Transaction Script, Value Object, servicio de dominio | *3 · Dominio* | Asignaciones y matchmaking como admin (el bloque 3 del recorrido corre entero durante 3A y 3B) |
+| 17:00–28:00 | Integrante 3B | Patrones de diseño | Strategy, Template Method, Repository y Adapter, enum contra State, fábricas con nombre contra Factory Method y Builder | *3 · Patrones* | (sigue el bloque 3) |
+| 28:00–36:00 | Integrante 4 | Persistencia e integración | ORM de Ambler, NoSQL, mensajería, Observer, outbox, idempotencia | *4 · Persistencia* | Planificación, ruta del chofer y seguimiento del camión |
+| 36:00–42:30 | Integrante 5 | Seguridad y privacidad | OWASP Top 10:2025, el parcial 2025 contra DonaTrack, OAuth 2.0, Ley 25.326 | *5 · Seguridad* | Panel de la donante y el acceso denegado a una donación ajena |
+| 42:30–48:00 | Integrante 6 | Validación y cierre | Pruebas, observabilidad, GraphQL, despliegue, límites reconocidos | *6 · Validación* y *Llegada* | Grafana, la entidad recibe y la portada |
 
-Reemplacen "Integrante N" por los nombres. Cada speech tiene entre 380 y 460 palabras: a ritmo tranquilo son 3 minutos, y quedan 20 segundos para avanzar en el HTML y dar el pie al siguiente. El del bloque 6 es el más largo.
+Reemplacen "Integrante N" por los nombres. Los tiempos salen de contar las palabras de `speech-paso-a-paso.md` a unas 140 por minuto, un ritmo tranquilo: 693, 1003, 614 (3A), 1503 (3B), 1137, 880 y 783 palabras. Ensayen con cronómetro: 3B dura unos 11 minutos, y 3A y 3B tienen que ensayar juntos el pase del paso 28 al 29.
 
 ### Las preguntas de discusión de la consigna, con dueño
 
@@ -21,8 +22,8 @@ Cada entrega de la consigna termina con una pregunta de discusión. El profe las
 
 | Entrega | Pregunta | Responde | Nuestra postura en una línea |
 | --- | --- | --- | --- |
-| 1 | ¿Modelo rico o anémico? | Integrante 3 | Rico: las reglas se cruzan y cada una vive en un solo lugar |
-| 2 | ¿Asignar en tiempo real o en batch? | Integrante 3 | Las dos: batch nocturno a las 3:00 y "Ejecutar ahora" a demanda; confirma siempre una persona |
+| 1 | ¿Modelo rico o anémico? | Integrante 3A | Rico: las reglas se cruzan y cada una vive en un solo lugar |
+| 2 | ¿Asignar en tiempo real o en batch? | Integrante 3B | Las dos: batch nocturno a las 3:00 y "Ejecutar ahora" a demanda; confirma siempre una persona |
 | 3 | ¿GPS dedicado o app móvil? | Integrante 4 | App: el chofer reporta desde el navegador del celular, sin hardware extra |
 | 4 | ¿NoSQL en Logística, acierto o capricho? | Integrante 4 | Acierto: la ruta es un árbol que se lee y se escribe entero |
 | 5 | ¿SSR o SPA? | Integrante 2 | SSR con BFF: el token nunca llega al navegador; la interactividad se suma encima |
@@ -35,16 +36,17 @@ El integrante 1 presenta los cuatro atributos de calidad y cada bloque cierra co
 | Bloque | Cierra con |
 | --- | --- |
 | 2 · Arquitectura | **Mantenibilidad** por la hexagonal y **seguridad** por el BFF |
-| 3 · Dominio y patrones | **Mantenibilidad**: sumar algoritmos y canales sin tocar el motor |
+| 3A · Dominio | **Fiabilidad**: un dato inválido no entra y ninguna donación salta de estado (lo dice al cerrar; en el HTML no tiene línea propia) |
+| 3B · Patrones | **Mantenibilidad**: sumar algoritmos y canales sin tocar el motor |
 | 4 · Persistencia | **Fiabilidad**: ni un mensaje perdido ni una entrega duplicada |
 | 5 · Seguridad | **Seguridad**, con la Ley 25.326 |
 | 6 · Validación | Las pruebas son la evidencia de los cuatro |
 
-## Integrante 1 — El problema y los atributos de calidad (0:00–3:20)
+## Integrante 1 — El problema y los atributos de calidad (0:00–5:00)
 
 **Pantalla:** portada de DonaTrack: el flujo con las dos sedes, el simulador con el auto entrando a Medrano y el remito de la última entrega con la foto real.
 
-> Buenas, profe. Somos el grupo de DonaTrack y en veinte minutos le vamos a contar no solo qué hicimos, sino por qué lo diseñamos así, usando lo que vimos en la materia durante el año.
+> Buenas, profe. Somos el grupo de DonaTrack y le vamos a contar no solo qué hicimos, sino por qué lo diseñamos así, usando lo que vimos en la materia durante el año.
 >
 > Arranquemos por el problema. Una ONG recibe donaciones de personas y de empresas: alimentos, ropa, muebles, útiles. Por otro lado hay comedores, escuelas y merenderos que necesitan cosas concretas. Hoy ese cruce se hace a mano, con planillas, y el donante nunca sabe dónde terminó lo que dio. DonaTrack resuelve tres cosas: registra lo que entra a sus dos sedes de la UTN FRBA, Medrano 951 y el Campus Mozart 2300, lo asigna a la entidad que más lo necesita y lo sigue hasta que llega, con el camión en el mapa.
 >
@@ -62,7 +64,7 @@ El integrante 1 presenta los cuatro atributos de calidad y cada bloque cierra co
 
 **Si se traba:** "la norma tiene calidad del producto y calidad de uso; elegimos fiabilidad, seguridad, mantenibilidad y usabilidad", y pasar el pie.
 
-## Integrante 2 — Arquitectura: por qué servicios y no microservicios (3:20–6:40)
+## Integrante 2 — Arquitectura: por qué servicios y no microservicios (5:00–12:00)
 
 **Pantalla:** el gráfico de arquitectura del HTML (se elige cada estilo) y la escena del BFF; en la compu secundaria, el login.
 
@@ -78,23 +80,33 @@ El integrante 1 presenta los cuatro atributos de calidad y cada bloque cierra co
 >
 > Lo último es el front, y acá va la pregunta de discusión de la entrega 5: ¿SSR o SPA? Elegimos **SSR con el patrón Backend for Frontend**. El front es un servidor que arma las páginas y guarda el token del usuario en la sesión: el navegador nunca ve el token ni los servicios internos. Lo que cedemos es interactividad, y la compensamos con mejora progresiva: las páginas funcionan sin JavaScript, y el mapa del camión y los avisos se actualizan solos encima.
 >
-> Esta parte cuida dos atributos: **mantenibilidad**, por la hexagonal, y **seguridad**, por el BFF. Esa es la estructura del edificio. Lo que vive adentro de cada servicio es el dominio, y ahí aparecen los patrones de diseño. Eso lo cuenta [Integrante 3].
+> Esta parte cuida dos atributos: **mantenibilidad**, por la hexagonal, y **seguridad**, por el BFF. Esa es la estructura del edificio. Lo que vive adentro de cada servicio es el dominio, y ahí aparecen los patrones de diseño. Eso lo cuentan [Integrante 3A] y [Integrante 3B].
 
 **Si se traba:** "comparamos cinco estilos, elegimos servicios por área; REST cuando necesito respuesta, cola cuando informo un hecho; SSR con BFF porque el token no llega al navegador".
 
-## Integrante 3 — Dominio y patrones de diseño (6:40–10:00)
+## Integrantes 3A y 3B — Dominio y patrones de diseño (12:00–28:00)
 
 **Pantalla:** sesión de admin, pantalla de asignaciones con las sugerencias del matchmaking; después, el detalle de una donación con su trazabilidad.
 
+El bloque 3 lo cuentan dos personas: **3A, el dominio** (pasos 21 a 28 del HTML) y **3B, los patrones** (pasos 29 a 39). En la compu secundaria corre el bloque 3 del recorrido completo mientras hablan los dos.
+
+### Integrante 3A — Dominio (12:00–17:00)
+
 > Gracias. La pregunta de discusión de la entrega 1 fue: ¿modelo rico o anémico? Elegimos **modelo rico**, porque en DonaTrack las reglas son muchas y se cruzan. Con un modelo anémico, cualquier controlador podría dejar una donación "Entregada" sin pasar por "En traslado". Con el modelo rico, cada regla vive en un solo lugar, y tenemos más de noventa tests de reglas de negocio que corren sin levantar Spring ni una base.
 >
-> Sobre ese dominio aplicamos los patrones del primer parcial, cada uno por un problema concreto del enunciado.
+> **Value Object.** El `Documento` valida en su constructor: un CUIT con tres dígitos no puede existir. Por eso la importación por CSV, que procesa veinte mil filas en lotes de quinientos, rechaza cada fila mala con su número de línea sin ensuciar la base.
+>
+> Esta parte cuida la **fiabilidad**: un dato inválido no entra al sistema y ninguna donación salta de estado. Sobre ese dominio aplicamos los patrones del primer parcial, y eso lo cuenta [Integrante 3B].
+
+**Si se traba:** "rico, porque las reglas se cruzan; Value Object, porque un CUIT inválido no puede existir".
+
+### Integrante 3B — Patrones de diseño (17:00–28:00)
+
+> Gracias. Sobre ese dominio aplicamos los patrones del primer parcial, cada uno por un problema concreto del enunciado.
 >
 > **Strategy.** Hay que poder sumar algoritmos de asignación. Lo que ve en pantalla es el matchmaking: uno por compatibilidad semántica y otro que prioriza a las entidades menos atendidas del trimestre. Los dos implementan `AlgoritmoMatchmaking`; sumar un tercero es una clase nueva y el motor no se toca. Eso es abierto-cerrado. La misma idea está en las notificaciones: mail, SMS o WhatsApp son estrategias de `CanalNotificacion`, y cambiar de canal es configuración.
 >
 > **Template Method.** Una necesidad puede ser extraordinaria, como "cien frazadas", o recurrente, como "cincuenta litros de leche por mes". La clase base tiene el algoritmo común y cada subclase redefine un solo paso: cómo cuenta lo recibido.
->
-> **Value Object.** El `Documento` valida en su constructor: un CUIT con tres dígitos no puede existir. Por eso la importación por CSV, que procesa veinte mil filas en lotes de quinientos, rechaza cada fila mala con su número de línea sin ensuciar la base.
 >
 > **Repository.** El dominio le pide a un puerto "guardá esta donación"; atrás hay un adaptador JPA o Mongo, y el dominio no sabe cuál.
 >
@@ -104,17 +116,17 @@ El integrante 1 presenta los cuatro atributos de calidad y cada bloque cierra co
 >
 > Todo esto cuida la **mantenibilidad**. Cada patrón le ganó a una alternativa: es el "Qué evaluamos" de cada uno. Y hay dos descartes que no son teoría, publicar después del commit y buscar antes de insertar: estuvieron en nuestro código y las pruebas los hicieron caer. Cómo las reemplazamos lo cuenta [Integrante 4].
 
-**Si se traba:** nombrar el patrón y su problema en una frase: Strategy = algoritmos y canales nuevos; Template Method = necesidades; Value Object = un CUIT inválido no existe; Repository = el dominio no sabe de la base. Y las dos preguntas: "rico, porque las reglas se cruzan; batch de noche y a demanda".
+**Si se traba:** nombrar el patrón y su problema en una frase: Strategy = algoritmos y canales nuevos; Template Method = necesidades; Repository = el dominio no sabe de la base. Y la pregunta de la entrega 2: "batch de noche y a demanda".
 
 Si preguntan **por qué no State ni Factory Method**: el HTML de la presentación lo muestra tachado a propósito. No le ponemos a la implementación un nombre más fuerte del que tiene.
 
-## Integrante 4 — Persistencia e integración (10:00–13:20)
+## Integrante 4 — Persistencia e integración (28:00–36:00)
 
 **Pantalla:** la administración planifica la ruta, el chofer la inicia y la donante ve el camión moverse en el mapa.
 
 > Gracias. En el segundo parcial vimos cómo pasar de objetos a tablas con el artículo de Ambler, y lo aplicamos tal cual.
 >
-> La necesidad que contó [Integrante 3] tiene dos subclases. Para persistirla elegimos **una tabla por jerarquía con código de tipo**: una tabla `necesidades` con una columna `tipo`. Las dos comparten casi todos los atributos y el matchmaking siempre las consulta juntas; una tabla por clase obligaba a un JOIN en cada búsqueda. Lo que cedemos son columnas vacías, como la periodicidad en las extraordinarias. Y los ids son UUID sustitutos, lo que Ambler llama información de sombra.
+> La necesidad que contó [Integrante 3B] tiene dos subclases. Para persistirla elegimos **una tabla por jerarquía con código de tipo**: una tabla `necesidades` con una columna `tipo`. Las dos comparten casi todos los atributos y el matchmaking siempre las consulta juntas; una tabla por clase obligaba a un JOIN en cada búsqueda. Lo que cedemos son columnas vacías, como la periodicidad en las extraordinarias. Y los ids son UUID sustitutos, lo que Ambler llama información de sombra.
 >
 > Logística usa **MongoDB**, y esa fue la pregunta de la entrega 4: ¿NoSQL es un acierto o un capricho? Un acierto, por la forma de los datos. Una ruta tiene paradas y cada parada tiene entregas: es un árbol que se lee y se escribe completo. En relacional serían tres JOINs para ver un camión, y las posiciones del GPS se agregan al documento con una sola operación atómica.
 >
@@ -130,7 +142,7 @@ Si preguntan **por qué no State ni Factory Method**: el HTML de la presentació
 
 **Si se traba:** "tabla por jerarquía porque se consultan juntas; Mongo porque la ruta es un árbol; app y no GPS por costo; outbox para no perder mensajes; idempotencia para no duplicarlos".
 
-## Integrante 5 — Seguridad: OWASP Top 10:2025 y OAuth (13:20–16:40)
+## Integrante 5 — Seguridad: OWASP Top 10:2025 y OAuth (36:00–42:30)
 
 **Pantalla:** panel de la donante; después, la misma donante pide por URL una donación ajena y recibe el rechazo.
 
@@ -154,7 +166,7 @@ Si preguntan **por qué no State ni Factory Method**: el HTML de la presentació
 
 Si preguntan **qué numeración usan**: la 2025, la del apunte y el laboratorio. El resumen de la cátedra usa la 2021, donde A02 es criptografía, A03 inyección y A10 SSRF. La tabla del parcial en el HTML muestra las dos.
 
-## Integrante 6 — Validación y cierre (16:40–20:00)
+## Integrante 6 — Validación y cierre (42:30–48:00)
 
 **Pantalla:** tablero de Grafana; después, la entidad confirma la recepción con foto y la portada muestra esa entrega como la última.
 
@@ -211,7 +223,7 @@ La regla: **en vivo lo que demuestra que el sistema funciona de verdad, en video
 | --- | --- | --- |
 | Recorrido de los 6 bloques | **En vivo**, en la compu secundaria | Es la prueba de que todo está conectado. Corre solo y está ensayado (`--ensayo`) |
 | Camión moviéndose en el mapa | **En vivo**, con el clip 1 de respaldo | Depende del simulador de GPS y de los tiempos de refresco |
-| Aviso de notificación nueva | **Clip 2** (en vivo solo si sobra tiempo) | Necesita dos sesiones abiertas y tarda hasta 15 s: en 3 minutos de speech no hay margen |
+| Aviso de notificación nueva | **Clip 2** (en vivo solo si sobra tiempo) | Necesita dos sesiones abiertas y tarda hasta 15 s: corta el hilo del speech |
 | Importación masiva de donantes | **Clip 3** | El archivo de 20.000 filas tarda un minuto. En vivo, solo el de 16 filas si preguntan |
 | Matchmaking con los dos algoritmos | **En el HTML**, escena de Strategy: se alternan los dos algoritmos con un botón | Se explica señalando el ranking, no mirando cómo carga |
 | Tablero de Grafana | **Captura** si no levantan la observabilidad | Consume mucha memoria en la notebook de la demo |
