@@ -2,6 +2,7 @@ package ar.utn.donatrack.donaciones.importacion.domain;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -52,7 +53,9 @@ public class Importacion {
         this.actualizados += actualizados;
         this.conError += erroresLote.size();
         this.filasProcesadas += filas;
-        for (ErrorFila e : erroresLote) {
+        // Los de formato se detectan antes que los de negocio; se guardan en el orden del archivo. Los lotes llegan en
+        // orden, así que ordenar cada uno deja ordenada toda la lista (y el tope se queda con los primeros del archivo).
+        for (ErrorFila e : erroresLote.stream().sorted(Comparator.comparingInt(ErrorFila::linea)).toList()) {
             if (errores.size() < MAX_ERRORES_REGISTRADOS) {
                 errores.add(e);
             }

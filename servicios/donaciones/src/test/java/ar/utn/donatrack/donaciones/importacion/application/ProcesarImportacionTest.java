@@ -132,6 +132,22 @@ class ProcesarImportacionTest {
         assertThat(((PersonaHumana) donantes.buscarPorEmail("ana@mail.com").orElseThrow()).nombre()).isEqualTo("Ana");
     }
 
+    /** En vivo salían 6, 7, 8, 2, 4: primero los de formato y después los de negocio. Quien corrige el archivo va de arriba abajo. */
+    @Test
+    void lasFilasConErrorSeListanEnElOrdenDelArchivo() {
+        importar(List.of("TipoPersona,TipoDoc,Documento,Nombre,Email,Telefono",
+                "HUMANA,DNI,12345678,Ana Pérez,ana@mail.com,"));
+        Importacion r = importar(List.of("TipoPersona,TipoDoc,Documento,Nombre,Email,Telefono",
+                "HUMANA,DNI,12345678,Otra Persona,otra@mail.com,",          // 2: documento de otra persona (negocio)
+                "HUMANA,DNI,87654321,Beto Ruiz,beto@mail.com,",
+                "HUMANA,DNI,12AB3456,Doc Con Letras,letras@mail.com,",       // 4: DNI inválido (negocio)
+                "HUMANA,DNI,33333333,Email Roto,esto-no-es-un-email,",      // 5: email (formato)
+                "MARCIANA,DNI,44444444,Zorg,zorg@mail.com,",                 // 6: tipo (formato)
+                "HUMANA,DNI,55555555,Faltan Columnas"));                      // 7: columnas (formato)
+
+        assertThat(r.errores()).extracting(Importacion.ErrorFila::linea).containsExactly(2, 4, 5, 6, 7);
+    }
+
     // Informe de pruebas (problema 3): el documento tiene que ser único también al importar.
 
     @Test
