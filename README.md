@@ -93,7 +93,7 @@ ver [`docs/observabilidad.md`](docs/observabilidad.md).
 | Chofer de Mozart (camión `AF456DE`) | `chofer.mozart@donatrack.org` | Lo mismo, con las rutas que salen del Campus Mozart |
 
 Los datos de demostración (10 donantes, 8 entidades y 54 donaciones a lo largo de 7 meses: 39 entregadas, 12 en
-depósito para asignar durante la demo y 3 vencidas) son los mismos en todos los servicios (`DatosDemo`). Se cargan sólo si la base
+depósito para asignar durante la demo y 3 vencidas) son los mismos en todos los servicios (`DatosDemo`). Cada cuenta arranca además con su bandeja de **notificaciones**, derivada de esa misma historia (bienvenida, asignada, en camino, entregada o fallida, y las misiones de Ana): las de hace más de 3 días, leídas. Se cargan sólo si la base
 está vacía: para regenerarlos, ver *Regenerar los datos demo* más arriba.
 
 ### Novedades de la entrega final
@@ -200,7 +200,7 @@ Cada servicio sigue **Arquitectura Hexagonal** con estructura que "grita" el neg
 ## Tests
 
 ```bash
-./mvnw test        # 674 tests: dominio, casos de uso con fakes, integración HTTP + JPA + seguridad y accesibilidad (detalle: docs/justificaciones.md §4)
+./mvnw test        # 682 tests: dominio, casos de uso con fakes, integración HTTP + JPA + seguridad y accesibilidad (detalle: docs/justificaciones.md §4)
 ```
 
 ## Configuración para integraciones reales
