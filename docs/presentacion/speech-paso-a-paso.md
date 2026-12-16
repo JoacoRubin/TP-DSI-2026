@@ -294,9 +294,9 @@ Este es el bloque central de la materia: va con tiempo. Para cada patrón, el or
 ## Integrante 5 — Seguridad y privacidad (pasos 51 a 56)
 
 **→ 51 · Lo ajeno no sale del servidor.**
-> "Gracias. Para seguridad usamos como lista de control 📚 *el OWASP Top 10:2025, con sus dos categorías nuevas, A03 y A10.* Y pasamos contra DonaTrack el ejercicio del parcial 2025, la plataforma de becas, con sus cinco fallas."
+> "Gracias. Para seguridad usamos como lista de control 📚 *el OWASP Top 10:2025, con sus dos categorías nuevas, A03 y A10.* Y buscamos en nuestro código cinco fallas típicas."
 
-**→ 52 · La tabla del parcial 2025**
+**→ 52 · Cinco fallas típicas, contra DonaTrack**
 > "**Contraseñas en SHA-1 sin salt**: A04. 📚 *El apunte acepta bcrypt, Argon2 o PBKDF2*; usamos **BCrypt**. *SHA-1 es rápido, y para una contraseña eso es malo: permite probar millones por segundo. BCrypt es lento a propósito y lleva un salt por contraseña.* **Mensajes distintos si el mail no existe**: 📚 *permite enumerar usuarios, A07*; damos un mensaje genérico. **El id en la URL sin validar al dueño**: A01, el rechazo que ve en la otra pantalla. 📚 *La autorización se valida en el backend*, por rol y por dueño. **SQL concatenado**: A05, consultas parametrizadas. **XSS**: también A05; Thymeleaf escapa y hay CSP con nonce.
 >
 > Sumamos CSRF, fotos validadas por sus bytes, 📚 *errores sin stack trace, que es A10*, y rate limiting en el login. El punto débil es **A03, cadena de suministro**: falta Dependency-Check en el CI. 📚 *Y el OWASP para LLM no aplica: no usamos modelos de lenguaje.*"
@@ -385,12 +385,11 @@ Todo está en la carpeta *Diseño*. Antes de la defensa, cada integrante lee las
 | 1 | FURPS, Garvin e ISO 25010 (reemplaza a la 9126), con calidad del producto y de uso | `RESUMEN 1ER PARCIAL DSI.pdf` |
 | 2 | Cohesión y acoplamiento | `RESUMEN 1ER PARCIAL DSI.pdf` |
 | 2 | Enlatados: se integran por API sin tocar su código; SSO para no replicar usuarios; Gap Analysis (reserva) | `Apunte 2do parcial Diseño de Sistemas.pdf`, `DISEÑO DE SISTEMAS.pdf` (bloque 5) |
-| 3 | Strategy, Template Method, State, Observer, Builder, Factory Method, Adapter, Decorator, Singleton, Abstract Factory y Composite: definición, cuándo usar cada uno y aporte a la ISO 25010 | `DDS-Procopio2025/1eParcial - Resumen PatronesPrincipales.pdf`, `RESUMEN 1ER PARCIAL DSI.pdf` |
+| 3 | Strategy, Template Method, State, Observer, Builder, Factory Method, Adapter, Decorator, Singleton, Abstract Factory y Composite: definición, cuándo usar cada uno y aporte a la ISO 25010 | `RESUMEN 1ER PARCIAL DSI.pdf` |
 | 4 | Ambler: las cuatro estrategias de herencia, con ventajas, desventajas y cuándo usar cada una; información de sombra; atributos que no se persisten | `Apunte 2do parcial Diseño de Sistemas.pdf`, `DISEÑO DE SISTEMAS.pdf` (bloque 4) |
 | 4 | DER: historial de estados, tabla catálogo, persona común, reglas que el DER no garantiza | `Apunte 2do parcial Diseño de Sistemas.pdf` |
-| 4 | Observer: cuándo usarlo y su aporte a la compatibilidad | `1eParcial - Resumen PatronesPrincipales.pdf` |
+| 4 | Observer: cuándo usarlo y su aporte a la compatibilidad | `RESUMEN 1ER PARCIAL DSI.pdf` |
 | 5 | OWASP Top 10 2025, sus cambios respecto de 2021 y las mitigaciones | `Apunte 2do parcial Diseño de Sistemas.pdf`, `DISEÑO DE SISTEMAS.pdf` (bloque 1) |
-| 5 | El ejercicio de la plataforma de becas | `Segundo parcial DDS 2025 (2).pdf`, `DISEÑO DE SISTEMAS CHOISE .pdf` |
 | 5 | OWASP Top 10 para LLM (por qué no aplica) | `Diseño de Sistemas - Lectura previa.pdf`, `DISEÑO DE SISTEMAS.pdf` (bloque 2) |
 | 5 | OAuth 2.0: roles, flujos, PKCE, state, RFC 9700, OpenID Connect | `Apunte 2do parcial Diseño de Sistemas.pdf`, `DISEÑO DE SISTEMAS.pdf` (bloque 3) |
 | 6 | A09: logs centralizados y alertas | `Apunte 2do parcial Diseño de Sistemas.pdf` |

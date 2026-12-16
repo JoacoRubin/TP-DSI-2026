@@ -980,21 +980,21 @@ update.push(<span class="k">"recorrido"</span>).slice(-Ruta.MAX_RECORRIDO)</pre>
   <div class="wrap cabecera">
     <p class="cartel"><b>5</b> Integrante 5 · Seguridad y privacidad</p>
     <h2 id="t-seg">Lo ajeno no sale del servidor.</h2>
-    <p class="lead">Usamos el <b>OWASP Top 10:2025</b> como lista de control, y pasamos contra DonaTrack el ejercicio del segundo parcial.</p>
+    <p class="lead">Usamos el <b>OWASP Top 10:2025</b> como lista de control, y buscamos en nuestro código las fallas típicas de cada categoría.</p>
   </div>
-  <!-- El parcial 2025 contra DonaTrack -->
+  <!-- Fallas típicas del OWASP contra DonaTrack -->
   <div class="wrap" style="padding-top:clamp(40px,6vw,70px)">
-    <h3>El parcial 2025 de la cátedra, contra DonaTrack</h3>
-    <p class="lead" style="margin-top:12px">El ejercicio de OWASP del segundo parcial plantea una plataforma de becas con cinco fallas. Las buscamos en nuestro código, una por una. Usamos la numeración 2025, la del apunte; entre paréntesis, la 2021 del resumen.</p>
+    <h3>Cinco fallas típicas, contra DonaTrack</h3>
+    <p class="lead" style="margin-top:12px">Cinco fallas clásicas del OWASP Top 10:2025, con la numeración del apunte. Las buscamos en nuestro código, una por una.</p>
     <div style="overflow-x:auto;margin-top:28px">
       <table class="matriz vista parcial">
-        <thead><tr><th scope="col">Falla del ejercicio</th><th scope="col">OWASP 2025 (2021)</th><th scope="col">Cómo lo resolvemos</th><th scope="col">Dónde se prueba</th></tr></thead>
+        <thead><tr><th scope="col">Falla típica</th><th scope="col">OWASP Top 10:2025</th><th scope="col">Cómo lo resolvemos</th><th scope="col">Dónde se prueba</th></tr></thead>
         <tbody>
-          <tr><td>Contraseñas en SHA-1 sin salt</td><td>A04 (A02) · Criptografía</td><td>BCrypt, que incluye el salt</td><td><code>BCryptHasheadorClaves</code></td></tr>
+          <tr><td>Contraseñas en SHA-1 sin salt</td><td>A04 · Fallas criptográficas</td><td>BCrypt, que incluye el salt</td><td><code>BCryptHasheadorClaves</code></td></tr>
           <tr><td>Mensaje distinto si el mail no existe</td><td>A07 · Autenticación</td><td>Un solo mensaje genérico: nadie descubre qué mails están registrados</td><td><code>IniciarSesion</code></td></tr>
-          <tr><td><code>?idSolicitud=845</code> sin validar al dueño</td><td>A01 · Control de acceso</td><td>El servidor verifica el dueño del recurso: es el rechazo de la demo en vivo</td><td><code>AutorizacionPorRolTest</code></td></tr>
-          <tr><td>SQL armado concatenando texto</td><td>A05 (A03) · Inyección</td><td>Consultas parametrizadas y comodines escapados</td><td><code>TextoLiteral</code></td></tr>
-          <tr><td>Comentarios sin escapar (XSS)</td><td>A05 (A03) · Inyección</td><td>Thymeleaf escapa por defecto, y una CSP con nonce por pedido frena el script que se cuele</td><td><code>PoliticaDeContenidoTest</code></td></tr>
+          <tr><td>El id en la URL sin validar al dueño</td><td>A01 · Control de acceso</td><td>El servidor verifica el dueño del recurso: es el rechazo de la demo en vivo</td><td><code>AutorizacionPorRolTest</code></td></tr>
+          <tr><td>SQL armado concatenando texto</td><td>A05 · Inyección</td><td>Consultas parametrizadas y comodines escapados</td><td><code>TextoLiteral</code></td></tr>
+          <tr><td>Comentarios sin escapar (XSS)</td><td>A05 · Inyección</td><td>Thymeleaf escapa por defecto, y una CSP con nonce por pedido frena el script que se cuele</td><td><code>PoliticaDeContenidoTest</code></td></tr>
         </tbody>
       </table>
     </div>

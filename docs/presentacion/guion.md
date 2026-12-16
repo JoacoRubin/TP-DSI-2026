@@ -11,7 +11,7 @@ Seis bloques de entre 3 y 5 minutos, y el de patrones, el más importante de la 
 | 9:00–12:30 | Integrante 3A | Dominio | Modelo rico contra anémico y Transaction Script, Value Object, servicio de dominio | *3 · Dominio* | Asignaciones y matchmaking como admin (el bloque 3 del recorrido corre entero durante 3A y 3B) |
 | 12:30–19:00 | Integrante 3B | Patrones de diseño | Strategy, Template Method, Repository y Adapter, enum contra State, fábricas con nombre contra Factory Method y Builder | *3 · Patrones* | (sigue el bloque 3) |
 | 19:00–23:30 | Integrante 4 | Persistencia e integración | ORM de Ambler, DER, NoSQL, mensajería, Observer, outbox, idempotencia | *4 · Persistencia* | Planificación, ruta del chofer y seguimiento del camión |
-| 23:30–27:00 | Integrante 5 | Seguridad y privacidad | OWASP Top 10:2025 y para LLM, el parcial 2025 contra DonaTrack, OAuth 2.0, Ley 25.326 | *5 · Seguridad* | Panel de la donante y el acceso denegado a una donación ajena |
+| 23:30–27:00 | Integrante 5 | Seguridad y privacidad | OWASP Top 10:2025 y para LLM, cinco fallas típicas contra DonaTrack, OAuth 2.0, Ley 25.326 | *5 · Seguridad* | Panel de la donante y el acceso denegado a una donación ajena |
 | 27:00–30:00 | Integrante 6 | Validación y cierre | Pruebas, observabilidad, GraphQL, despliegue, límites reconocidos | *6 · Validación* y *Llegada* | Grafana, la entidad recibe y la portada |
 
 Reemplacen "Integrante N" por los nombres. Los tiempos salen de contar las palabras de `speech-paso-a-paso.md` a unas 140 por minuto, un ritmo tranquilo: 459, 609, 415 (3A), 819 (3B), 558, 417 y 412 palabras, unos 26 minutos de texto. Los otros 4 son para los clics, la demo de la otra pantalla y los pases. Ensayen con cronómetro, y 3A y 3B tienen que ensayar juntos el pase del paso 28 al 29.
@@ -152,9 +152,9 @@ Si preguntan **por qué no State ni Factory Method**: el HTML de la presentació
 >
 > **A01, control de acceso roto**, que es el número uno. Lo que acaba de ver: esta donante cambió el id en la URL para ver una donación de otra persona y el sistema la rechazó. Autorizamos en dos niveles: por rol en cada servicio y por **dueño del recurso** en los casos de uso. Siempre en el backend, nunca confiando en el front.
 >
-> Después hicimos una prueba que nos gustó: tomamos el ejercicio de OWASP del segundo parcial 2025, la plataforma de becas, y pasamos sus cinco fallas contra DonaTrack. Es la tabla que ve en pantalla. Contraseñas con SHA-1 sin salt: nosotros usamos **BCrypt**. Mensajes distintos si el mail no existe o si la clave está mal: nosotros damos **un solo mensaje genérico**, para que nadie descubra qué mails están registrados; eso es A07. El id en la URL sin validar al dueño: es el A01 que acaba de ver. SQL concatenado: usamos **consultas parametrizadas** y escapamos los comodines. Y comentarios sin escapar: Thymeleaf escapa todo por defecto, y además hay una **política de seguridad de contenido** con un nonce por pedido, así un script inyectado no corre.
+> Después buscamos en nuestro código cinco fallas típicas del OWASP. Es la tabla que ve en pantalla. Contraseñas con SHA-1 sin salt: nosotros usamos **BCrypt**. Mensajes distintos si el mail no existe o si la clave está mal: nosotros damos **un solo mensaje genérico**, para que nadie descubra qué mails están registrados; eso es A07. El id en la URL sin validar al dueño: es el A01 que acaba de ver. SQL concatenado: usamos **consultas parametrizadas** y escapamos los comodines. Y comentarios sin escapar: Thymeleaf escapa todo por defecto, y además hay una **política de seguridad de contenido** con un nonce por pedido, así un script inyectado no corre.
 >
-> Sumamos lo que el parcial no pedía: CSRF en todos los formularios, fotos validadas por sus primeros bytes, errores sin stack trace, que es A10, la categoría nueva de 2025, y **rate limiting** en el login, que corta la fuerza bruta antes de mirar la clave.
+> Y sumamos más: CSRF en todos los formularios, fotos validadas por sus primeros bytes, errores sin stack trace, que es A10, la categoría nueva de 2025, y **rate limiting** en el login, que corta la fuerza bruta antes de mirar la clave.
 >
 > Y somos honestos con el punto débil: **A03, la cadena de suministro**. No tenemos análisis automático de dependencias; el próximo paso es OWASP Dependency-Check en el CI. Y el **OWASP para LLM** no aplica: DonaTrack no usa modelos de lenguaje.
 >
@@ -164,9 +164,9 @@ Si preguntan **por qué no State ni Factory Method**: el HTML de la presentació
 >
 > Esta parte cuida la **seguridad**. Que todo esto funcione hay que demostrarlo, no prometerlo. Eso lo cierra [Integrante 6].
 
-**Si se traba:** "A01 por dueño del recurso; el parcial 2025: BCrypt, mensaje genérico, dueño, consultas parametrizadas y escape con CSP; el débil es A03; LLM no aplica", y pasar a OAuth.
+**Si se traba:** "A01 por dueño del recurso; las cinco fallas: BCrypt, mensaje genérico, dueño, consultas parametrizadas y escape con CSP; el débil es A03; LLM no aplica", y pasar a OAuth.
 
-Si preguntan **qué numeración usan**: la 2025, la del apunte y el laboratorio. El resumen de la cátedra usa la 2021, donde A02 es criptografía, A03 inyección y A10 SSRF. La tabla del parcial en el HTML muestra las dos.
+Si preguntan **qué numeración usan**: la del OWASP Top 10:2025, la del apunte y el laboratorio.
 
 ## Integrante 6 — Validación y cierre (27:00–30:00)
 
