@@ -2,20 +2,45 @@
 
 ## Reparto de los 20 minutos
 
-Seis bloques de 3 min 20 s cada uno, en 19 diapositivas más un anexo para las preguntas. Cada integrante cuenta una parte de DonaTrack y la ata a un tema de la materia. La PPT va en la pantalla principal y el recorrido de la app corre en la compu secundaria ([`herramientas/recorrido-demo`](../../herramientas/recorrido-demo/README.md)), sincronizado con el guion.
+Seis bloques de 3 min 20 s cada uno, en 20 diapositivas más dos de anexo para las preguntas. Cada integrante cuenta una parte de DonaTrack, la ata a un tema de la materia y responde la **pregunta de discusión** de la consigna que le toca. La PPT va en la pantalla principal y el recorrido de la app corre en la compu secundaria ([`herramientas/recorrido-demo`](../../herramientas/recorrido-demo/README.md)), sincronizado con el guion. La página `donatrack-de-punta-a-punta.html` sigue el mismo orden, bloque por bloque, para repasar o para las preguntas.
 
-| Minuto | Integrante | Bloque | Concepto de la materia | Compu secundaria |
-| --- | --- | --- | --- | --- |
-| 0:00–3:20 | Integrante 1 | Apertura y problema | Requerimientos, ISO/IEC 25010, impulsores de arquitectura | Portada pública con la última entrega |
-| 3:20–6:40 | Integrante 2 | Arquitectura | Estilos de arquitectura, cohesión y acoplamiento, hexagonal, BFF, SSR vs SPA | Diagrama de componentes (PPT) y login |
-| 6:40–10:00 | Integrante 3 | Dominio y patrones | Strategy, State, Template Method, Factory Method, Value Object, Repository/Adapter, modelo rico | Asignaciones y matchmaking como admin |
-| 10:00–13:20 | Integrante 4 | Persistencia e integración | ORM de Ambler, DER, NoSQL, mensajería, Observer, outbox | Planificación, ruta del chofer y seguimiento del camión |
-| 13:20–16:40 | Integrante 5 | Seguridad | OWASP Top 10:2025, OAuth 2.0, Ley 25.326 | Panel de la donante y el acceso denegado a una donación ajena |
-| 16:40–20:00 | Integrante 6 | Calidad, despliegue y cierre | Pruebas, observabilidad, despliegue, honestidad técnica | Grafana, la entidad recibe y la portada |
+| Minuto | Integrante | Bloque | Concepto de la materia | Diapositivas | Compu secundaria |
+| --- | --- | --- | --- | --- | --- |
+| 0:00–3:20 | Integrante 1 | Problema y atributos de calidad | Requerimientos, ISO/IEC 25010 (producto y uso), impulsores de arquitectura | 1–4 | Portada pública con la última entrega |
+| 3:20–6:40 | Integrante 2 | Arquitectura | Estilos de arquitectura, cohesión y acoplamiento, hexagonal, BFF, SSR vs. SPA | 5–7 | Diagrama de componentes (PPT) y login |
+| 6:40–10:00 | Integrante 3 | Dominio y patrones | Modelo rico, Strategy, Template Method, Value Object, Repository | 8–10 | Asignaciones y matchmaking como admin |
+| 10:00–13:20 | Integrante 4 | Persistencia e integración | ORM de Ambler, NoSQL, mensajería, Observer, outbox, idempotencia | 11–13 | Planificación, ruta del chofer y seguimiento del camión |
+| 13:20–16:40 | Integrante 5 | Seguridad y privacidad | OWASP Top 10:2025, el parcial 2025 contra DonaTrack, OAuth 2.0, Ley 25.326 | 14–16 | Panel de la donante y el acceso denegado a una donación ajena |
+| 16:40–20:00 | Integrante 6 | Validación y cierre | Pruebas, observabilidad, GraphQL, despliegue, límites reconocidos | 17–20 | Grafana, la entidad recibe y la portada |
 
-Reemplacen "Integrante N" por los nombres. Cada speech tiene unas 430 palabras: a ritmo tranquilo son 3 minutos, y quedan 20 segundos para pasar de diapositiva y dar el pie al siguiente.
+Reemplacen "Integrante N" por los nombres. Cada speech tiene entre 380 y 460 palabras: a ritmo tranquilo son 3 minutos, y quedan 20 segundos para pasar de diapositiva y dar el pie al siguiente. El del bloque 6 es el más largo.
 
-## Integrante 1 — Apertura: el problema y la calidad que buscamos (0:00–3:20)
+### Las preguntas de discusión de la consigna, con dueño
+
+Cada entrega de la consigna termina con una pregunta de discusión. El profe las conoce y las va a hacer, así que cada una tiene un integrante que la responde **dentro de su speech**. Están también en la diapositiva 21 del anexo.
+
+| Entrega | Pregunta | Responde | Nuestra postura en una línea |
+| --- | --- | --- | --- |
+| 1 | ¿Modelo rico o anémico? | Integrante 3 | Rico: las reglas se cruzan y cada una vive en un solo lugar |
+| 2 | ¿Asignar en tiempo real o en batch? | Integrante 3 | Las dos: batch nocturno a las 3:00 y "Ejecutar ahora" a demanda; confirma siempre una persona |
+| 3 | ¿GPS dedicado o app móvil? | Integrante 4 | App: el chofer reporta desde el navegador del celular, sin hardware extra |
+| 4 | ¿NoSQL en Logística, acierto o capricho? | Integrante 4 | Acierto: la ruta es un árbol que se lee y se escribe entero |
+| 5 | ¿SSR o SPA? | Integrante 2 | SSR con BFF: el token nunca llega al navegador; la interactividad se suma encima |
+| 6 | ¿gRPC o GraphQL? | Integrante 6 | Depende del contexto: GraphQL, porque el problema eran los filtros dinámicos del admin |
+
+### La ISO como hilo conductor
+
+El integrante 1 presenta los cuatro atributos de calidad y cada bloque cierra con una frase que nombra el que cuida. Así la norma no queda en una diapositiva suelta del principio.
+
+| Bloque | Cierra con |
+| --- | --- |
+| 2 · Arquitectura | **Mantenibilidad** por la hexagonal y **seguridad** por el BFF |
+| 3 · Dominio y patrones | **Mantenibilidad**: sumar algoritmos y canales sin tocar el motor |
+| 4 · Persistencia | **Fiabilidad**: ni un mensaje perdido ni una entrega duplicada |
+| 5 · Seguridad | **Seguridad**, con la Ley 25.326 |
+| 6 · Validación | Las pruebas son la evidencia de los cuatro |
+
+## Integrante 1 — El problema y los atributos de calidad (0:00–3:20)
 
 **Pantalla:** portada de DonaTrack: el flujo con las dos sedes, el simulador con el auto entrando a Medrano y el remito de la última entrega con la foto real.
 
@@ -23,19 +48,19 @@ Reemplacen "Integrante N" por los nombres. Cada speech tiene unas 430 palabras: 
 >
 > Arranquemos por el problema. Una ONG recibe donaciones de personas y de empresas: alimentos, ropa, muebles, útiles. Por otro lado hay comedores, escuelas y merenderos que necesitan cosas concretas. Hoy ese cruce se hace a mano, con planillas, y el donante nunca sabe dónde terminó lo que dio. DonaTrack resuelve tres cosas: registra lo que entra a sus dos sedes de la UTN FRBA, Medrano 951 y el Campus Mozart 2300, lo asigna a la entidad que más lo necesita y lo sigue hasta que llega, con el camión en el mapa.
 >
-> Lo que ve en la otra pantalla es la portada. Ese remito es una entrega real de los datos de prueba: cuarenta paquetes de arroz para el merendero Los Pibitos, con la foto y el recorrido completo, desde el depósito hasta la entidad.
+> En la otra pantalla está la portada. Ese remito es una entrega real de los datos de prueba: cuarenta paquetes de arroz para el merendero Los Pibitos, con la foto y el recorrido completo.
 >
-> Ahora, como vimos con Pressman, el diseño es el lugar donde los requerimientos se convierten en decisiones. Entonces antes de escribir una línea de código nos preguntamos qué atributos de calidad importaban, y usamos la norma ISO/IEC 25010 como checklist.
+> Como vimos con Pressman, el diseño es el lugar donde los requerimientos se convierten en decisiones. Por eso, antes de escribir código, usamos la norma **ISO/IEC 25010** como checklist. La norma mira la calidad desde dos lados: la **calidad del producto**, con ocho características, y la **calidad de uso**, que es si la persona logra lo que vino a hacer. Un sistema puede ser técnicamente correcto y, si el usuario no puede usarlo, no es de calidad.
 >
-> Elegimos cuatro como prioridad. **Fiabilidad**: una donación no se puede perder ni duplicar aunque se caiga un servicio. **Seguridad**: manejamos DNI, direcciones y teléfonos de los donantes, así que entra la Ley 25.326 de protección de datos. **Mantenibilidad**: el enunciado pide poder sumar algoritmos de asignación y canales de notificación nuevos sin reescribir todo. Y **usabilidad**: los usuarios son ONGs y donantes con cualquier celular y cualquier conexión.
+> De las ocho del producto elegimos cuatro como prioridad. **Fiabilidad**: una donación no se puede perder ni duplicar aunque se caiga un servicio. **Seguridad**: manejamos DNI, direcciones y teléfonos, así que entra la Ley 25.326 de protección de datos. **Mantenibilidad**: el enunciado pide sumar algoritmos de asignación y canales de notificación sin reescribir todo. Y **usabilidad**: los usuarios son ONGs y donantes con cualquier celular y cualquier conexión.
 >
-> Esos atributos, junto con lo que fija el enunciado, se convirtieron en lo que llamamos impulsores de arquitectura: servicios separados por área, notificaciones por cola para no caernos en un pico, una base documental para logística y un equipo chico que tiene que poder correr todo en una notebook.
+> Esos atributos, junto con lo que fija el enunciado, se convirtieron en impulsores de arquitectura: servicios separados por área, notificaciones por cola para no caernos en un pico, una base documental para logística y un equipo chico que corre todo en una notebook.
 >
-> Cada uno de nosotros va a tomar uno de esos impulsores y mostrar cómo lo resolvimos y con qué concepto de la cursada. Lo que más nos interesa que se lleve es que ninguna decisión fue por moda: cada una tiene una alternativa que descartamos y un motivo.
+> Cada uno de nosotros toma una parte, la ata a un concepto de la cursada y responde la pregunta de discusión de la entrega que le toca. Y cada uno va a cerrar diciendo qué atributo de calidad cuida su parte. Ninguna decisión fue por moda: cada una tiene una alternativa descartada y un motivo.
 >
-> Y la primera gran decisión fue el estilo de arquitectura. Eso se lo cuenta [Integrante 2].
+> La primera gran decisión fue el estilo de arquitectura. Eso se lo cuenta [Integrante 2].
 
-**Si se traba:** volver a los cuatro atributos (fiabilidad, seguridad, mantenibilidad, usabilidad) y pasar el pie.
+**Si se traba:** "la norma tiene calidad del producto y calidad de uso; elegimos fiabilidad, seguridad, mantenibilidad y usabilidad", y pasar el pie.
 
 ## Integrante 2 — Arquitectura: por qué servicios y no microservicios (3:20–6:40)
 
@@ -43,43 +68,45 @@ Reemplacen "Integrante N" por los nombres. Cada speech tiene unas 430 palabras: 
 
 > Gracias. Elegir el estilo de arquitectura fue lo primero que hicimos, y lo hicimos comparando alternativas contra esos impulsores, como vimos en clase.
 >
-> Pusimos cinco candidatos en la mesa. El **monolito en capas** era lo más simple, pero una sola base contradice el enunciado, que pide que logística sea documental y el resto relacional. El **monolito modular** nos encantaba como punto de partida, pero sigue siendo un solo proceso: no hay una cola real entre servicios. Los **microservicios puros** eran sobreingeniería para un equipo de estudiantes: decenas de procesos y transacciones distribuidas por todos lados. Y **serverless** lo descartamos porque no se puede correr bien en local y no encaja con el procesamiento por lotes.
+> Pusimos cinco candidatos en la mesa. El **monolito en capas** era lo más simple, pero una sola base contradice el enunciado, que pide que logística sea documental y el resto relacional. El **monolito modular** era un buen punto de partida, pero sigue siendo un solo proceso: no hay una cola real entre servicios. Los **microservicios puros** eran sobreingeniería para un equipo de estudiantes. Y **serverless** lo descartamos porque no se puede correr bien en local y no encaja con el procesamiento por lotes.
 >
 > Nos quedamos con una **arquitectura basada en servicios**: seis servicios de grano grueso, uno por área del negocio. Donaciones, Logística, Incentivos, Notificaciones, Autenticación y el Front. Cada uno con su propia base. Nadie hace un JOIN contra la base de otro.
 >
-> ¿Cómo se hablan? Acá aplicamos el criterio de **acoplamiento** de la materia. Cuando necesito una respuesta ya, como el front pidiendo las donaciones, uso REST sincrónico. Pero cuando algo ya pasó, como "el camión salió", Logística publica un evento en una cola y Donaciones reacciona cuando puede. Si Logística llamara a Donaciones por REST, tendríamos un ciclo: Donaciones llama a Logística y Logística llama a Donaciones. Si uno se cae, el otro queda colgado. Con eventos, ese ciclo desaparece.
+> ¿Cómo se hablan? Acá aplicamos el criterio de **acoplamiento** de la materia. Cuando necesito una respuesta ya, como el front pidiendo las donaciones, uso REST sincrónico. Pero cuando algo ya pasó, como "el camión salió", Logística publica un evento en una cola y Donaciones reacciona cuando puede. Si Logística llamara a Donaciones por REST, tendríamos un ciclo: si uno se cae, el otro queda colgado. Con eventos, ese ciclo desaparece.
 >
 > Adentro de cada servicio usamos **arquitectura hexagonal**: el dominio en el centro, sin saber nada de Spring ni de la base, y alrededor los adaptadores. Eso nos da **alta cohesión**, porque cada paquete grita lo que hace del negocio, no la tecnología, y **bajo acoplamiento**, porque cambiar H2 por PostgreSQL es tocar un adaptador, no el dominio.
 >
-> Lo último es el front. La pregunta de la entrega 5 era SSR o SPA, y elegimos **SSR con el patrón Backend for Frontend**. El front es un servidor que arma las páginas y guarda el token del usuario en la sesión. El navegador nunca ve el token ni los servicios internos. Para una ONG con celulares viejos, eso además significa que la primera carga es rápida y funciona sin JavaScript.
+> Lo último es el front, y acá va la pregunta de discusión de la entrega 5: ¿SSR o SPA? Elegimos **SSR con el patrón Backend for Frontend**. El front es un servidor que arma las páginas y guarda el token del usuario en la sesión: el navegador nunca ve el token ni los servicios internos. Lo que cedemos es interactividad, y la compensamos con mejora progresiva: las páginas funcionan sin JavaScript, y el mapa del camión y los avisos se actualizan solos encima.
 >
-> Esa es la estructura del edificio. Ahora, lo que vive adentro de cada servicio es el dominio, y ahí aparecen los patrones de diseño. Eso lo cuenta [Integrante 3].
+> Esta parte cuida dos atributos: **mantenibilidad**, por la hexagonal, y **seguridad**, por el BFF. Esa es la estructura del edificio. Lo que vive adentro de cada servicio es el dominio, y ahí aparecen los patrones de diseño. Eso lo cuenta [Integrante 3].
 
-**Si se traba:** "comparamos cinco estilos, elegimos servicios por área; REST cuando necesito respuesta, cola cuando informo un hecho".
+**Si se traba:** "comparamos cinco estilos, elegimos servicios por área; REST cuando necesito respuesta, cola cuando informo un hecho; SSR con BFF porque el token no llega al navegador".
 
 ## Integrante 3 — Dominio y patrones de diseño (6:40–10:00)
 
 **Pantalla:** sesión de admin, pantalla de asignaciones con las sugerencias del matchmaking; después, el detalle de una donación con su trazabilidad.
 
-> Gracias. Lo primero que decidimos en el dominio fue la pregunta de la entrega 1: ¿modelo rico o anémico? Elegimos **modelo rico**, porque en DonaTrack las reglas son muchas y se cruzan. Con un modelo anémico, cualquier controlador podría dejar una donación "Entregada" sin pasar por "En traslado". Con el modelo rico, cada regla vive en un solo lugar. Y la prueba de que funciona es que tenemos más de noventa tests de reglas de negocio que corren sin levantar Spring ni una base.
+> Gracias. La pregunta de discusión de la entrega 1 fue: ¿modelo rico o anémico? Elegimos **modelo rico**, porque en DonaTrack las reglas son muchas y se cruzan. Con un modelo anémico, cualquier controlador podría dejar una donación "Entregada" sin pasar por "En traslado". Con el modelo rico, cada regla vive en un solo lugar, y tenemos más de noventa tests de reglas de negocio que corren sin levantar Spring ni una base.
 >
-> Sobre ese dominio aplicamos los patrones que vimos en el primer parcial, y cada uno resuelve un problema concreto del enunciado.
+> Sobre ese dominio aplicamos los patrones del primer parcial, cada uno por un problema concreto del enunciado.
 >
-> **Strategy.** El enunciado dice que hay que poder incorporar algoritmos de asignación nuevos. Lo que ve en pantalla es el matchmaking: hay dos algoritmos, uno por compatibilidad semántica y otro que prioriza a las entidades menos atendidas del trimestre. Los dos implementan la misma interfaz, `AlgoritmoMatchmaking`. Sumar un tercero es una clase nueva, y el motor no se toca. Eso es el principio abierto-cerrado. Usamos la misma idea para los canales de notificación: pasar del envío simulado a mail o WhatsApp real es configuración, no código.
+> **Strategy.** Hay que poder sumar algoritmos de asignación. Lo que ve en pantalla es el matchmaking: uno por compatibilidad semántica y otro que prioriza a las entidades menos atendidas del trimestre. Los dos implementan `AlgoritmoMatchmaking`; sumar un tercero es una clase nueva y el motor no se toca. Eso es abierto-cerrado. La misma idea está en las notificaciones: mail, SMS o WhatsApp son estrategias de `CanalNotificacion`, y cambiar de canal es configuración.
 >
-> **State.** Una donación pasa por en depósito, asignada, lista para entregar, en traslado y entregada. Cada estado sabe a cuáles puede pasar. Lo implementamos como una máquina de estados declarativa: una transición ilegal es imposible por construcción y cada cambio queda auditado. Es lo que ve en la línea de tiempo de la donación.
+> **Template Method.** Una necesidad puede ser extraordinaria, como "cien frazadas", o recurrente, como "cincuenta litros de leche por mes". La clase base tiene el algoritmo común y cada subclase redefine un solo paso: cómo cuenta lo recibido.
 >
-> **Template Method.** Una necesidad puede ser extraordinaria, como "necesito cien frazadas", o recurrente, como "cincuenta litros de leche por mes". La clase base tiene el algoritmo común: comprometer, calcular lo pendiente, decidir si admite donaciones. Cada subclase redefine un solo paso, cómo cuenta lo recibido: acumulado o por período.
+> **Value Object.** El `Documento` valida en su constructor: un CUIT con tres dígitos no puede existir. Por eso la importación por CSV, que procesa veinte mil filas en lotes de quinientos, rechaza cada fila mala con su número de línea sin ensuciar la base.
 >
-> **Factory Method.** Una persona puede registrarse por el formulario, donde exigimos todos los datos, o venir importada de un CSV histórico, donde aceptamos lo mínimo. En vez de un flag booleano en el constructor, hay dos métodos de fábrica con nombre: `registrar` e `importada`.
+> **Repository.** El dominio le pide a un puerto "guardá esta donación"; atrás hay un adaptador JPA o Mongo, y el dominio no sabe cuál.
 >
-> Y como con los estilos de arquitectura, cada patrón le ganó a una alternativa concreta. Es la tabla que sigue. Strategy le ganó a un `switch` por tipo de algoritmo, que obligaba a tocar el motor cada vez. El State declarativo le ganó al State clásico con una clase por estado: son siete estados sin comportamiento propio, siete clases para lo que es una tabla de transiciones. Y el Factory Method le ganó a un flag booleano que cambia las reglas sin que se vea al leer el código.
+> Y somos precisos con los nombres. Los estados de la donación son un **enum con transiciones declaradas**, no el State de GoF: son siete estados sin comportamiento propio, y siete clases para una tabla de transiciones sería sobrediseño. Lo mismo con el alta: `registrar` e `importada` son fábricas con nombre, no un Factory Method con jerarquía.
 >
-> Las dos últimas filas no son teoría: publicar después del commit y buscar antes de insertar estuvieron en nuestro código, y las pruebas las hicieron caer. Cómo las reemplazamos lo cuenta [Integrante 4], junto con cómo persistimos y cómo se comunican los servicios.
+> La pregunta de la entrega 2 fue si asignar en tiempo real o en batch. Hicimos las dos: los algoritmos corren todas las noches a las tres, en horario de baja carga, y la administración puede ejecutarlos a demanda. La confirmación siempre la da una persona.
+>
+> Todo esto cuida la **mantenibilidad**. En la tabla que sigue, cada patrón le ganó a una alternativa, y las dos últimas filas no son teoría: estuvieron en nuestro código y las pruebas las hicieron caer. Cómo las reemplazamos lo cuenta [Integrante 4].
 
-**Si se traba:** nombrar el patrón y su problema en una frase: Strategy = algoritmos nuevos; State = transiciones válidas; Template Method = necesidades; Factory = dos formas de alta. Y la tabla: "cada uno le ganó a una alternativa, y dos de ellas las tuvimos y fallaron".
+**Si se traba:** nombrar el patrón y su problema en una frase: Strategy = algoritmos y canales nuevos; Template Method = necesidades; Value Object = un CUIT inválido no existe; Repository = el dominio no sabe de la base. Y las dos preguntas: "rico, porque las reglas se cruzan; batch de noche y a demanda".
 
-Si preguntan por **Value Object** y **Repository**, que salieron de la diapositiva para ganar tiempo: el `Documento` valida en su constructor, así que un CUIT con tres dígitos no puede existir; y el repositorio es un puerto del dominio con un adaptador JPA o Mongo atrás.
+Si preguntan **por qué no State ni Factory Method**: el HTML de la presentación lo muestra tachado a propósito. No le ponemos a la implementación un nombre más fuerte del que tiene.
 
 ## Integrante 4 — Persistencia e integración (10:00–13:20)
 
@@ -87,69 +114,67 @@ Si preguntan por **Value Object** y **Repository**, que salieron de la diapositi
 
 > Gracias. En el segundo parcial vimos cómo pasar de objetos a tablas con el artículo de Ambler, y lo aplicamos tal cual.
 >
-> Recién [Integrante 3] contó que la necesidad tiene dos subclases. Para persistirla elegimos **una tabla por jerarquía con código de tipo**: una sola tabla `necesidades` con una columna `tipo` que dice si es extraordinaria o recurrente. ¿Por qué? Porque las dos comparten casi todos los atributos y siempre las consultamos juntas para el matchmaking. Una tabla por clase nos obligaba a hacer JOIN en cada búsqueda. Lo que cedemos son algunas columnas vacías, como la periodicidad en las extraordinarias.
+> La necesidad que contó [Integrante 3] tiene dos subclases. Para persistirla elegimos **una tabla por jerarquía con código de tipo**: una tabla `necesidades` con una columna `tipo`. Las dos comparten casi todos los atributos y el matchmaking siempre las consulta juntas; una tabla por clase obligaba a un JOIN en cada búsqueda. Lo que cedemos son columnas vacías, como la periodicidad en las extraordinarias. Y los ids son UUID sustitutos, lo que Ambler llama información de sombra.
 >
-> También aparece lo que Ambler llama **información de sombra**: los ids son UUID sustitutos, que el dominio usa pero que no son un dato del negocio. Y separamos el modelo de dominio del modelo JPA, así las anotaciones de la base no ensucian las reglas.
+> Logística usa **MongoDB**, y esa fue la pregunta de la entrega 4: ¿NoSQL es un acierto o un capricho? Un acierto, por la forma de los datos. Una ruta tiene paradas y cada parada tiene entregas: es un árbol que se lee y se escribe completo. En relacional serían tres JOINs para ver un camión, y las posiciones del GPS se agregan al documento con una sola operación atómica.
 >
-> Logística es distinta: usa **MongoDB**, una base documental. Fue la pregunta de la entrega 4, y la respuesta fue que sí, por la forma de los datos. Una ruta tiene paradas y cada parada tiene entregas: es un árbol que se lee y se escribe completo. En relacional serían tres JOINs para ver un camión. Y las posiciones del GPS se agregan al documento con una sola operación atómica. Como hay dos sedes, cada camión y cada entrega pertenecen a una: la planificación agrupa por sede y arma las rutas solo con los camiones de esa sede, saliendo desde su dirección.
+> La pregunta de la entrega 3 fue ¿GPS dedicado o app? Elegimos la **app**: el chofer reporta su posición desde el navegador del celular, sin hardware extra. Cedemos precisión y dependemos de la batería, pero para una ONG el costo manda.
 >
-> Ahora, ¿cómo se entera Donaciones de que el camión salió? Con mensajería. Logística publica el evento "ruta iniciada" en una cola y Donaciones lo consume. Es el patrón **Observer** llevado a sistemas distribuidos: el que publica no conoce a quién escucha.
+> ¿Cómo se entera Donaciones de que el camión salió? Logística publica "ruta iniciada" en una cola y Donaciones lo consume. Es el patrón **Observer** llevado a sistemas distribuidos: el que publica no conoce a quién escucha. Con la misma idea, cada donación registrada le llega a Incentivos, que cuenta las misiones del donante y, cuando gana una insignia, dispara un flujo de n8n que genera la imagen para difundirla.
 >
-> Pero hay un problema clásico. Si guardo la donación y después publico el mensaje, y el proceso se cae justo en el medio, el mensaje se pierde. Para eso implementamos **Transactional Outbox**: el mensaje se guarda en una tabla en la misma transacción que la donación. Si hay rollback, desaparece con ella. Si se confirma, un despachador lo envía cada tres segundos, con reintentos y espera exponencial. Lo probamos apagando el broker en vivo: los mensajes esperaron y salieron cuando volvió.
+> Pero hay un problema clásico. Si guardo la donación, publico después y el proceso se cae en el medio, el mensaje se pierde. Para eso implementamos **Transactional Outbox**: el mensaje se guarda en la misma transacción que la donación. Si hay rollback, desaparece con ella. Si se confirma, un despachador lo envía cada tres segundos, con reintentos. Lo probamos apagando el broker en vivo: los mensajes esperaron y salieron cuando volvió.
 >
-> Y como la cola garantiza "al menos una vez", un mensaje puede llegar dos veces. Por eso los consumidores son **idempotentes**: Logística tiene un índice único que impide crear dos entregas activas para la misma donación. Lo comprobamos con un test que manda ocho avisos concurrentes y crea una sola entrega.
+> Y como la cola garantiza "al menos una vez", un mensaje puede llegar dos veces. Por eso los consumidores son **idempotentes**: un índice único impide dos entregas activas para la misma donación, y un test con ocho avisos concurrentes crea una sola.
 >
-> Todo esto mueve datos personales, así que la pregunta siguiente es cómo los protegemos. Eso lo cuenta [Integrante 5].
+> Esta parte cuida la **fiabilidad**. Y como todo esto mueve datos personales, cómo los protegemos lo cuenta [Integrante 5].
 
-**Si se traba:** "tabla por jerarquía porque se consultan juntas; Mongo porque la ruta es un árbol; outbox para no perder mensajes; idempotencia para no duplicarlos".
+**Si se traba:** "tabla por jerarquía porque se consultan juntas; Mongo porque la ruta es un árbol; app y no GPS por costo; outbox para no perder mensajes; idempotencia para no duplicarlos".
 
 ## Integrante 5 — Seguridad: OWASP Top 10:2025 y OAuth (13:20–16:40)
 
 **Pantalla:** panel de la donante; después, la misma donante pide por URL una donación ajena y recibe el rechazo.
 
-> Gracias. Para seguridad no improvisamos: tomamos el **OWASP Top 10 en su versión 2025**, que vimos en el segundo parcial, y lo usamos como lista de control. Le muestro los cinco puntos que más pesan en una app como esta.
+> Gracias. Para seguridad no improvisamos: tomamos el **OWASP Top 10 en su versión 2025**, el del segundo parcial, y lo usamos como lista de control.
 >
-> **A01, control de acceso roto**, que es el número uno. Lo que acaba de ver: esta donante cambió el id en la URL para ver una donación de otra persona, y el sistema la rechazó. Autorizamos en dos niveles: por rol en cada servicio, y por **recurso** en los casos de uso. Un donante solo ve sus donaciones y una entidad solo confirma sus entregas. Y siempre en el backend, nunca confiando en el front.
+> **A01, control de acceso roto**, que es el número uno. Lo que acaba de ver: esta donante cambió el id en la URL para ver una donación de otra persona y el sistema la rechazó. Autorizamos en dos niveles: por rol en cada servicio y por **dueño del recurso** en los casos de uso. Siempre en el backend, nunca confiando en el front.
 >
-> **A04, fallas criptográficas.** Las contraseñas se guardan con BCrypt. Los tokens de sesión son JWT firmados con RS256 y vencen a las ocho horas. Los enlaces de activación de cuenta son aleatorios de 256 bits, de un solo uso, y en la base guardamos solo su hash.
+> Después hicimos una prueba que nos gustó: tomamos el ejercicio de OWASP del segundo parcial 2025, la plataforma de becas, y pasamos sus cinco fallas contra DonaTrack. Es la diapositiva que sigue. Contraseñas con SHA-1 sin salt: nosotros usamos **BCrypt**. Mensajes distintos si el mail no existe o si la clave está mal: nosotros damos **un solo mensaje genérico**, para que nadie descubra qué mails están registrados; eso es A07. El id en la URL sin validar al dueño: es el A01 que acaba de ver. SQL concatenado: usamos **consultas parametrizadas** y escapamos los comodines. Y comentarios sin escapar: Thymeleaf escapa todo por defecto, y además hay una **política de seguridad de contenido** con un nonce por pedido, así un script inyectado no corre.
 >
-> **A05, inyección.** Usamos consultas parametrizadas. En la búsqueda de Mongo, el texto del usuario se busca literal, para que nadie pueda inyectar una expresión regular. Y para las fotos, no le creemos al navegador: miramos los primeros bytes del archivo para confirmar que de verdad es una imagen.
+> Sumamos lo que el parcial no pedía: CSRF en todos los formularios, fotos validadas por sus primeros bytes, errores sin stack trace, que es A10, la categoría nueva de 2025, y **rate limiting** en el login, que corta la fuerza bruta antes de mirar la clave.
 >
-> **A02, mala configuración.** Tenemos política de seguridad de contenido con un nonce por pedido, así un script inyectado no se ejecuta. Protección CSRF en todos los formularios, cookies HttpOnly, y en la nube los endpoints internos de monitoreo no son accesibles desde afuera.
+> Y somos honestos con el punto débil: **A03, la cadena de suministro**. No tenemos análisis automático de dependencias; el próximo paso es OWASP Dependency-Check en el CI.
 >
-> **A10, manejo de condiciones excepcionales**, que es nueva en 2025. Ante un error, el sistema falla cerrado y responde un mensaje genérico, sin stack trace ni detalles internos. Y contra el abuso, el front tiene **rate limiting** por IP.
+> El segundo tema es **OAuth 2.0**. Entre servicios no hay usuario, así que usamos **client credentials**: cada servicio pide su propio token. Y el login con Google, el bonus, usa **authorization code**: Google es el servidor de autorización, el usuario es el dueño del recurso y nuestro front es el cliente.
 >
-> El segundo tema es **OAuth 2.0**. Entre servicios no hay usuario, así que seguimos la idea del flujo **client credentials**: cada servicio pide su propio token con rol de servicio. Y como bonus, el login con Google usa el flujo **authorization code**: Google es el servidor de autorización, el usuario es el dueño del recurso y nuestro front es el cliente.
+> Por último, la **Ley 25.326**: las vistas públicas no muestran donantes, y difundir los logros de alguien es opt-in, con una casilla propia, desmarcada y separada de los términos.
 >
-> Por último, la **Ley 25.326 de datos personales**. Las vistas públicas no muestran donantes, y publicar en redes los logros de alguien es opt-in: una casilla propia, desmarcada y separada de los términos.
->
-> Que todo esto funcione hay que demostrarlo, no prometerlo. Eso lo cierra [Integrante 6].
+> Esta parte cuida la **seguridad**. Que todo esto funcione hay que demostrarlo, no prometerlo. Eso lo cierra [Integrante 6].
 
-**Si se traba:** recitar la lista: "A01 acceso por recurso, A04 BCrypt y JWT, A05 consultas parametrizadas, A02 CSP y CSRF, A10 fallar cerrado".
+**Si se traba:** "A01 por dueño del recurso; el parcial 2025: BCrypt, mensaje genérico, dueño, consultas parametrizadas y escape con CSP; el débil es A03", y pasar a OAuth.
 
-## Integrante 6 — Calidad, despliegue y cierre (16:40–20:00)
+Si preguntan **qué numeración usan**: la 2025, la del apunte y el laboratorio. El resumen de la cátedra usa la 2021, donde A02 es criptografía, A03 inyección y A10 SSRF. La diapositiva 15 muestra las dos.
+
+## Integrante 6 — Validación y cierre (16:40–20:00)
 
 **Pantalla:** tablero de Grafana; después, la entidad confirma la recepción con foto y la portada muestra esa entrega como la última.
 
-> Gracias. Yo les voy a contar cómo sabemos que todo lo que dijeron mis compañeros es cierto.
+> Gracias. Yo les cuento cómo sabemos que todo lo que dijeron mis compañeros es cierto.
 >
-> Lo primero son las **pruebas**. Tenemos 682 tests automatizados en Java y 14 en JavaScript, y todos pasan. Están organizados en capas: el dominio se prueba sin Spring ni base, los casos de uso con dobles en memoria, y arriba hay tests de integración que levantan la seguridad real y verifican los 401, 403 y 422. Y cada requisito del enunciado está en una matriz que dice qué clase lo implementa y qué test lo prueba.
+> Lo primero son las **pruebas**: 682 tests automatizados en Java y 14 en JavaScript, todos en verde. Están en capas: el dominio sin Spring ni base, los casos de uso con dobles en memoria, y arriba tests de integración con la seguridad real que verifican los 401, 403 y 422. Cada requisito del enunciado está en una matriz que dice qué clase lo implementa y qué test lo prueba. Trabajamos con **TDD**, los errores salen en el estándar Problem Details y la accesibilidad se verifica con tests. Además, un informe externo de pruebas exploratorias encontró quince problemas y los corregimos todos, cada uno con su test. Las pruebas son la evidencia de los cuatro atributos de calidad.
 >
-> Esas pruebas son parte de un conjunto de **buenas prácticas** que se pueden comprobar, no solo declarar. Trabajamos con **TDD**: primero el test que falla y después el código. El **dominio está aislado**: no importa Spring ni la base. Todos los **errores** salen en un mismo formato, el estándar Problem Details, en castellano y campo por campo. La **accesibilidad** se verifica con tests: contraste, foco y etiquetas. Cada cambio es un **commit convencional** y la suite tiene que estar en verde antes de subir. Y todo se levanta con **un script**, que avisa si un puerto está ocupado.
+> Lo segundo es lo que pedía la entrega 6. **Observabilidad**: en pantalla está Grafana, con métricas en Prometheus, logs centralizados en Loki y trazas en Tempo; una sola traza sigue un pedido del front a Donaciones y a Logística. Hay alertas, como servicio caído o mensajes atascados, y eso responde a A09 del OWASP y a lo que pide la ISO 27001: si no registrás ni alertás, no te enterás. Y **monitoreo proactivo**: un vigilante revisa la salud de cada servicio y lo reinicia solo si se cae.
 >
-> Además recibimos un **informe de pruebas exploratorias** externo. Encontró quince problemas, desde un ranking que aceptaba meses futuros hasta donantes de cero años, y los corregimos todos, cada uno con su test.
+> La pregunta de la entrega 6 fue ¿gRPC o GraphQL? Depende del contexto, y en el nuestro el problema eran los filtros del tablero administrativo: por estado, sede, fechas o patente, combinados a demanda. Por eso pusimos **GraphQL en Logística**: el cliente pide solo los campos que muestra. gRPC conviene entre servicios con mucho tráfico, y ese no es nuestro cuello de botella.
 >
-> Lo segundo es la **observabilidad**, que pedía la entrega 6. Lo que ve en pantalla es Grafana: métricas con Prometheus, logs centralizados con Loki y trazas distribuidas con Tempo. Una sola traza muestra un pedido que entra por el front, pasa por Donaciones y llega a Logística. Esto también responde al punto A09 de OWASP: si no registrás ni alertás, no te enterás de un ataque.
+> El **despliegue** está listo para la nube con Docker Compose: un contenedor por servicio, MongoDB real y Caddy como única puerta de entrada, con HTTPS automático. La demo de hoy corre local, con un script.
 >
-> Lo tercero es el **despliegue**. Todo corre en local con un script, y además lo llevamos a la nube con Docker Compose: un contenedor por servicio, MongoDB real y Caddy como única puerta de entrada, con HTTPS automático.
+> Cierro con la **honestidad técnica**. En la nube sería una sola máquina virtual, un único punto de falla, aceptable para la escala de una ONG. El planificador de rutas es una simulación, no un optimizador real. El outbox de Logística no es atómico, porque eso necesita Mongo con réplica. Y los microservicios del bonus están como propuesta, no implementados. Cada límite tiene su próximo paso escrito.
 >
-> Y quiero cerrar con algo que nos parece importante: la **honestidad técnica**. Hay cosas que sabemos que no son ideales y las documentamos. En la nube usamos una sola máquina virtual, que es un único punto de falla; para la escala de una ONG lo aceptamos, y el perfil de PostgreSQL ya está listo. El planificador de rutas es una simulación, no un optimizador real. Y el outbox de Logística no es atómico: se escribe justo después del cambio, porque hacerlo en la misma transacción necesita Mongo con réplica. Cada una tiene su próximo paso escrito.
->
-> Y como ve en pantalla, los fideos que Ana donó al principio ya llegaron al comedor: es el mismo remito con el que arrancamos. Para resumir: empezamos por los atributos de calidad, elegimos una arquitectura comparando alternativas, aplicamos patrones donde resolvían un problema real, persistimos según la forma de los datos y protegimos todo con el OWASP como guía. Lo que nos llevamos de la materia es eso: diseñar es decidir y poder justificar cada decisión.
+> Y como ve en pantalla, los fideos que Ana donó al principio ya llegaron al comedor: es el mismo remito con el que arrancamos. Empezamos por los atributos de calidad, elegimos la arquitectura comparando alternativas, aplicamos patrones donde resolvían un problema real, persistimos según la forma de los datos y protegimos todo con el OWASP como guía. Lo que nos llevamos de la materia es eso: diseñar es decidir y poder justificar cada decisión.
 >
 > Muchas gracias, profe.
 
-**Si se traba:** "682 tests, buenas prácticas que se pueden comprobar, observabilidad con Grafana, despliegue en Docker, y las limitaciones documentadas", y pasar directo al resumen final.
+**Si se traba:** "682 tests, observabilidad con alertas y un vigilante que reinicia, GraphQL por los filtros del admin, despliegue listo en Docker y los límites documentados", y pasar directo al resumen final.
 
 ## Recorrido en la compu secundaria
 
@@ -213,9 +238,9 @@ Si en las preguntas piden verlo en vivo, usar `docs/datos/donantes-demo.csv`: so
 ## Cómo hablar fluido frente al profe
 
 1. **Hablen mirando al profe, no a la pantalla.** La compu secundaria la maneja otra persona; ustedes solo la señalan.
-2. **No lean.** Memoricen la estructura, no las palabras: cada speech es problema → decisión → alternativa descartada → concepto de la materia. La línea "Si se traba" de cada bloque es el resumen de emergencia.
+2. **No lean.** Memoricen la estructura, no las palabras: cada speech es problema → decisión → alternativa descartada → concepto de la materia → atributo de calidad que cuida. La línea "Si se traba" de cada bloque es el resumen de emergencia.
 3. **Digan el nombre del concepto en voz alta.** "Esto es Strategy", "esto es A01 del OWASP", "esto es tabla por jerarquía de Ambler".
 4. **Siempre una alternativa descartada.** "Elegimos X porque Y; descartamos Z porque W" demuestra que se diseñó, no que se copió.
-5. **El pie al siguiente es parte del speech.** Cada bloque termina nombrando al compañero y su tema: así no hay silencios.
-6. **Ensayen con cronómetro.** Si un bloque pasa de 3:30, recorten primero los ejemplos, nunca el concepto. Los bloques 3 y 6 son los más cargados: si hace falta, en el 3 nombren solo las dos primeras filas de la tabla de patrones, y en el 6 saquen el párrafo del informe externo.
-7. **Por si hay preguntas:** tengan a mano por qué no microservicios, por qué Mongo solo en Logística, qué pasa si se cae el broker (outbox) y cómo se evita que una donante vea datos de otra.
+5. **El pie al siguiente es parte del speech.** Cada bloque termina nombrando el atributo de calidad, al compañero y su tema: así no hay silencios.
+6. **Ensayen con cronómetro.** Si un bloque pasa de 3:30, recorten primero los ejemplos, nunca el concepto ni la pregunta de discusión. El bloque 6 es el más cargado: si hace falta, saquen el informe externo. En el 3 se puede saltear el párrafo de Repository y en el 5 el de "lo que el parcial no pedía".
+7. **Por si hay preguntas:** tengan a mano las seis preguntas de discusión (diapositiva 21), por qué no microservicios, por qué Mongo solo en Logística, qué pasa si se cae el broker (outbox), cómo se evita que una donante vea datos de otra y por qué no hablamos de State ni de Factory Method.
