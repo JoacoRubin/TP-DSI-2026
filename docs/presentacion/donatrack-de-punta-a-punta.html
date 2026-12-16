@@ -632,8 +632,8 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
     </div>
     <div class="pasos">
       <article class="paso" data-hilo="0"><span class="etiqueta">Problema · impulsores</span><h3>El enunciado ya fija la forma</h3><ul><li>Servicios definidos: Donaciones, Logística, Incentivos, Notificaciones, Autenticación y el front.</li><li>Notificaciones <b>por cola</b>, para aguantar picos y caídas.</li><li>Persistencia <b>políglota</b>: Logística documental.</li><li>Un equipo chico que corre todo en una notebook.</li></ul></article>
-      <article class="paso" data-hilo="2"><span class="etiqueta">Alternativas</span><h3>Tres granos posibles</h3><p>Elegí cada estilo en el gráfico. El <b>monolito modular</b> es el mejor punto de partida para un proyecto real, pero no tiene cola entre servicios ni bases separadas. Los <b>microservicios finos</b> son decenas de procesos y transacciones distribuidas para un equipo de seis.</p></article>
-      <article class="paso" data-hilo="3"><span class="decision">Decisión</span><h3>Arquitectura basada en servicios</h3><p>Un servicio por contexto acotado, cada uno con su base, y por dentro <b>hexagonal</b>: el dominio en el centro, Spring, H2, Mongo y Artemis como adaptadores. Microservicios queda como evolución (registry + gateway, bonus de la Entrega 6).</p></article>
+      <article class="paso" data-hilo="2"><span class="etiqueta">Alternativas</span><h3>Cinco estilos sobre la mesa</h3><p>Descartamos de entrada el <b>monolito en capas</b> (una sola base contradice la persistencia políglota) y <b>serverless</b> (no corre bien en local ni encaja con lotes de 20.000 filas). Los otros tres están en el gráfico: elegí cada uno. El <b>monolito modular</b> es el mejor punto de partida para un proyecto real, pero no tiene cola entre servicios ni bases separadas. Los <b>microservicios finos</b> son decenas de procesos y transacciones distribuidas para un equipo de seis.</p></article>
+      <article class="paso" data-hilo="3"><span class="decision">Decisión</span><h3>Arquitectura basada en servicios</h3><p>Un servicio por contexto acotado, cada uno con su base, y por dentro <b>hexagonal</b>: el dominio en el centro, Spring, H2, Mongo y Artemis como adaptadores. Eso da <b>alta cohesión</b>, porque cada paquete grita el negocio, y <b>bajo acoplamiento</b>: cambiar H2 por PostgreSQL es tocar un adaptador. Microservicios queda como evolución (registry + gateway, bonus de la Entrega 6).</p></article>
       <article class="paso" data-hilo="4"><span class="etiqueta">Implementación · comandos</span><h3>Si hace falta respuesta ya: REST</h3><p>El front pide, Donaciones da de alta la cuenta en Autenticación y le pide la entrega a Logística. Son <b>comandos</b>: alguien espera el resultado.</p></article>
       <article class="paso" data-hilo="4"><span class="etiqueta">Implementación · hechos</span><h3>Si algo ya ocurrió: un evento</h3><p>Logística <b>avisa</b> que la ruta salió y Donaciones <b>reacciona</b> cuando puede. </p><p class="alts-t">Qué evaluamos</p><ul class="alts" aria-label="Qué evaluamos"><li class="si"><b>REST para comandos, eventos para hechos</b><span>sin ciclos sincrónicos</span></li><li class="no"><b>Todo REST</b><span>Logística y Donaciones en ciclo: si uno cae, el otro se traba</span></li><li class="no"><b>Todo por eventos</b><span>un comando necesita respuesta en el momento</span></li></ul></article>
       <article class="paso" data-hilo="5"><span class="limite">Límite conocido</span><h3>El precio: consistencia eventual</h3><p>Durante unos segundos, Donaciones puede no saber que el camión ya salió. Lo aceptamos y lo acotamos: consumidores <b>idempotentes</b> y eventos que “se ponen al día” si llegan desordenados.</p></article>
@@ -773,7 +773,7 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
       <article class="paso" data-hilo="0"><span class="etiqueta">Strategy · problema</span><h3>Mañana van a pedir otro criterio</h3><p>El enunciado define dos algoritmos para elegir a qué entidad va una donación, y pide <b>contemplar algoritmos nuevos</b>. Si el criterio está metido adentro del motor, cada pedido nuevo es una cirugía.</p></article>
       <article class="paso" data-hilo="2"><span class="etiqueta">Alternativas</span><h3>Tres patrones posibles</h3><p class="alts-t">Qué evaluamos</p><ul class="alts" aria-label="Qué evaluamos"><li class="si"><b>Strategy</b><span>algoritmo nuevo = clase nueva; el motor no cambia</span></li><li class="no"><b>switch en el motor</b><span>cada algoritmo toca código que ya andaba</span></li><li class="no"><b>Template Method</b><span>cambiar de algoritmo sería cambiar de motor</span></li></ul></article>
       <article class="paso" data-hilo="4"><span class="etiqueta">Implementación</span><h3>Mismo motor, otra estrategia</h3><p>Alterná los dos algoritmos: <span class="clase">MotorMatchmaking</span> no cambia, sólo la <span class="clase">AlgoritmoMatchmaking</span> que recibe. Las fórmulas y los pesos son los del código (0,4 · 0,4 · 0,2 y k = 0,1). Las necesidades son un ejemplo.</p></article>
-      <article class="paso" data-hilo="3"><span class="decision">Decisión</span><h3>Sumar un algoritmo es sumar una clase</h3><p>Abierto a extensión, cerrado a modificación. El mismo patrón está en los canales de notificación: pasar de envío simulado a SMTP o WhatsApp es <b>configuración</b>, no código. Evidencia: <span class="clase">AlgoritmosMatchmakingTest</span> y <span class="clase">MotorMatchmakingTest</span>.</p></article>
+      <article class="paso" data-hilo="3"><span class="decision">Decisión</span><h3>Sumar un algoritmo es sumar una clase</h3><p>Abierto a extensión, cerrado a modificación. El mismo patrón está en los canales de notificación (<span class="clase">CanalNotificacion</span>): pasar de envío simulado a SMTP o WhatsApp es <b>configuración</b>, no código. Evidencia: <span class="clase">AlgoritmosMatchmakingTest</span> y <span class="clase">MotorMatchmakingTest</span>.</p></article>
     </div>
   </div>
 
@@ -873,6 +873,15 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
     <p class="cartel"><b>4</b> Integrante 4 · Persistencia e integración</p>
     <h2 id="t-pers">La base se elige por la forma de los datos.</h2>
   </div>
+  <div class="wrap lab">
+    <div class="texto">
+      <span class="etq azul" style="width:fit-content">ORM de Ambler · una tabla por jerarquía</span>
+      <h3>Dos subclases, una sola tabla</h3>
+      <p><span class="clase">Necesidad</span> tiene dos subclases, extraordinaria y recurrente. Comparten casi todos los atributos y el matchmaking siempre las consulta juntas, así que van a una sola tabla, <code>necesidades</code>, con un <b>código de tipo</b>. Y el modelo JPA está separado del dominio: las anotaciones de la base no ensucian las reglas.</p><p class="alts-t">Qué evaluamos</p><ul class="alts" aria-label="Qué evaluamos"><li class="si"><b>Una tabla por jerarquía</b><span>sin JOIN: el matchmaking las lee juntas</span></li><li class="no"><b>Una tabla por clase</b><span>un JOIN en cada búsqueda</span></li><li class="no"><b>Una tabla por clase concreta</b><span>las columnas comunes, duplicadas</span></li></ul>
+    </div>
+    <div class="tablero"><ul class="limites" style="margin-top:0"><li><b><code>id</code> (UUID)</b><p>Información de sombra: una clave sustituta, no un dato del negocio.</p></li><li><b><code>tipo</code></b><p>Código de tipo: EXTRAORDINARIA o RECURRENTE.</p></li><li><b><code>cantidad_*</code></b><p>Requerida, comprometida y recibida: comunes a las dos.</p></li><li><b><code>periodicidad</code></b><p>Sólo las recurrentes. Vacía en las extraordinarias: es lo que cedemos.</p></li></ul></div>
+  </div>
+
   <div class="wrap escena invertida" data-escena="datos">
     <div class="escenario">
       <ol class="hilo-mini" aria-hidden="true"></ol>
@@ -917,12 +926,23 @@ update.push(<span class="k">"recorrido"</span>).slice(-Ruta.MAX_RECORRIDO)</pre>
 
   <div class="wrap"><div class="pregunta"><span class="etq azul">Pregunta de la consigna · Entrega 4 · responde el Integrante 4</span><h3>¿NoSQL en Logística es una decisión acertada o innecesaria frente a un modelo relacional?</h3><p><b>Acertada, por la forma de los datos.</b> La ruta es un árbol que se lee y se escribe entero, y el GPS se agrega con una sola operación atómica. Cedemos JOIN e integridad referencial: por eso la ruta desnormaliza lo que necesita.</p></div></div>
 
+  <div class="wrap"><div class="pregunta"><span class="etq azul">Pregunta de la consigna · Entrega 3 · responde el Integrante 4</span><h3>¿GPS dedicado o app móvil para seguir los camiones?</h3><p><b>App.</b> El chofer reporta su posición desde el navegador del celular (<code>watchPosition</code>), sin hardware extra. Cedemos precisión y dependemos de la batería; para una ONG, el costo manda.</p></div></div>
+
+  <div class="wrap lab invertido">
+    <div class="texto">
+      <span class="etq azul" style="width:fit-content">Observer, llevado a sistemas distribuidos</span>
+      <h3>Quien publica no conoce a quien escucha</h3>
+      <p>Logística publica <b>ruta iniciada</b> en una cola y Donaciones la consume cuando puede. Con la misma idea, cada donación registrada le llega a <b>Incentivos</b>, que cuenta las misiones del donante y, cuando gana una insignia, dispara un flujo de <b>n8n</b> que genera la imagen para difundirla.</p>
+    </div>
+    <div class="tablero"><ul class="limites" style="margin-top:0"><li><b>Logística → Donaciones</b><p>ruta iniciada · entrega realizada, por cola</p></li><li><b>Donaciones → Incentivos</b><p>donación registrada, por cola</p></li><li><b>Incentivos → n8n</b><p>insignia obtenida, por webhook: genera la tarjeta para difundir</p></li><li><b>Donaciones e Incentivos → Notificaciones</b><p>los avisos a donantes y entidades</p></li></ul></div>
+  </div>
+
   <!-- Outbox -->
   <div class="wrap lab">
     <div class="texto">
       <span class="etq azul" style="width:fit-content">Mensajería · Transactional Outbox</span>
       <h3>Un mensaje no se pierde porque el broker esté caído</h3>
-      <p>Al confirmar una asignación, Donaciones guarda el cambio <b>y el mensaje en la misma transacción</b>. Un despachador lo publica cada 3 s y, si el broker no está, reintenta: 3 s, 6 s, 12 s… hasta un tope de 30 s, sin límite de intentos.</p>
+      <p>Al confirmar una asignación, Donaciones guarda el cambio <b>y el mensaje en la misma transacción</b>: si hay rollback, el mensaje desaparece con el cambio. Un despachador lo publica cada 3 s y, si el broker no está, reintenta: 3 s, 6 s, 12 s… hasta un tope de 30 s, sin límite de intentos.</p>
       <p class="alts-t">Para no perder eventos</p><ul class="alts" aria-label="Para no perder eventos"><li class="si"><b>Transactional Outbox</b><span>cambio y mensaje en la misma transacción</span></li><li class="no"><b>Publicar después del commit <i>lo tuvimos</i></b><span>broker caído: 500 con el cambio ya guardado</span></li><li class="no"><b>Transacción XA</b><span>ata la base a la disponibilidad del broker</span></li></ul><p class="alts-t">Para no duplicar entregas</p><ul class="alts" aria-label="Para no duplicar entregas"><li class="si"><b>Índice único parcial</b><span>la base arbitra la carrera</span></li><li class="no"><b>Buscar antes de insertar <i>lo tuvimos</i></b><span>dos avisos a la vez crean dos entregas</span></li><li class="no"><b>Candado en memoria</b><span>no sirve con dos instancias</span></li></ul>
       <p><span class="limite">Riesgo residual</span></p>
       <p>En <b>Logística</b> el outbox es una colección aparte de Mongo y se escribe <b>después</b> del cambio. Si el proceso cae entre las dos escrituras, el evento se pierde. Probalo con el modo Logística.</p>
@@ -951,7 +971,6 @@ update.push(<span class="k">"recorrido"</span>).slice(-Ruta.MAX_RECORRIDO)</pre>
     </div>
   </div>
 
-  <div class="wrap"><div class="pregunta"><span class="etq azul">Pregunta de la consigna · Entrega 3 · responde el Integrante 4</span><h3>¿GPS dedicado o app móvil para seguir los camiones?</h3><p><b>App.</b> El chofer reporta su posición desde el navegador del celular (<code>watchPosition</code>), sin hardware extra. Cedemos precisión y dependemos de la batería; para una ONG, el costo manda.</p></div></div>
 
   <div class="wrap"><p class="cuida"><span class="etq">ISO/IEC 25010 · Integrante 4</span> Este bloque cuida la <mark>fiabilidad</mark>: ni un mensaje perdido ni una entrega duplicada.</p></div>
 </section>
@@ -1002,6 +1021,16 @@ update.push(<span class="k">"recorrido"</span>).slice(-Ruta.MAX_RECORRIDO)</pre>
     </div>
   </div>
 
+  <!-- OAuth 2.0 -->
+  <div class="wrap lab invertido">
+    <div class="texto">
+      <span class="etq azul" style="width:fit-content">OAuth 2.0</span>
+      <h3>Dos flujos, según quién pide el token</h3>
+      <p>Entre servicios no hay usuario: cada servicio pide su token con <b>client credentials</b> y lo presenta al llamar a otro. El login con Google, el bonus, usa <b>authorization code</b>: Google es el servidor de autorización, la persona es la dueña del recurso y nuestro front es el cliente. Los JWT se firman con RSA.</p>
+    </div>
+    <div class="tablero"><ul class="limites" style="margin-top:0"><li><b>Client credentials</b><p>Servicio a servicio: <code>clientId</code> y <code>clientSecret</code>, token con rol SERVICIO.</p></li><li><b>Authorization code</b><p>Login con Google: el código lo canjea el front en el servidor, no el navegador.</p></li></ul></div>
+  </div>
+
   <!-- Consentimiento -->
   <div class="wrap lab">
     <div class="texto">
@@ -1041,7 +1070,9 @@ update.push(<span class="k">"recorrido"</span>).slice(-Ruta.MAX_RECORRIDO)</pre>
   </div>
 
   <div class="wrap" style="padding-top:clamp(40px,6vw,80px)">
-    <h3>De requisito a test</h3>
+    <h3>Cómo trabajamos</h3>
+    <ul class="limites" style="margin-top:0"><li><b>TDD</b><p>Primero el test que falla, después el código que lo hace pasar.</p></li><li><b>Errores uniformes</b><p>Todo error sale en el estándar Problem Details (RFC 9457), en castellano y campo por campo.</p></li><li><b>Accesibilidad probada</b><p>WCAG 2.1 AA verificada con tests: contraste, foco y etiquetas.</p></li><li><b>Informe externo</b><p>Unas pruebas exploratorias encontraron 15 problemas. Los corregimos todos, cada uno con su test.</p></li></ul>
+    <h3 style="margin-top:clamp(60px,8vw,100px)">De requisito a test</h3>
     <p class="lead" style="margin-top:12px">La matriz une cada requisito del enunciado con la clase que lo implementa y el test que lo prueba.</p>
     <div style="overflow-x:auto;margin-top:28px">
       <table class="matriz" id="matriz">
