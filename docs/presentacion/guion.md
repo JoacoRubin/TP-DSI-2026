@@ -7,14 +7,14 @@ Seis bloques de entre 3 y 5 minutos, y el de patrones, el más importante de la 
 | Minuto | Integrante | Bloque | Concepto de la materia | Sección del HTML | Compu secundaria |
 | --- | --- | --- | --- | --- | --- |
 | 0:00–4:00 | Integrante 1 | Problema y atributos de calidad | Requerimientos, ISO/IEC 25010 (producto y uso), impulsores de arquitectura | Portada, *1 · Problema y calidad* y *El hilo* | Portada pública con la última entrega |
-| 4:00–9:00 | Integrante 2 | Arquitectura | Enlatado contra a medida, cohesión y acoplamiento, estilos de arquitectura, hexagonal, BFF, SSR vs. SPA | *2 · Arquitectura*, con la pregunta de la entrega 5 | Login |
+| 4:00–9:00 | Integrante 2 | Arquitectura | Enlatados integrados por API y SSO, cohesión y acoplamiento, estilos de arquitectura, hexagonal, BFF, SSR vs. SPA | *2 · Arquitectura*, con la pregunta de la entrega 5 | Login |
 | 9:00–12:30 | Integrante 3A | Dominio | Modelo rico contra anémico y Transaction Script, Value Object, servicio de dominio | *3 · Dominio* | Asignaciones y matchmaking como admin (el bloque 3 del recorrido corre entero durante 3A y 3B) |
 | 12:30–19:00 | Integrante 3B | Patrones de diseño | Strategy, Template Method, Repository y Adapter, enum contra State, fábricas con nombre contra Factory Method y Builder | *3 · Patrones* | (sigue el bloque 3) |
 | 19:00–23:30 | Integrante 4 | Persistencia e integración | ORM de Ambler, DER, NoSQL, mensajería, Observer, outbox, idempotencia | *4 · Persistencia* | Planificación, ruta del chofer y seguimiento del camión |
 | 23:30–27:00 | Integrante 5 | Seguridad y privacidad | OWASP Top 10:2025 y para LLM, el parcial 2025 contra DonaTrack, OAuth 2.0, Ley 25.326 | *5 · Seguridad* | Panel de la donante y el acceso denegado a una donación ajena |
 | 27:00–30:00 | Integrante 6 | Validación y cierre | Pruebas, observabilidad, GraphQL, despliegue, límites reconocidos | *6 · Validación* y *Llegada* | Grafana, la entidad recibe y la portada |
 
-Reemplacen "Integrante N" por los nombres. Los tiempos salen de contar las palabras de `speech-paso-a-paso.md` a unas 140 por minuto, un ritmo tranquilo: 459, 591, 415 (3A), 819 (3B), 558, 417 y 412 palabras, unos 26 minutos de texto. Los otros 4 son para los clics, la demo de la otra pantalla y los pases. Ensayen con cronómetro, y 3A y 3B tienen que ensayar juntos el pase del paso 28 al 29.
+Reemplacen "Integrante N" por los nombres. Los tiempos salen de contar las palabras de `speech-paso-a-paso.md` a unas 140 por minuto, un ritmo tranquilo: 459, 609, 415 (3A), 819 (3B), 558, 417 y 412 palabras, unos 26 minutos de texto. Los otros 4 son para los clics, la demo de la otra pantalla y los pases. Ensayen con cronómetro, y 3A y 3B tienen que ensayar juntos el pase del paso 28 al 29.
 
 ### Las preguntas de discusión de la consigna, con dueño
 
@@ -68,7 +68,7 @@ El integrante 1 presenta los cuatro atributos de calidad y cada bloque cierra co
 
 **Pantalla:** el gráfico de arquitectura del HTML (se elige cada estilo) y la escena del BFF; en la compu secundaria, el login.
 
-> Gracias. Antes del estilo hubo una decisión del segundo parcial: **¿enlatado o a medida?** Un enlatado, un ERP o un CRM, cuesta menos y es más estable; pero en el Gap Analysis nuestras brechas, el matchmaking, el GPS y las misiones, se cubrían recién customizando o con una aplicación externa. Por eso, a medida.
+> Gracias. Del segundo parcial aplica el tema de **enlatados**, en lo que no es el núcleo: el login con Google, los SMS con Twilio, la difusión con n8n y el monitoreo con Grafana son productos existentes, integrados por su API sin tocar su código. Y el login con Google es SSO, para no replicar usuarios con otra contraseña.
 >
 > Después elegimos el estilo de arquitectura comparando alternativas contra esos impulsores, con los dos criterios del primer parcial: **alta cohesión y bajo acoplamiento**.
 >
@@ -84,7 +84,7 @@ El integrante 1 presenta los cuatro atributos de calidad y cada bloque cierra co
 >
 > Esta parte cuida dos atributos: **mantenibilidad**, por la hexagonal, y **seguridad**, por el BFF. Esa es la estructura del edificio. Lo que vive adentro de cada servicio es el dominio, y ahí aparecen los patrones de diseño. Eso lo cuentan [Integrante 3A] y [Integrante 3B].
 
-**Si se traba:** "a medida porque las brechas eran grandes; comparamos cinco estilos, elegimos servicios por área; REST cuando necesito respuesta, cola cuando informo un hecho; SSR con BFF porque el token no llega al navegador".
+**Si se traba:** "lo periférico, enlatados integrados por API; comparamos cinco estilos, elegimos servicios por área; REST cuando necesito respuesta, cola cuando informo un hecho; SSR con BFF porque el token no llega al navegador".
 
 ## Integrantes 3A y 3B — Dominio y patrones de diseño (9:00–19:00)
 
@@ -193,7 +193,7 @@ Si preguntan **qué numeración usan**: la 2025, la del apunte y el laboratorio.
 ## Cómo manejar el HTML en la pantalla principal
 
 1. **Abrirlo en Chrome** con doble clic en `docs/presentacion/donatrack-de-punta-a-punta.html` y ponerlo en pantalla completa con **F11**. No necesita internet: todo está dentro del archivo.
-2. **Avanzar con → y retroceder con ←** (o con el clicker, que manda esas teclas). Cada toque centra el paso siguiente: las tarjetas de cada escena, las preguntas de la consigna, la tabla del parcial y la línea de la ISO. Son unos 63 pasos en total, uno cada 20 segundos más o menos.
+2. **Avanzar con → y retroceder con ←** (o con el clicker, que manda esas teclas). Cada toque centra el paso siguiente: las tarjetas de cada escena, las preguntas de la consigna, la tabla del parcial y la línea de la ISO. Son 67 pasos en total, uno cada 25 segundos más o menos, y el speech está cortado con los mismos números.
 3. **Las escenas son interactivas.** Algunas tienen botones que conviene tocar en vivo: modelo anémico contra rico, el CUIT que valida, los dos algoritmos del matchmaking, los estilos de arquitectura, las cuentas del seguimiento y la casilla de consentimiento. Quien habla los toca, o lo pide.
 4. **El menú de la derecha** muestra en qué bloque están y sirve para saltar a uno si se pierden. El desplazamiento tarda alrededor de un segundo.
 5. **"Abrir la app ↗"** abre `localhost:8080`, así que la app tiene que estar levantada.

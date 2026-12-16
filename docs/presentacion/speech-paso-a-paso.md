@@ -77,7 +77,7 @@ Las comparaciones salen de [`docs/justificaciones.md`](../justificaciones.md), d
 **→ 9 · El enunciado ya fija la forma**
 > "El enunciado ya fija bastante: los servicios, las notificaciones por cola y Logística documental. Lo que decidimos nosotros fue el grano.
 >
-> Pero antes hubo una decisión del segundo parcial: 📚 **¿enlatado o a medida?** *Un CRM o un ERP es más barato y más estable. Pero en el Gap Analysis, nuestras brechas, el matchmaking, el GPS y las misiones, solo se cubrían customizando o con una aplicación externa, que son las últimas opciones del orden de preferencia del apunte.* Por eso, a medida."
+> Y del segundo parcial aplica el tema de **enlatados**, en lo que no es el núcleo. Para el login social, los SMS, la difusión de insignias y el monitoreo usamos productos que ya existen: Google, Twilio, n8n y Grafana. 📚 *Como dice el apunte, a un enlatado no se le toca el código: se lo integra por su API.* Y 📚 *para no replicar usuarios con otra contraseña, el apunte pide SSO*: el login con Google va por OpenID Connect."
 
 **→ 10 · Cinco estilos sobre la mesa**
 > "Pusimos cinco estilos sobre la mesa. El **monolito en capas** tiene una sola base, y el enunciado pide una documental y una relacional. **Serverless** no corre bien en local, que es donde va la demo.
@@ -122,10 +122,10 @@ Las comparaciones salen de [`docs/justificaciones.md`](../justificaciones.md), d
 
 | Alternativa | Por qué no |
 |---|---|
-| Un enlatado (ERP o CRM) parametrizado | 📚 Las brechas eran grandes: matchmaking, segmentación, GPS y misiones. Según el orden de preferencia del apunte, se cubrían recién con customización o una aplicación externa, y eso le saca al enlatado su ventaja de costo y estabilidad. |
+| Un CRM o un ERP parametrizado, en vez de construir DonaTrack | El enunciado pide construirlo. Y si fuera un proyecto real, el 📚 Gap Analysis daría brechas grandes (matchmaking, segmentación, GPS, misiones) que se cubrirían recién customizando o con una aplicación externa, las últimas opciones del orden de preferencia del apunte. |
 | Un PaaS en vez de una VM con Docker Compose | Son 8 procesos JVM que se hablan por una red interna. El broker JMS va por TCP, que los PaaS gratuitos no exponen entre servicios, y esos planes dan 512 MB por servicio. |
 | Un API Gateway implementado | Está diagramado como evolución hacia microservicios (bonus de la entrega 6). Con un solo front, el BFF ya es la única puerta. |
-| Un enlatado y desarrollar solo lo que falta al costado | 📚 Es la última opción del orden de preferencia. Duplica usuarios y datos entre los dos sistemas; el apunte pide SSO para no replicar cuentas, y las reglas del negocio quedarían partidas en dos. |
+| Construir también lo periférico (envío de SMS, monitoreo, generación de imágenes) | No es el negocio de DonaTrack. Twilio, Grafana y n8n ya lo resuelven; 📚 se integran por API sin tocar su código, y un `CanalSimulado` permite trabajar sin ellos. |
 
 ---
 
@@ -384,7 +384,7 @@ Todo está en la carpeta *Diseño*. Antes de la defensa, cada integrante lee las
 | 1 | Pressman: el diseño une requerimientos, negocio y técnica | `RESUMEN 1ER PARCIAL DSI.pdf` |
 | 1 | FURPS, Garvin e ISO 25010 (reemplaza a la 9126), con calidad del producto y de uso | `RESUMEN 1ER PARCIAL DSI.pdf` |
 | 2 | Cohesión y acoplamiento | `RESUMEN 1ER PARCIAL DSI.pdf` |
-| 2 | Enlatado contra a medida, Gap Analysis y orden de preferencia para cubrir brechas | `Apunte 2do parcial Diseño de Sistemas.pdf`, `DISEÑO DE SISTEMAS.pdf` (bloque 5) |
+| 2 | Enlatados: se integran por API sin tocar su código; SSO para no replicar usuarios; Gap Analysis (reserva) | `Apunte 2do parcial Diseño de Sistemas.pdf`, `DISEÑO DE SISTEMAS.pdf` (bloque 5) |
 | 3 | Strategy, Template Method, State, Observer, Builder, Factory Method, Adapter, Decorator, Singleton, Abstract Factory y Composite: definición, cuándo usar cada uno y aporte a la ISO 25010 | `DDS-Procopio2025/1eParcial - Resumen PatronesPrincipales.pdf`, `RESUMEN 1ER PARCIAL DSI.pdf` |
 | 4 | Ambler: las cuatro estrategias de herencia, con ventajas, desventajas y cuándo usar cada una; información de sombra; atributos que no se persisten | `Apunte 2do parcial Diseño de Sistemas.pdf`, `DISEÑO DE SISTEMAS.pdf` (bloque 4) |
 | 4 | DER: historial de estados, tabla catálogo, persona común, reglas que el DER no garantiza | `Apunte 2do parcial Diseño de Sistemas.pdf` |
@@ -394,7 +394,6 @@ Todo está en la carpeta *Diseño*. Antes de la defensa, cada integrante lee las
 | 5 | OWASP Top 10 para LLM (por qué no aplica) | `Diseño de Sistemas - Lectura previa.pdf`, `DISEÑO DE SISTEMAS.pdf` (bloque 2) |
 | 5 | OAuth 2.0: roles, flujos, PKCE, state, RFC 9700, OpenID Connect | `Apunte 2do parcial Diseño de Sistemas.pdf`, `DISEÑO DE SISTEMAS.pdf` (bloque 3) |
 | 6 | A09: logs centralizados y alertas | `Apunte 2do parcial Diseño de Sistemas.pdf` |
-| 6 | UAT y tipos de prueba (dentro de enlatados) | `DISEÑO DE SISTEMAS.pdf` (bloque 5) |
 
 ## De dónde sale cada dato técnico
 
