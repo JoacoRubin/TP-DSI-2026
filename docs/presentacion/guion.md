@@ -2,22 +2,22 @@
 
 ## Reparto de los 20 minutos
 
-Seis bloques de 3 min 20 s cada uno, en 20 diapositivas más dos de anexo para las preguntas. Cada integrante cuenta una parte de DonaTrack, la ata a un tema de la materia y responde la **pregunta de discusión** de la consigna que le toca. La PPT va en la pantalla principal y el recorrido de la app corre en la compu secundaria ([`herramientas/recorrido-demo`](../../herramientas/recorrido-demo/README.md)), sincronizado con el guion. La página `donatrack-de-punta-a-punta.html` sigue el mismo orden, bloque por bloque, para repasar o para las preguntas.
+Seis bloques de 3 min 20 s cada uno. Cada integrante cuenta una parte de DonaTrack, la ata a un tema de la materia y responde la **pregunta de discusión** de la consigna que le toca. En la pantalla principal va la página **[`donatrack-de-punta-a-punta.html`](donatrack-de-punta-a-punta.html)** (en esta misma carpeta): un bloque por integrante, en el mismo orden que este guion. El recorrido de la app corre en la compu secundaria ([`herramientas/recorrido-demo`](../../herramientas/recorrido-demo/README.md)), sincronizado con el guion. La PPT (`DonaTrack-Presentacion-Final.pptx`) queda de respaldo, por si falla la compu.
 
-| Minuto | Integrante | Bloque | Concepto de la materia | Diapositivas | Compu secundaria |
+| Minuto | Integrante | Bloque | Concepto de la materia | Sección del HTML | Compu secundaria |
 | --- | --- | --- | --- | --- | --- |
-| 0:00–3:20 | Integrante 1 | Problema y atributos de calidad | Requerimientos, ISO/IEC 25010 (producto y uso), impulsores de arquitectura | 1–4 | Portada pública con la última entrega |
-| 3:20–6:40 | Integrante 2 | Arquitectura | Estilos de arquitectura, cohesión y acoplamiento, hexagonal, BFF, SSR vs. SPA | 5–7 | Diagrama de componentes (PPT) y login |
-| 6:40–10:00 | Integrante 3 | Dominio y patrones | Modelo rico, Strategy, Template Method, Value Object, Repository | 8–10 | Asignaciones y matchmaking como admin |
-| 10:00–13:20 | Integrante 4 | Persistencia e integración | ORM de Ambler, NoSQL, mensajería, Observer, outbox, idempotencia | 11–13 | Planificación, ruta del chofer y seguimiento del camión |
-| 13:20–16:40 | Integrante 5 | Seguridad y privacidad | OWASP Top 10:2025, el parcial 2025 contra DonaTrack, OAuth 2.0, Ley 25.326 | 14–16 | Panel de la donante y el acceso denegado a una donación ajena |
-| 16:40–20:00 | Integrante 6 | Validación y cierre | Pruebas, observabilidad, GraphQL, despliegue, límites reconocidos | 17–20 | Grafana, la entidad recibe y la portada |
+| 0:00–3:20 | Integrante 1 | Problema y atributos de calidad | Requerimientos, ISO/IEC 25010 (producto y uso), impulsores de arquitectura | Portada, *1 · Problema y calidad* y *El hilo* | Portada pública con la última entrega |
+| 3:20–6:40 | Integrante 2 | Arquitectura | Estilos de arquitectura, cohesión y acoplamiento, hexagonal, BFF, SSR vs. SPA | *2 · Arquitectura*, con la pregunta de la entrega 5 | Login |
+| 6:40–10:00 | Integrante 3 | Dominio y patrones | Modelo rico, Strategy, Template Method, Value Object, Repository | *3 · Dominio* y *3 · Patrones* | Asignaciones y matchmaking como admin |
+| 10:00–13:20 | Integrante 4 | Persistencia e integración | ORM de Ambler, NoSQL, mensajería, Observer, outbox, idempotencia | *4 · Persistencia* | Planificación, ruta del chofer y seguimiento del camión |
+| 13:20–16:40 | Integrante 5 | Seguridad y privacidad | OWASP Top 10:2025, el parcial 2025 contra DonaTrack, OAuth 2.0, Ley 25.326 | *5 · Seguridad* | Panel de la donante y el acceso denegado a una donación ajena |
+| 16:40–20:00 | Integrante 6 | Validación y cierre | Pruebas, observabilidad, GraphQL, despliegue, límites reconocidos | *6 · Validación* y *Llegada* | Grafana, la entidad recibe y la portada |
 
-Reemplacen "Integrante N" por los nombres. Cada speech tiene entre 380 y 460 palabras: a ritmo tranquilo son 3 minutos, y quedan 20 segundos para pasar de diapositiva y dar el pie al siguiente. El del bloque 6 es el más largo.
+Reemplacen "Integrante N" por los nombres. Cada speech tiene entre 380 y 460 palabras: a ritmo tranquilo son 3 minutos, y quedan 20 segundos para avanzar en el HTML y dar el pie al siguiente. El del bloque 6 es el más largo.
 
 ### Las preguntas de discusión de la consigna, con dueño
 
-Cada entrega de la consigna termina con una pregunta de discusión. El profe las conoce y las va a hacer, así que cada una tiene un integrante que la responde **dentro de su speech**. Están también en la diapositiva 21 del anexo.
+Cada entrega de la consigna termina con una pregunta de discusión. El profe las conoce y las va a hacer, así que cada una tiene un integrante que la responde **dentro de su speech**. En el HTML, cada una está en un recuadro amarillo dentro de su bloque.
 
 | Entrega | Pregunta | Responde | Nuestra postura en una línea |
 | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ Cada entrega de la consigna termina con una pregunta de discusión. El profe las
 
 ### La ISO como hilo conductor
 
-El integrante 1 presenta los cuatro atributos de calidad y cada bloque cierra con una frase que nombra el que cuida. Así la norma no queda en una diapositiva suelta del principio.
+El integrante 1 presenta los cuatro atributos de calidad y cada bloque cierra con una frase que nombra el que cuida. En el HTML es la línea "ISO/IEC 25010 · Integrante N" al final de cada bloque. Así la norma no queda suelta al principio.
 
 | Bloque | Cierra con |
 | --- | --- |
@@ -64,7 +64,7 @@ El integrante 1 presenta los cuatro atributos de calidad y cada bloque cierra co
 
 ## Integrante 2 — Arquitectura: por qué servicios y no microservicios (3:20–6:40)
 
-**Pantalla:** diapositiva con el diagrama de componentes; después, el login en la compu secundaria.
+**Pantalla:** el gráfico de arquitectura del HTML (se elige cada estilo) y la escena del BFF; en la compu secundaria, el login.
 
 > Gracias. Elegir el estilo de arquitectura fue lo primero que hicimos, y lo hicimos comparando alternativas contra esos impulsores, como vimos en clase.
 >
@@ -102,7 +102,7 @@ El integrante 1 presenta los cuatro atributos de calidad y cada bloque cierra co
 >
 > La pregunta de la entrega 2 fue si asignar en tiempo real o en batch. Hicimos las dos: los algoritmos corren todas las noches a las tres, en horario de baja carga, y la administración puede ejecutarlos a demanda. La confirmación siempre la da una persona.
 >
-> Todo esto cuida la **mantenibilidad**. En la tabla que sigue, cada patrón le ganó a una alternativa, y las dos últimas filas no son teoría: estuvieron en nuestro código y las pruebas las hicieron caer. Cómo las reemplazamos lo cuenta [Integrante 4].
+> Todo esto cuida la **mantenibilidad**. Cada patrón le ganó a una alternativa: es el "Qué evaluamos" de cada uno. Y hay dos descartes que no son teoría, publicar después del commit y buscar antes de insertar: estuvieron en nuestro código y las pruebas los hicieron caer. Cómo las reemplazamos lo cuenta [Integrante 4].
 
 **Si se traba:** nombrar el patrón y su problema en una frase: Strategy = algoritmos y canales nuevos; Template Method = necesidades; Value Object = un CUIT inválido no existe; Repository = el dominio no sabe de la base. Y las dos preguntas: "rico, porque las reglas se cruzan; batch de noche y a demanda".
 
@@ -138,7 +138,7 @@ Si preguntan **por qué no State ni Factory Method**: el HTML de la presentació
 >
 > **A01, control de acceso roto**, que es el número uno. Lo que acaba de ver: esta donante cambió el id en la URL para ver una donación de otra persona y el sistema la rechazó. Autorizamos en dos niveles: por rol en cada servicio y por **dueño del recurso** en los casos de uso. Siempre en el backend, nunca confiando en el front.
 >
-> Después hicimos una prueba que nos gustó: tomamos el ejercicio de OWASP del segundo parcial 2025, la plataforma de becas, y pasamos sus cinco fallas contra DonaTrack. Es la diapositiva que sigue. Contraseñas con SHA-1 sin salt: nosotros usamos **BCrypt**. Mensajes distintos si el mail no existe o si la clave está mal: nosotros damos **un solo mensaje genérico**, para que nadie descubra qué mails están registrados; eso es A07. El id en la URL sin validar al dueño: es el A01 que acaba de ver. SQL concatenado: usamos **consultas parametrizadas** y escapamos los comodines. Y comentarios sin escapar: Thymeleaf escapa todo por defecto, y además hay una **política de seguridad de contenido** con un nonce por pedido, así un script inyectado no corre.
+> Después hicimos una prueba que nos gustó: tomamos el ejercicio de OWASP del segundo parcial 2025, la plataforma de becas, y pasamos sus cinco fallas contra DonaTrack. Es la tabla que ve en pantalla. Contraseñas con SHA-1 sin salt: nosotros usamos **BCrypt**. Mensajes distintos si el mail no existe o si la clave está mal: nosotros damos **un solo mensaje genérico**, para que nadie descubra qué mails están registrados; eso es A07. El id en la URL sin validar al dueño: es el A01 que acaba de ver. SQL concatenado: usamos **consultas parametrizadas** y escapamos los comodines. Y comentarios sin escapar: Thymeleaf escapa todo por defecto, y además hay una **política de seguridad de contenido** con un nonce por pedido, así un script inyectado no corre.
 >
 > Sumamos lo que el parcial no pedía: CSRF en todos los formularios, fotos validadas por sus primeros bytes, errores sin stack trace, que es A10, la categoría nueva de 2025, y **rate limiting** en el login, que corta la fuerza bruta antes de mirar la clave.
 >
@@ -152,7 +152,7 @@ Si preguntan **por qué no State ni Factory Method**: el HTML de la presentació
 
 **Si se traba:** "A01 por dueño del recurso; el parcial 2025: BCrypt, mensaje genérico, dueño, consultas parametrizadas y escape con CSP; el débil es A03", y pasar a OAuth.
 
-Si preguntan **qué numeración usan**: la 2025, la del apunte y el laboratorio. El resumen de la cátedra usa la 2021, donde A02 es criptografía, A03 inyección y A10 SSRF. La diapositiva 15 muestra las dos.
+Si preguntan **qué numeración usan**: la 2025, la del apunte y el laboratorio. El resumen de la cátedra usa la 2021, donde A02 es criptografía, A03 inyección y A10 SSRF. La tabla del parcial en el HTML muestra las dos.
 
 ## Integrante 6 — Validación y cierre (16:40–20:00)
 
@@ -175,6 +175,16 @@ Si preguntan **qué numeración usan**: la 2025, la del apunte y el laboratorio.
 > Muchas gracias, profe.
 
 **Si se traba:** "682 tests, observabilidad con alertas y un vigilante que reinicia, GraphQL por los filtros del admin, despliegue listo en Docker y los límites documentados", y pasar directo al resumen final.
+
+## Cómo manejar el HTML en la pantalla principal
+
+1. **Abrirlo en Chrome** con doble clic en `docs/presentacion/donatrack-de-punta-a-punta.html` y ponerlo en pantalla completa con **F11**. No necesita internet: todo está dentro del archivo.
+2. **Avanzar con → y retroceder con ←** (o con el clicker, que manda esas teclas). Cada toque centra el paso siguiente: las tarjetas de cada escena, las preguntas de la consigna, la tabla del parcial y la línea de la ISO. Son unos 63 pasos en total, uno cada 20 segundos más o menos.
+3. **Las escenas son interactivas.** Algunas tienen botones que conviene tocar en vivo: modelo anémico contra rico, el CUIT que valida, los dos algoritmos del matchmaking, los estilos de arquitectura, las cuentas del seguimiento y la casilla de consentimiento. Quien habla los toca, o lo pide.
+4. **El menú de la derecha** muestra en qué bloque están y sirve para saltar a uno si se pierden. El desplazamiento tarda alrededor de un segundo.
+5. **"Abrir la app ↗"** abre `localhost:8080`, así que la app tiene que estar levantada.
+6. **Probarlo antes en el proyector del aula.** Se probó en 1366×768 y 1024×768 sin desbordes. Si se lee chico, Ctrl + rueda del mouse agranda.
+7. **Respaldo:** la PPT dice lo mismo, en el mismo orden, por si falla la compu.
 
 ## Recorrido en la compu secundaria
 
@@ -203,7 +213,7 @@ La regla: **en vivo lo que demuestra que el sistema funciona de verdad, en video
 | Camión moviéndose en el mapa | **En vivo**, con el clip 1 de respaldo | Depende del simulador de GPS y de los tiempos de refresco |
 | Aviso de notificación nueva | **Clip 2** (en vivo solo si sobra tiempo) | Necesita dos sesiones abiertas y tarda hasta 15 s: en 3 minutos de speech no hay margen |
 | Importación masiva de donantes | **Clip 3** | El archivo de 20.000 filas tarda un minuto. En vivo, solo el de 16 filas si preguntan |
-| Matchmaking con los dos algoritmos | **Captura** en la diapositiva 9 (ya está) | Se explica señalando columnas, no mirando cómo carga |
+| Matchmaking con los dos algoritmos | **En el HTML**, escena de Strategy: se alternan los dos algoritmos con un botón | Se explica señalando el ranking, no mirando cómo carga |
 | Tablero de Grafana | **Captura** si no levantan la observabilidad | Consume mucha memoria en la notebook de la demo |
 | Los siete estados de una donación | **Captura** de *Admin → Donaciones*, para las preguntas | Con datos recién generados se ven todos juntos sin tocar nada |
 
@@ -243,4 +253,4 @@ Si en las preguntas piden verlo en vivo, usar `docs/datos/donantes-demo.csv`: so
 4. **Siempre una alternativa descartada.** "Elegimos X porque Y; descartamos Z porque W" demuestra que se diseñó, no que se copió.
 5. **El pie al siguiente es parte del speech.** Cada bloque termina nombrando el atributo de calidad, al compañero y su tema: así no hay silencios.
 6. **Ensayen con cronómetro.** Si un bloque pasa de 3:30, recorten primero los ejemplos, nunca el concepto ni la pregunta de discusión. El bloque 6 es el más cargado: si hace falta, saquen el informe externo. En el 3 se puede saltear el párrafo de Repository y en el 5 el de "lo que el parcial no pedía".
-7. **Por si hay preguntas:** tengan a mano las seis preguntas de discusión (diapositiva 21), por qué no microservicios, por qué Mongo solo en Logística, qué pasa si se cae el broker (outbox), cómo se evita que una donante vea datos de otra y por qué no hablamos de State ni de Factory Method.
+7. **Por si hay preguntas:** tengan a mano las seis preguntas de discusión (tabla del principio de este guion), por qué no microservicios, por qué Mongo solo en Logística, qué pasa si se cae el broker (outbox), cómo se evita que una donante vea datos de otra y por qué no hablamos de State ni de Factory Method.
