@@ -74,7 +74,7 @@ code, .clase { font: .86em var(--f-m); color: var(--azul); background: var(--azu
 .paradas a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 26px; text-decoration: none; color: var(--suave); font: 600 12px/1 var(--f-b); letter-spacing: .04em; }
 .paradas a span { opacity: 0; transform: translateX(6px); transition: opacity .2s, transform .2s; background: rgb(255 255 255 / .92); padding: 4px 8px; border-radius: 4px; box-shadow: 0 4px 14px rgb(28 36 48 / .12); }
 .paradas a::after { content: ""; width: 12px; height: 12px; border-radius: 3px; border: 2px solid var(--azul); background: var(--fondo); transform: rotate(45deg); transition: background .2s; }
-.paradas a:hover span, .paradas a:focus-visible span, .paradas a.act span { opacity: 1; transform: none; }
+.paradas a:hover span, .paradas a:focus-visible span { opacity: 1; transform: none; }
 .paradas a.act::after { background: var(--amarillo); border-color: var(--grafito); }
 .paradas a.hecha::after { background: var(--azul); }
 
@@ -141,16 +141,10 @@ code, .clase { font: .86em var(--f-m); color: var(--azul); background: var(--azu
 .paso li { margin-bottom: 6px; }
 [data-en] { opacity: 0; transition: opacity .55s, transform .55s; pointer-events: none; }
 [data-en].on { opacity: 1; pointer-events: auto; }
-.capa { position: absolute; inset: clamp(14px, 2vw, 26px); }
+.capa { position: absolute; inset: clamp(14px, 2vw, 26px); display: flex; flex-direction: column; justify-content: center; }
 .capa[data-en] { visibility: hidden; transition: opacity .45s, visibility .45s; }
 .capa[data-en].on { visibility: visible; }
 .lienzo.con-capas { min-height: min(560px, calc(100vh - 230px)); }
-
-/* hilo conductor en miniatura, arriba de cada gráfico */
-.hilo-mini { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 0; margin: 0; list-style: none; }
-.hilo-mini li { font: 700 11px/1.1 var(--f-t); letter-spacing: .08em; text-transform: uppercase; color: var(--suave); padding: 8px 6px 7px; border-top: 4px solid var(--borde); transition: border-color .3s, color .3s; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hilo-mini li.hecho { border-color: var(--azul-m); }
-.hilo-mini li.act { border-color: var(--amarillo); color: var(--grafito); }
 
 /* ---------- pausas a todo ancho ---------- */
 .pausa { position: relative; margin-top: clamp(90px, 12vw, 160px); padding: clamp(80px, 12vw, 160px) 0; background: var(--azul); color: #fff; overflow: hidden; }
@@ -160,23 +154,6 @@ code, .clase { font: .86em var(--f-m); color: var(--azul); background: var(--azu
 .pausa blockquote mark { background: none; color: inherit; box-shadow: inset 0 -.16em 0 var(--amarillo); }
 .pausa p { margin-top: 28px; color: var(--azul-s); max-width: 58ch; font-size: 19px; }
 .pausa .franja { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: repeating-linear-gradient(-45deg, var(--amarillo) 0 18px, var(--grafito) 18px 36px); }
-
-/* ---------- hilo conductor (cartel de ruta grande) ---------- */
-.letrero { margin-top: 34px; background: var(--azul); border-radius: 14px; padding: clamp(18px, 3vw, 34px); box-shadow: inset 0 0 0 4px var(--azul), inset 0 0 0 7px #fff, 0 30px 70px rgb(11 74 139 / .25); color: #fff; }
-.letrero ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; }
-.letrero li { position: relative; }
-.letrero button { width: 100%; min-height: 128px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; text-align: left; background: none; border: 0; color: #fff; padding: 14px 16px; border-radius: 8px; cursor: pointer; font: inherit; }
-.letrero button::before { content: attr(data-n); font: 700 15px/1 var(--f-t); color: var(--azul-n); background: #fff; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; }
-.letrero li:not(:last-child)::after { content: "→"; position: absolute; right: -8px; top: 18px; font: 700 22px/1 var(--f-t); color: var(--azul-m); }
-.letrero button b { color: #fff; font: 700 clamp(20px, 1.9vw, 26px)/1.05 var(--f-t); font-stretch: 75%; }
-.letrero button[aria-pressed="true"] { background: rgb(255 255 255 / .12); }
-.letrero button[aria-pressed="true"]::before { background: var(--amarillo); color: var(--grafito); }
-.letrero button:hover { background: rgb(255 255 255 / .08); }
-.letrero button:focus-visible { outline-color: var(--amarillo); }
-.letrero .ejemplo { margin-top: 18px; padding: 18px 20px; border-top: 1px solid rgb(255 255 255 / .25); display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; align-items: baseline; }
-.letrero .ejemplo span { font: 700 12px/1 var(--f-t); letter-spacing: .16em; text-transform: uppercase; color: var(--amarillo); }
-.letrero .ejemplo p { color: #fff; font-size: 19px; }
-.letrero .ejemplo code { background: rgb(255 255 255 / .14); color: #fff; }
 
 /* ---------- laboratorios (interacción a todo el ancho) ---------- */
 .lab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 4vw, 72px); align-items: center; padding-block: clamp(60px, 8vw, 110px); }
@@ -196,7 +173,9 @@ code, .clase { font: .86em var(--f-m); color: var(--azul); background: var(--azu
 .btn.alerta[aria-pressed="true"] { background: var(--mal); color: #fff; }
 .mandos[role="group"] .btn { border-color: transparent; }
 .mandos[role="group"] .btn[aria-pressed="true"] { border-color: var(--azul); }
-.salida { margin-top: 14px; padding: 12px 14px; border-radius: 8px; font-size: 15px; min-height: 48px; display: flex; gap: 10px; align-items: flex-start; }
+.salida { margin-top: 14px; padding: 12px 14px; border-radius: 8px; font-size: 15px; min-height: 48px; display: block; }
+.salida > span[aria-hidden="true"] { float: left; margin-right: 10px; }
+.salida > span:not([aria-hidden]) { display: block; overflow: hidden; }
 .salida.ok { background: var(--ok-s); color: #14532d; }
 .salida.mal { background: var(--mal-s); color: #7f1d1d; }
 .salida.neutro { background: var(--fondo); color: var(--suave); }
@@ -227,6 +206,8 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
 .items { display: grid; gap: 6px; }
 .item { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; background: #fff; border: 1px solid var(--borde); border-left: 5px solid var(--c, var(--azul)); border-radius: 6px; padding: 7px 10px; font-size: 14px; will-change: transform; }
 .item b { font-family: var(--f-t); font-size: 16px; }
+.grupo .item { grid-template-columns: 1fr; }
+.grupo .item small { display: none; }
 .item small { grid-column: 1 / -1; color: var(--suave); font-size: 12.5px; }
 .grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .grupo { border: 2px solid var(--azul); border-radius: 8px; padding: 8px; display: grid; gap: 6px; align-content: start; background: rgb(220 232 246 / .4); }
@@ -236,7 +217,7 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
 
 /* strategy */
 .ranking { display: grid; gap: 10px; }
-.fila-r { display: grid; grid-template-columns: 30px minmax(0, 1fr) 64px; gap: 4px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 8px; background: #fff; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.fila-r { display: grid; grid-template-columns: 30px minmax(0, 1fr) 64px; gap: 4px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
 .fila-r .pos { font: 700 26px/1 var(--f-t); color: var(--suave); }
 .fila-r:first-child .pos { color: var(--grafito); }
 .fila-r:first-child { border-color: var(--grafito); box-shadow: inset 5px 0 0 var(--amarillo); }
@@ -396,18 +377,12 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
 .cierre .wrap { position: relative; }
 .cierre h2 { color: #fff; font-size: clamp(50px, 8vw, 120px); max-width: 13ch; }
 .cierre h2 mark { background: none; color: var(--amarillo); }
-.cierre ol { list-style: none; margin: 46px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-.cierre li { font: 700 15px/1 var(--f-t); letter-spacing: .1em; text-transform: uppercase; padding: 11px 14px; border-radius: 6px; border: 2px solid rgb(255 255 255 / .35); color: var(--azul-s); opacity: .35; transform: translateY(6px); transition: opacity .5s, transform .5s, background .5s, color .5s; }
-.cierre li.on { opacity: 1; transform: none; }
-.cierre li:last-child.on { background: var(--amarillo); color: var(--grafito); border-color: var(--grafito); }
 .cierre .pie { margin-top: 48px; color: var(--azul-s); font-size: 15px; }
 .cierre .pie a { color: #fff; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) { .paradas { display: none; } }
 @media (max-width: 960px) {
-  .letrero ol { grid-template-columns: repeat(3, 1fr); }
-  .letrero li:nth-child(3)::after { display: none; }
   .circuito { grid-template-columns: 1fr; }
   .tubo { height: 46px; } .tubo::before { left: 50%; right: auto; top: 4px; bottom: 4px; border-top: 0; border-left: 3px dashed var(--borde-f); }
   @keyframes viajar { 0% { opacity: 1; transform: translateY(-16px); } 100% { opacity: 1; transform: translateY(16px); } }
@@ -429,13 +404,8 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
   .pasos { padding-block: 4vh 30vh; }
   .opciones { grid-template-columns: 1fr; }
   .limites li { grid-template-columns: 1fr; gap: 6px; }
-  .hilo-mini li { font-size: 9.5px; letter-spacing: .02em; padding-inline: 2px; }
 }
 @media (max-width: 560px) {
-  .letrero ol { grid-template-columns: repeat(2, 1fr); }
-  .letrero li::after { display: none; }
-  .letrero button { min-height: 96px; }
-  .letrero .ejemplo { grid-template-columns: 1fr; }
   .waffle { grid-template-columns: repeat(23, 1fr); gap: 2px; }
   .cuenta div { font-size: 14px; }
   .barra .app { padding: 6px 10px; font-size: 13px; }
@@ -465,7 +435,6 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
 <nav aria-label="Tramos de la presentación">
   <ol class="paradas">
     <li><a href="#apertura"><span>1 · Problema y calidad</span></a></li>
-    <li><a href="#hilo"><span>El hilo</span></a></li>
     <li><a href="#arquitectura"><span>2 · Arquitectura</span></a></li>
     <li><a href="#modelado"><span>3 · Dominio</span></a></li>
     <li><a href="#patrones"><span>3 · Patrones</span></a></li>
@@ -494,7 +463,7 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
       </ol>
     </div>
     <div class="mapa-heroe">
-      <svg id="svg-heroe" viewBox="0 0 600 560" role="group" aria-label="Recorrido de una donación en seis paradas. Elegí una parada para ver qué pasa ahí."></svg>
+      <svg id="svg-heroe" viewBox="0 0 600 560" role="group" aria-label="Recorrido de una donación en seis paradas."></svg>
       <div class="info" aria-live="polite"><b id="h-titulo">Donante</b><span id="h-sub">Parada 1 de 6</span><p id="h-texto">Una persona o una empresa trae lo que quiere donar a una de las dos sedes.</p></div>
     </div>
   </div>
@@ -509,7 +478,6 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
   </div>
   <div class="wrap escena" data-escena="apertura">
     <div class="escenario">
-      <ol class="hilo-mini" aria-hidden="true"></ol>
       <div class="lienzo">
         <svg viewBox="0 0 640 430" role="img" aria-label="Donantes a la izquierda, las dos sedes en el centro y las entidades a la derecha.">
           <defs><marker id="pf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b4a8b"/></marker>
@@ -578,26 +546,6 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
   <div class="franja" aria-hidden="true"></div>
 </section>
 
-<!-- ======================================================================= HILO -->
-<section class="tramo" id="hilo" aria-labelledby="t-hilo">
-  <div class="wrap">
-    <p class="cartel"><b>↱</b> Cómo leer cada tramo</p>
-    <h2 id="t-hilo">Seis paradas por decisión</h2>
-    <p class="lead">Cada tema de esta presentación recorre la misma ruta. Arriba de cada gráfico vas a ver en qué parada estamos. Tocá una parada para ver un ejemplo.</p>
-    <div class="letrero">
-      <ol>
-        <li><button type="button" data-n="1" data-hilo-btn="0" aria-pressed="true"><b>Problema del dominio</b></button></li>
-        <li><button type="button" data-n="2" data-hilo-btn="1" aria-pressed="false"><b>Concepto de DSI</b></button></li>
-        <li><button type="button" data-n="3" data-hilo-btn="2" aria-pressed="false"><b>Alternativas</b></button></li>
-        <li><button type="button" data-n="4" data-hilo-btn="3" aria-pressed="false"><b>Decisión</b></button></li>
-        <li><button type="button" data-n="5" data-hilo-btn="4" aria-pressed="false"><b>Implementación</b></button></li>
-        <li><button type="button" data-n="6" data-hilo-btn="5" aria-pressed="false"><b>Evidencia o límite</b></button></li>
-      </ol>
-      <div class="ejemplo" aria-live="polite"><span>Ejemplo · asignación</span><p id="hilo-ej">El enunciado pide poder sumar algoritmos de asignación nuevos sin reescribir el sistema.</p></div>
-    </div>
-  </div>
-</section>
-
 <!-- ======================================================================= PAUSA -->
 <section class="pausa" aria-label="Pausa">
   <div class="wrap">
@@ -615,7 +563,6 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
   </div>
   <div class="wrap escena" data-escena="arquitectura">
     <div class="escenario">
-      <ol class="hilo-mini" aria-hidden="true"></ol>
       <div class="lienzo con-capas">
         <div class="capa" data-en="0 1">
           <div class="opciones" role="group" aria-label="Estilos de arquitectura">
@@ -632,7 +579,7 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
     </div>
     <div class="pasos">
       <article class="paso" data-hilo="0"><span class="etiqueta">Problema · impulsores</span><h3>El enunciado ya fija la forma</h3><ul><li>Servicios definidos: Donaciones, Logística, Incentivos, Notificaciones, Autenticación y el front.</li><li>Notificaciones <b>por cola</b>, para aguantar picos y caídas.</li><li>Persistencia <b>políglota</b>: Logística documental.</li><li>Un equipo chico que corre todo en una notebook.</li><li><b>Lo periférico, con productos existentes</b> integrados por su API: Google, Twilio, n8n y Grafana.</li></ul></article>
-      <article class="paso" data-hilo="2"><span class="etiqueta">Alternativas</span><h3>Cinco estilos sobre la mesa</h3><p>Descartamos de entrada el <b>monolito en capas</b> (una sola base contradice la persistencia políglota) y <b>serverless</b> (no corre bien en local ni encaja con lotes de 20.000 filas). Los otros tres están en el gráfico: elegí cada uno. El <b>monolito modular</b> es el mejor punto de partida para un proyecto real, pero no tiene cola entre servicios ni bases separadas. Los <b>microservicios finos</b> son decenas de procesos y transacciones distribuidas para un equipo de seis.</p></article>
+      <article class="paso" data-hilo="2"><span class="etiqueta">Alternativas</span><h3>Cinco estilos sobre la mesa</h3><ul><li><b>Monolito en capas</b>: no, porque tiene una sola base y el enunciado pide persistencia políglota.</li><li><b>Serverless</b>: no, porque es difícil de correr en local y no encaja con lotes de 20.000 filas.</li><li><b>Monolito modular</b>: no, porque es un solo proceso, sin cola entre servicios ni bases separadas.</li><li><b>Microservicios finos</b>: no, porque son decenas de procesos y transacciones distribuidas para un equipo de seis.</li><li><b>Servicios por área</b>: sí, porque cumple lo que fija el enunciado con la menor cantidad de piezas.</li></ul></article>
       <article class="paso" data-hilo="3"><span class="decision">Decisión</span><h3>Arquitectura basada en servicios</h3><p>Un servicio por contexto acotado, cada uno con su base, y por dentro <b>hexagonal</b>: el dominio en el centro, Spring, H2, Mongo y Artemis como adaptadores. Eso da <b>alta cohesión</b>, porque cada paquete grita el negocio, y <b>bajo acoplamiento</b>: cambiar H2 por PostgreSQL es tocar un adaptador. Microservicios queda como evolución (registry + gateway, bonus de la Entrega 6).</p></article>
       <article class="paso" data-hilo="4"><span class="etiqueta">Implementación · comandos</span><h3>Si hace falta respuesta ya: REST</h3><p>El front pide, Donaciones da de alta la cuenta en Autenticación y le pide la entrega a Logística. Son <b>comandos</b>: alguien espera el resultado.</p></article>
       <article class="paso" data-hilo="4"><span class="etiqueta">Implementación · hechos</span><h3>Si algo ya ocurrió: un evento</h3><p>Logística <b>avisa</b> que la ruta salió y Donaciones <b>reacciona</b> cuando puede. </p><p class="alts-t">Qué evaluamos</p><ul class="alts" aria-label="Qué evaluamos"><li class="si"><b>REST para comandos, eventos para hechos</b><span>sin ciclos sincrónicos</span></li><li class="no"><b>Todo REST</b><span>Logística y Donaciones en ciclo: si uno cae, el otro se traba</span></li><li class="no"><b>Todo por eventos</b><span>un comando necesita respuesta en el momento</span></li></ul></article>
@@ -644,11 +591,10 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
   <div class="wrap cabecera" style="padding-top:clamp(60px,8vw,110px)">
     <p class="cartel"><b>2</b> Pregunta de la entrega 5 · ¿SSR o SPA?</p>
     <h2>El token nunca llega al navegador.</h2>
-    <p class="lead">Elegimos <b>SSR con un Backend for Frontend</b>. Cedemos interactividad y la compensamos con mejora progresiva: el mapa y los avisos se suman encima de páginas que funcionan sin JavaScript. Responde el <b>Integrante 2</b>.</p>
+    <p class="lead">Elegimos <b>SSR con un Backend for Frontend</b>. Cedemos interactividad y la compensamos con mejora progresiva: el mapa y los avisos se suman encima de páginas que funcionan sin JavaScript.</p>
   </div>
   <div class="wrap escena" data-escena="front">
     <div class="escenario">
-      <ol class="hilo-mini" aria-hidden="true"></ol>
       <div class="lienzo">
         <svg viewBox="0 0 640 380" role="img" aria-label="Comparación entre una SPA que guarda el token en el navegador y el BFF que lo guarda en el servidor">
           <rect x="20" y="140" width="150" height="100" rx="10" fill="#fff" stroke="#1c2430" stroke-width="2"/>
@@ -674,9 +620,9 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
             <rect x="420" y="258" width="170" height="44" rx="6" fill="#fff" stroke="#1c2430" stroke-width="2"/><text x="505" y="286" text-anchor="middle" font-size="16" fill="#1c2430">Incentivos</text>
           </g>
           <g data-en="3">
-            <rect x="200" y="290" width="200" height="66" rx="8" fill="#fff3c4" stroke="#1c2430" stroke-width="2"/>
-            <text x="300" y="318" text-anchor="middle" font-size="16" fill="#1c2430">sin JavaScript también anda</text>
-            <text x="300" y="340" text-anchor="middle" font-size="13" fill="#4b5563">el mapa y los avisos se suman encima</text>
+            <rect x="148" y="290" width="238" height="66" rx="8" fill="#fff3c4" stroke="#1c2430" stroke-width="2"/>
+            <text x="267" y="318" text-anchor="middle" font-size="15" fill="#1c2430">Sin JavaScript también anda</text>
+            <text x="267" y="340" text-anchor="middle" font-size="12" fill="#4b5563">el mapa y los avisos van encima</text>
           </g>
         </svg>
       </div>
@@ -701,7 +647,6 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
   </div>
   <div class="wrap escena" data-escena="modelado">
     <div class="escenario">
-      <ol class="hilo-mini" aria-hidden="true"></ol>
       <div class="lienzo con-capas">
         <div class="capa" data-en="0 1 2">
           <div class="mandos" role="group" aria-label="Tipo de modelo">
@@ -734,16 +679,16 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
       </div>
     </div>
     <div class="pasos">
-      <article class="paso" data-hilo="0"><span class="etiqueta">Problema</span><h3>¿Quién impide que una donación “se entregue” sin viajar?</h3><p>Una donación pasa por siete estados. Si cualquier parte del código puede cambiarlos, alguien la va a dejar <b>Entregada</b> sin pasar por <b>En traslado</b>. Probalo en el gráfico.</p></article>
+      <article class="paso" data-hilo="0"><span class="etiqueta">Problema</span><h3>¿Quién impide que una donación “se entregue” sin viajar?</h3><p>Una donación pasa por siete estados. Si cualquier parte del código puede cambiarlos, alguien la va a dejar <b>Entregada</b> sin pasar por <b>En traslado</b>.</p></article>
       <article class="paso" data-hilo="2"><span class="etiqueta">Alternativas</span><h3>Tres formas de ubicar las reglas</h3><p class="alts-t">Qué evaluamos</p><ul class="alts" aria-label="Qué evaluamos"><li class="si"><b>Modelo rico</b><span>las reglas se cruzan: cada una vive en un solo objeto</span></li><li class="no"><b>Modelo anémico</b><span>reglas repartidas en services; cualquiera hace setEstado</span></li><li class="no"><b>Transaction Script</b><span>un procedimiento por caso de uso: la misma regla, duplicada</span></li></ul></article>
       <article class="paso" data-hilo="3"><span class="decision">Decisión</span><h3>Rico, porque las reglas se cruzan</h3><p>Segmentación, estados, necesidades parciales y misiones encadenadas: son muchas reglas y se tocan entre sí. El costo es mapear dominio ↔ JPA, y es mecánico. Para un ABM simple, el anémico alcanza.</p></article>
-      <article class="paso" data-hilo="4"><span class="etiqueta">Implementación · invariantes</span><h3>Un CUIT inválido no puede existir</h3><p><span class="clase">Documento</span> es un <b>Value Object</b>: valida en su construcción y no cambia. Al ingresar, exige que el dígito verificador cierre (módulo 11). Cambiá un número y mirá la cuenta.</p><p class="alts-t">Qué evaluamos</p><ul class="alts" aria-label="Qué evaluamos"><li class="si"><b>Value Object Documento</b><span>un CUIT inválido no puede existir</span></li><li class="no"><b>String + validar en el controller</b><span>otra entrada, como el CSV, se lo saltea</span></li><li class="no"><b>Anotaciones de Bean Validation</b><span>validan en el borde, no en el dominio</span></li></ul></article>
+      <article class="paso" data-hilo="4"><span class="etiqueta">Implementación · invariantes</span><h3>Un CUIT inválido no puede existir</h3><p><span class="clase">Documento</span> es un <b>Value Object</b>: valida en su construcción y no cambia. Al ingresar, exige que el dígito verificador cierre (módulo 11).</p><p class="alts-t">Qué evaluamos</p><ul class="alts" aria-label="Qué evaluamos"><li class="si"><b>Value Object Documento</b><span>un CUIT inválido no puede existir</span></li><li class="no"><b>String + validar en el controller</b><span>otra entrada, como el CSV, se lo saltea</span></li><li class="no"><b>Anotaciones de Bean Validation</b><span>validan en el borde, no en el dominio</span></li></ul></article>
       <article class="paso" data-hilo="4"><span class="etiqueta">Implementación · segmentación</span><h3>Una carga, varias donaciones</h3><p>No se puede asignar “una caja de cosas”. <span class="clase">Segmentador</span> separa la carga por <b>subcategoría, unidad, vencimiento y estado de uso</b>: fideos que vencen en enero no viajan con los de marzo, y camperas nuevas no se mezclan con usadas.</p></article>
       <article class="paso" data-hilo="5"><span class="etiqueta">Evidencia</span><h3>Probado sin Spring ni base</h3><p><span class="clase">SegmentadorTest</span> usa los ejemplos del enunciado (Arcos Plateados y la planta de pastas), <span class="clase">DonacionEstadosTest</span> recorre las transiciones y <span class="clase">DocumentoTest</span> los dígitos verificadores. Corren en milisegundos.</p></article>
     </div>
   </div>
 
-  <div class="wrap"><div class="pregunta"><span class="etq azul">Pregunta de la consigna · Entrega 1 · responde el Integrante 3A</span><h3>¿Un modelo de dominio rico es una inversión necesaria o sobreingeniería frente a uno anémico?</h3><p><b>Una inversión necesaria, acá.</b> Segmentación, estados, necesidades parciales y misiones se cruzan: con un modelo anémico, cualquier controlador podría dejar una donación entregada sin viajar. El costo es mapear el dominio y el modelo JPA por separado.</p></div></div>
+  <div class="wrap"><div class="pregunta"><span class="etq azul">Pregunta de la consigna · Entrega 1</span><h3>¿Un modelo de dominio rico es una inversión necesaria o sobreingeniería frente a uno anémico?</h3><p><b>Una inversión necesaria, acá.</b> Segmentación, estados, necesidades parciales y misiones se cruzan: con un modelo anémico, cualquier controlador podría dejar una donación entregada sin viajar. El costo es mapear el dominio y el modelo JPA por separado.</p></div></div>
 </section>
 
 <!-- ======================================================================= BLOQUE 3 · INTEGRANTE 3 · PATRONES -->
@@ -757,7 +702,6 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
   <!-- Strategy -->
   <div class="wrap escena invertida" data-escena="strategy">
     <div class="escenario">
-      <ol class="hilo-mini" aria-hidden="true"></ol>
       <div class="lienzo">
         <div class="donacion-ej"><span class="etq">Donación</span><b>Arroz largo fino 1 kg</b><span>· 40 paquetes</span></div>
         <div class="mandos" role="group" aria-label="Algoritmo de asignación">
@@ -772,12 +716,12 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
     <div class="pasos">
       <article class="paso" data-hilo="0"><span class="etiqueta">Strategy · problema</span><h3>Mañana van a pedir otro criterio</h3><p>El enunciado define dos algoritmos para elegir a qué entidad va una donación, y pide <b>contemplar algoritmos nuevos</b>. Si el criterio está metido adentro del motor, cada pedido nuevo es una cirugía.</p></article>
       <article class="paso" data-hilo="2"><span class="etiqueta">Alternativas</span><h3>Tres patrones posibles</h3><p class="alts-t">Qué evaluamos</p><ul class="alts" aria-label="Qué evaluamos"><li class="si"><b>Strategy</b><span>algoritmo nuevo = clase nueva; el motor no cambia</span></li><li class="no"><b>switch en el motor</b><span>cada algoritmo toca código que ya andaba</span></li><li class="no"><b>Template Method</b><span>cambiar de algoritmo sería cambiar de motor</span></li></ul></article>
-      <article class="paso" data-hilo="4"><span class="etiqueta">Implementación</span><h3>Mismo motor, otra estrategia</h3><p>Alterná los dos algoritmos: <span class="clase">MotorMatchmaking</span> no cambia, sólo la <span class="clase">AlgoritmoMatchmaking</span> que recibe. Las fórmulas y los pesos son los del código (0,4 · 0,4 · 0,2 y k = 0,1). Las necesidades son un ejemplo.</p></article>
+      <article class="paso" data-hilo="4"><span class="etiqueta">Implementación</span><h3>Mismo motor, otra estrategia</h3><p><span class="clase">MotorMatchmaking</span> no cambia, sólo la <span class="clase">AlgoritmoMatchmaking</span> que recibe. Las fórmulas y los pesos son los del código (0,4 · 0,4 · 0,2 y k = 0,1).</p></article>
       <article class="paso" data-hilo="3"><span class="decision">Decisión</span><h3>Sumar un algoritmo es sumar una clase</h3><p>Abierto a extensión, cerrado a modificación. El mismo patrón está en los canales de notificación (<span class="clase">CanalNotificacion</span>): pasar de envío simulado a SMTP o WhatsApp es <b>configuración</b>, no código. Evidencia: <span class="clase">AlgoritmosMatchmakingTest</span> y <span class="clase">MotorMatchmakingTest</span>.</p></article>
     </div>
   </div>
 
-  <div class="wrap"><div class="pregunta"><span class="etq azul">Pregunta de la consigna · Entrega 2 · responde el Integrante 3B</span><h3>¿Asignar en tiempo real mejora el sistema, o conviene un batch asincrónico?</h3><p><b>Las dos cosas.</b> Los algoritmos corren cada noche a las 3:00, en horario de baja carga, y la administración puede ejecutarlos a demanda, en segundo plano. La confirmación final siempre la da una persona.</p></div></div>
+  <div class="wrap"><div class="pregunta"><span class="etq azul">Pregunta de la consigna · Entrega 2</span><h3>¿Asignar en tiempo real mejora el sistema, o conviene un batch asincrónico?</h3><p><b>Las dos cosas.</b> Los algoritmos corren cada noche a las 3:00, en horario de baja carga, y la administración puede ejecutarlos a demanda, en segundo plano. La confirmación final siempre la da una persona.</p></div></div>
 
   <!-- Template Method -->
   <div class="wrap lab">
@@ -785,7 +729,7 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
       <span class="etq azul" style="width:fit-content">Template Method · necesidades</span>
       <h3>Lo común arriba, lo que cambia abajo</h3>
       <p>Una entidad pide <b>60 frazadas una vez</b> (extraordinaria) o <b>40 latas de leche por mes</b> (recurrente). Las dos comprometen, liberan y dicen si admiten donaciones igual. Lo único distinto es <b>cómo cuentan lo recibido</b>.</p>
-      <p><span class="clase">Necesidad</span> define <code>cantidadPendiente()</code> y deja abstracto <code>cantidadRecibida(hoy)</code>: la extraordinaria acumula siempre, la recurrente sólo suma lo de su período. Mové el mes.</p><p class="alts-t">Qué evaluamos</p><ul class="alts" aria-label="Qué evaluamos"><li class="si"><b>Template Method</b><span>lo común en la base, un solo paso por subtipo</span></li><li class="no"><b>Strategy de conteo</b><span>el tipo nunca cambia: flexibilidad que nadie usa</span></li><li class="no"><b>Un if por tipo</b><span>campos nulos y el mismo if en cada regla</span></li></ul>
+      <p><span class="clase">Necesidad</span> define <code>cantidadPendiente()</code> y deja abstracto <code>cantidadRecibida(hoy)</code>: la extraordinaria acumula siempre, la recurrente sólo suma lo de su período.</p><p class="alts-t">Qué evaluamos</p><ul class="alts" aria-label="Qué evaluamos"><li class="si"><b>Template Method</b><span>lo común en la base, un solo paso por subtipo</span></li><li class="no"><b>Strategy de conteo</b><span>el tipo nunca cambia: flexibilidad que nadie usa</span></li><li class="no"><b>Un if por tipo</b><span>campos nulos y el mismo if en cada regla</span></li></ul>
       <p class="chico" style="font-size:14px">Evidencia: <span class="clase">NecesidadTest</span>.</p>
     </div>
     <div class="tablero">
@@ -804,7 +748,7 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
       <span class="etq azul" style="width:fit-content">Repository · Puertos y adaptadores</span>
       <h3>El dominio no sabe dónde se guarda</h3>
       <p>El dominio declara lo que necesita, <span class="clase">DonacionRepositorio</span>, y la infraestructura lo implementa. En producción es JPA. En los tests es una lista en memoria. <b>Las reglas no se enteran del cambio.</b></p>
-      <p>Por eso los casos de uso se prueban con <b>fakes</b>. Elegí el adaptador.</p><p class="alts-t">Qué evaluamos</p><ul class="alts" aria-label="Qué evaluamos"><li class="si"><b>Repository como puerto</b><span>dominio sin base; tests con fakes</span></li><li class="no"><b>Active Record</b><span>la entidad se guarda sola: dominio atado a JPA</span></li><li class="no"><b>JPA directo en el caso de uso</b><span>cada test necesita una base</span></li></ul>
+      <p>Por eso los casos de uso se prueban con <b>fakes</b>.</p><p class="alts-t">Qué evaluamos</p><ul class="alts" aria-label="Qué evaluamos"><li class="si"><b>Repository como puerto</b><span>dominio sin base; tests con fakes</span></li><li class="no"><b>Active Record</b><span>la entidad se guarda sola: dominio atado a JPA</span></li><li class="no"><b>JPA directo en el caso de uso</b><span>cada test necesita una base</span></li></ul>
     </div>
     <div class="tablero">
       <div class="mandos" role="group" aria-label="Adaptador conectado">
@@ -813,18 +757,17 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
         <button type="button" class="btn" data-adapt="mongo" aria-pressed="false">Mongo · Logística</button>
       </div>
       <svg class="hex" viewBox="0 0 560 330" role="img" aria-label="Hexágono con el dominio en el centro y un adaptador enchufado al puerto" id="svg-hex">
-        <polygon points="200,40 330,40 395,165 330,290 200,290 135,165" fill="#dce8f6" stroke="#0b4a8b" stroke-width="3"/>
-        <polygon points="222,82 308,82 350,165 308,248 222,248 180,165" fill="#0b4a8b"/>
-        <text x="265" y="158" text-anchor="middle" fill="#fff" font-size="22">Dominio</text>
-        <text x="265" y="182" text-anchor="middle" fill="#dce8f6" font-size="14">reglas + casos de uso</text>
-        <rect x="372" y="146" width="40" height="38" rx="4" fill="#f5b800" stroke="#1c2430" stroke-width="2"/>
-        <text x="392" y="132" text-anchor="middle" fill="#1c2430" font-size="13">PUERTO</text>
-        <text x="392" y="212" text-anchor="middle" fill="#4b5563" font-size="12">DonacionRepositorio</text>
-        <g class="enchufe" id="enchufe"><rect x="412" y="128" width="136" height="74" rx="8" fill="#fff" stroke="#1c2430" stroke-width="2"/>
-          <text x="480" y="160" text-anchor="middle" fill="#1c2430" font-size="18" id="enc-t">JPA</text>
-          <text x="480" y="182" text-anchor="middle" fill="#4b5563" font-size="12" id="enc-s">DonacionRepositorioJpa</text></g>
-        <text x="40" y="168" fill="#4b5563" font-size="13">REST →</text>
-        <text x="265" y="318" text-anchor="middle" fill="#4b5563" font-size="13" id="hex-nota">el dominio es el mismo código en los tres casos</text>
+        <polygon points="160,40 290,40 355,165 290,290 160,290 95,165" fill="#dce8f6" stroke="#0b4a8b" stroke-width="3"/>
+        <polygon points="182,82 268,82 310,165 268,248 182,248 140,165" fill="#0b4a8b"/>
+        <text x="225" y="158" text-anchor="middle" fill="#fff" font-size="22">Dominio</text>
+        <text x="225" y="182" text-anchor="middle" fill="#dce8f6" font-size="14">reglas + casos de uso</text>
+        <rect x="335" y="146" width="40" height="38" rx="4" fill="#f5b800" stroke="#1c2430" stroke-width="2"/>
+        <text x="472" y="104" text-anchor="middle" fill="#1c2430" font-size="12">puerto: DonacionRepositorio</text>
+        <g class="enchufe" id="enchufe"><rect x="390" y="122" width="164" height="86" rx="8" fill="#fff" stroke="#1c2430" stroke-width="2"/>
+          <text x="472" y="158" text-anchor="middle" fill="#1c2430" font-size="18" id="enc-t">JPA</text>
+          <text x="472" y="184" text-anchor="middle" fill="#4b5563" font-size="12" id="enc-s">DonacionRepositorioJpa</text></g>
+        <text x="18" y="170" fill="#4b5563" font-size="13">REST →</text>
+        <text x="225" y="318" text-anchor="middle" fill="#4b5563" font-size="13" id="hex-nota">el dominio es el mismo código en los tres casos</text>
       </svg>
     </div>
   </div>
@@ -835,8 +778,8 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
       <span class="etq azul" style="width:fit-content">Máquina de estados declarativa</span>
       <h3>Las transiciones válidas, en un solo lugar</h3>
       <p><span class="clase">EstadoDonacion.siguientes()</span> declara a dónde puede ir cada estado. <span class="clase">Donacion</span> lo consulta antes de cambiar y deja un <span class="clase">CambioEstado</span> en el historial: quién, cuándo y por qué.</p>
-      <p>Hacé clic en un estado <b>azul</b> para avanzar. Uno gris se rechaza con el mensaje real.</p><p class="alts-t">Qué evaluamos</p><ul class="alts" aria-label="Qué evaluamos"><li class="si"><b>Enum con transiciones</b><span>7 estados sin lógica propia: alcanza una tabla</span></li><li class="no"><b>State de GoF</b><span>7 clases para una tabla; sirve si cada estado se comporta distinto</span></li><li class="no"><b>setEstado libre</b><span>nadie valida el salto</span></li></ul>
-      <p class="chico" style="font-size:14px">Evidencia: <span class="clase">DonacionEstadosTest</span>, y en la demo, cada historial de prueba se valida contra <code>siguientes()</code>.</p>
+      <p>Sólo se avanza a los estados que <code>siguientes()</code> permite; cualquier otro salto se rechaza.</p><p class="alts-t">Qué evaluamos</p><ul class="alts" aria-label="Qué evaluamos"><li class="si"><b>Enum con transiciones</b><span>7 estados sin lógica propia: alcanza una tabla</span></li><li class="no"><b>State de GoF</b><span>7 clases para una tabla; sirve si cada estado se comporta distinto</span></li><li class="no"><b>setEstado libre</b><span>nadie valida el salto</span></li></ul>
+      <p class="chico" style="font-size:14px">Evidencia: <span class="clase">DonacionEstadosTest</span>, y en la demo, cada historial se valida contra <code>siguientes()</code>.</p>
     </div>
     <div class="tablero">
       <svg viewBox="0 0 640 400" id="svg-estados" role="group" aria-label="Máquina de estados de una donación"></svg>
@@ -884,7 +827,6 @@ pre.codigo .c { color: #9aa7b8; } pre.codigo .k { color: #ffd75e; } pre.codigo .
 
   <div class="wrap escena invertida" data-escena="datos">
     <div class="escenario">
-      <ol class="hilo-mini" aria-hidden="true"></ol>
       <div class="lienzo con-capas">
         <div class="capa" data-en="0 1">
           <svg viewBox="0 0 600 420" role="img" aria-label="Tres tablas relacionadas: ruta, parada y entrega">
@@ -924,9 +866,9 @@ update.push(<span class="k">"recorrido"</span>).slice(-Ruta.MAX_RECORRIDO)</pre>
     </div>
   </div>
 
-  <div class="wrap"><div class="pregunta"><span class="etq azul">Pregunta de la consigna · Entrega 4 · responde el Integrante 4</span><h3>¿NoSQL en Logística es una decisión acertada o innecesaria frente a un modelo relacional?</h3><p><b>Acertada, por la forma de los datos.</b> La ruta es un árbol que se lee y se escribe entero, y el GPS se agrega con una sola operación atómica. Cedemos JOIN e integridad referencial: por eso la ruta desnormaliza lo que necesita.</p></div></div>
+  <div class="wrap"><div class="pregunta"><span class="etq azul">Pregunta de la consigna · Entrega 4</span><h3>¿NoSQL en Logística es una decisión acertada o innecesaria frente a un modelo relacional?</h3><p><b>Acertada, por la forma de los datos.</b> La ruta es un árbol que se lee y se escribe entero, y el GPS se agrega con una sola operación atómica. Cedemos JOIN e integridad referencial: por eso la ruta desnormaliza lo que necesita.</p></div></div>
 
-  <div class="wrap"><div class="pregunta"><span class="etq azul">Pregunta de la consigna · Entrega 3 · responde el Integrante 4</span><h3>¿GPS dedicado o app móvil para seguir los camiones?</h3><p><b>App.</b> El chofer reporta su posición desde el navegador del celular (<code>watchPosition</code>), sin hardware extra. Cedemos precisión y dependemos de la batería; para una ONG, el costo manda.</p></div></div>
+  <div class="wrap"><div class="pregunta"><span class="etq azul">Pregunta de la consigna · Entrega 3</span><h3>¿GPS dedicado o app móvil para seguir los camiones?</h3><p><b>App.</b> El chofer reporta su posición desde el navegador del celular (<code>watchPosition</code>), sin hardware extra. Cedemos algo de precisión frente a un GPS dedicado; para una ONG, el costo manda.</p></div></div>
 
   <div class="wrap lab invertido">
     <div class="texto">
@@ -945,8 +887,8 @@ update.push(<span class="k">"recorrido"</span>).slice(-Ruta.MAX_RECORRIDO)</pre>
       <p>Al confirmar una asignación, Donaciones guarda el cambio <b>y el mensaje en la misma transacción</b>: si hay rollback, el mensaje desaparece con el cambio. Un despachador lo publica cada 3 s y, si el broker no está, reintenta: 3 s, 6 s, 12 s… hasta un tope de 30 s, sin límite de intentos.</p>
       <p class="alts-t">Para no perder eventos</p><ul class="alts" aria-label="Para no perder eventos"><li class="si"><b>Transactional Outbox</b><span>cambio y mensaje en la misma transacción</span></li><li class="no"><b>Publicar después del commit <i>lo tuvimos</i></b><span>broker caído: 500 con el cambio ya guardado</span></li><li class="no"><b>Transacción XA</b><span>ata la base a la disponibilidad del broker</span></li></ul><p class="alts-t">Para no duplicar entregas</p><ul class="alts" aria-label="Para no duplicar entregas"><li class="si"><b>Índice único parcial</b><span>la base arbitra la carrera</span></li><li class="no"><b>Buscar antes de insertar <i>lo tuvimos</i></b><span>dos avisos a la vez crean dos entregas</span></li><li class="no"><b>Candado en memoria</b><span>no sirve con dos instancias</span></li></ul>
       <p><span class="limite">Riesgo residual</span></p>
-      <p>En <b>Logística</b> el outbox es una colección aparte de Mongo y se escribe <b>después</b> del cambio. Si el proceso cae entre las dos escrituras, el evento se pierde. Probalo con el modo Logística.</p>
-      <p class="chico" style="font-size:14px">Simulación didáctica, con el tiempo acelerado. Evidencia: <span class="clase">OutboxLogisticaTest</span>, <span class="clase">CrearEntregaIdempotenteMongoTest</span>.</p>
+      <p>En <b>Logística</b> el outbox es una colección aparte de Mongo y se escribe <b>después</b> del cambio. Si el proceso cae entre las dos escrituras, el evento se pierde.</p>
+      <p class="chico" style="font-size:14px">Evidencia: <span class="clase">OutboxLogisticaTest</span>, <span class="clase">CrearEntregaIdempotenteMongoTest</span>.</p>
     </div>
     <div class="tablero">
       <div class="mandos" role="group" aria-label="Servicio que publica">
@@ -967,7 +909,7 @@ update.push(<span class="k">"recorrido"</span>).slice(-Ruta.MAX_RECORRIDO)</pre>
         <div class="caja"><h4 id="ob-dest">Notificaciones</h4><div id="ob-rec"><div class="reg vacio">nada recibido</div></div></div>
       </div>
       <div class="reloj" id="ob-reloj">Despachador · cada 3 s</div>
-      <div class="salida neutro" id="ob-res" aria-live="polite">Confirmá una asignación para ver el recorrido del mensaje.</div>
+      <div class="salida neutro" id="ob-res" aria-live="polite">El cambio y el mensaje viajan juntos, en la misma transacción.</div>
     </div>
   </div>
 
@@ -1007,7 +949,7 @@ update.push(<span class="k">"recorrido"</span>).slice(-Ruta.MAX_RECORRIDO)</pre>
       <span class="etq azul" style="width:fit-content">Permisos por rol y por dueño · privacidad</span>
       <h3>Cada uno ve sólo lo suyo del mismo camión</h3>
       <p>Una ruta lleva donaciones de varias personas a varias entidades. Al seguimiento, <span class="clase">RutaVista.filtrada</span> le muestra a cada actor <b>sólo sus paradas y sus entregas</b>: un donante no necesita conocer la dirección de otro comedor.</p>
-      <p>Además del rol, se mira el <b>dueño</b>. Cambiá de cuenta.</p><p class="alts-t">Qué evaluamos</p><ul class="alts" aria-label="Qué evaluamos"><li class="si"><b>Filtrar en el servidor</b><span>lo ajeno nunca sale de Logística</span></li><li class="no"><b>Ocultar en el navegador</b><span>los datos igual viajan</span></li><li class="no"><b>Sólo por rol, sin dueño</b><span>Ana abriría donaciones ajenas con el enlace</span></li></ul>
+      <p>Además del rol, se mira el <b>dueño</b>.</p><p class="alts-t">Qué evaluamos</p><ul class="alts" aria-label="Qué evaluamos"><li class="si"><b>Filtrar en el servidor</b><span>lo ajeno nunca sale de Logística</span></li><li class="no"><b>Ocultar en el navegador</b><span>los datos igual viajan</span></li><li class="no"><b>Sólo por rol, sin dueño</b><span>Ana abriría donaciones ajenas con el enlace</span></li></ul>
       <p class="chico" style="font-size:14px">Evidencia: <span class="clase">RutaVistaTest</span> y <span class="clase">AutorizacionPorRolTest</span> (60 casos: cada rol contra cada sección, y el CSRF obligatorio).</p>
     </div>
     <div class="tablero">
@@ -1055,7 +997,6 @@ update.push(<span class="k">"recorrido"</span>).slice(-Ruta.MAX_RECORRIDO)</pre>
   </div>
   <div class="wrap escena" data-escena="validacion">
     <div class="escenario">
-      <ol class="hilo-mini" aria-hidden="true"></ol>
       <div class="lienzo">
         <div class="waffle" id="waffle" role="img" aria-label="682 tests automatizados en Java, uno por cuadrado, coloreados por servicio"></div>
         <div class="leyenda-w" id="leyenda-w"></div>
@@ -1088,19 +1029,7 @@ update.push(<span class="k">"recorrido"</span>).slice(-Ruta.MAX_RECORRIDO)</pre>
 
     <h3 style="margin-top:clamp(60px,8vw,100px)">Observabilidad: ver lo que pasa en producción</h3>
     <p class="lead" style="margin-top:12px">Métricas con Micrometer en <b>Prometheus</b>, trazas OpenTelemetry en <b>Tempo</b> y logs JSON con <code>traceId</code> en <b>Loki</b>, todo en <b>Grafana</b>. Alertas como <code>OutboxAtrasado</code> o <code>MensajesEnDlq</code> avisan antes de que alguien lo note. Un <b>vigilante</b> revisa la salud de cada servicio y reinicia el que se cae. Es lo que pide A09 del OWASP: si no registrás ni alertás, no te enterás.</p>
-    <div class="pregunta"><span class="etq azul">Pregunta de la consigna · Entrega 6 · responde el Integrante 6</span><h3>¿gRPC por eficiencia y tipado fuerte, o GraphQL por flexibilidad en las consultas?</h3><p><b>Depende del contexto, y en el nuestro gana GraphQL.</b> El problema eran los filtros del tablero del admin: estados, sede, fechas, patente o texto, combinados a demanda. <code>POST /graphql</code> en Logística deja pedir sólo los campos que se muestran. gRPC conviene entre servicios con mucho tráfico, y ese no es nuestro cuello de botella.</p></div>
-
-    <h3 style="margin-top:clamp(60px,8vw,100px)">Límites que conocemos</h3>
-    <ul class="limites">
-      <li><b>Outbox de Logística no atómico</b><p>Mongo sin réplica: una caída entre el cambio y el evento lo pierde. Se resolvería con un replica set y transacciones.</p></li>
-      <li><b>Planificador simulado</b><p>Primer ajuste + vecino más cercano. No es un optimizador real de rutas.</p></li>
-      <li><b>Una sola instancia</b><p>El despachador del outbox y el rate limiting viven en memoria de un proceso. Con varias, harían falta bloqueo distribuido y un cupo compartido.</p></li>
-      <li><b>Esquema con <code>ddl-auto=update</code></b><p>Sirve en local. En producción corresponden migraciones versionadas (Flyway o Liquibase).</p></li>
-      <li><b>Nube preparada, demo local</b><p>El despliegue con Docker Compose, Caddy y HTTPS está listo en <code>despliegue/</code>, en una sola VM: un único punto de falla. La demo de la defensa corre local.</p></li>
-      <li><b>A03 · cadena de suministro</b><p>Sin análisis automático de dependencias. Próximo paso: OWASP Dependency-Check y un SBOM con CycloneDX en el CI.</p></li>
-      <li><b>Microservicios (bonus), sólo propuestos</b><p>API Gateway y Service Registry están diagramados, no implementados.</p></li>
-      <li><b>Mapas con tiles públicos</b><p>OpenStreetMap necesita internet. En producción, un proveedor con SLA.</p></li>
-    </ul>
+    <div class="pregunta"><span class="etq azul">Pregunta de la consigna · Entrega 6</span><h3>¿gRPC por eficiencia y tipado fuerte, o GraphQL por flexibilidad en las consultas?</h3><p><b>Depende del contexto, y en el nuestro gana GraphQL.</b> El problema eran los filtros del tablero del admin: estados, sede, fechas, patente o texto, combinados a demanda. <code>POST /graphql</code> en Logística deja pedir sólo los campos que se muestran. gRPC conviene entre servicios con mucho tráfico, y ese no es nuestro cuello de botella.</p></div>
   </div>
 
   <div class="wrap"><p class="cuida"><span class="etq">ISO/IEC 25010 · Integrante 6</span> Las pruebas son la evidencia de los cuatro: <mark>fiabilidad</mark> <mark>seguridad</mark> <mark>mantenibilidad</mark> <mark>usabilidad</mark></p></div>
@@ -1111,9 +1040,6 @@ update.push(<span class="k">"recorrido"</span>).slice(-Ruta.MAX_RECORRIDO)</pre>
   <div class="wrap">
     <p class="cartel" style="box-shadow: inset 0 0 0 2px var(--azul-n), inset 0 0 0 4px #fff;background:var(--azul-n)"><b>✓</b> Llegada</p>
     <h2 id="t-cierre">Diseñar es decidir <mark>y poder justificar por qué.</mark></h2>
-    <ol id="cierre-hilo" aria-label="El hilo conductor">
-      <li>Problema</li><li>Concepto</li><li>Alternativas</li><li>Decisión</li><li>Implementación</li><li>Evidencia</li>
-    </ol>
     <p class="pie">DonaTrack · TP anual de Diseño de Sistemas de Información 2026 · UTN FRBA. La app real se muestra en vivo: <a href="http://localhost:8080" target="_blank" rel="noopener">localhost:8080</a>.</p>
   </div>
 </section>
@@ -1189,26 +1115,12 @@ if (!RM) {
   })(t0);
 }
 
-/* ---------------------------------------------------------------- hilo conductor */
-const HILO = ['Problema', 'Concepto', 'Alternativas', 'Decisión', 'Implementación', 'Evidencia'];
-const EJ_HILO = [
-  'El enunciado pide poder sumar algoritmos de asignación nuevos sin reescribir el sistema.',
-  'Principio abierto/cerrado y polimorfismo: depender de una abstracción, no de cada caso.',
-  'Un <code>switch</code> por algoritmo dentro del motor, o una interfaz que cada algoritmo implementa.',
-  'Strategy: el motor recibe la estrategia y sólo le pide un puntaje entre 0 y 1.',
-  '<code>AlgoritmoMatchmaking</code> con dos clases: <code>CompatibilidadSemantica</code> y <code>PrioridadSubAtendidos</code>.',
-  '<code>AlgoritmosMatchmakingTest</code> prueba las dos fórmulas con sus valores; el motor no cambió al sumar la segunda.',
-];
-pulsar($('.letrero'), 'data-hilo-btn', v => { $('#hilo-ej').innerHTML = EJ_HILO[+v]; });
-$$('.hilo-mini').forEach(ol => HILO.forEach(h => H(ol, 'li', {}, h)));
 
 /* ---------------------------------------------------------------- escenas que avanzan con el scroll */
 const R = {};
 const escenas = $$('[data-escena]');
 function generico(sc, i) {
   $$('[data-en]', sc).forEach(el => el.classList.toggle('on', el.dataset.en.split(' ').map(Number).includes(i)));
-  const h = +($$('.paso', sc)[i]?.dataset.hilo ?? 0);
-  $$('.hilo-mini li', sc).forEach((li, j) => { li.classList.toggle('act', j === h); li.classList.toggle('hecho', j < h); });
 }
 function actualizar() {
   const medio = innerHeight * .5;
@@ -1327,18 +1239,19 @@ const W = { t: .4, v: .4, ti: .2 }, K = .1;
 const ALG = {
   sem: { f: n => { const v1 = sim(DON.bien, n.desc), r = DON.cant / n.pend, v2 = r <= 1 ? r : 1 / r, v3 = n.tipo === 'extraordinaria' ? 1 : .5; return { s: W.t * v1 + W.v * v2 + W.ti * v3, det: `v1 ${v1.toFixed(2)} · v2 ${v2.toFixed(2)} · v3 ${v3}` }; },
     formula: 'S = 0,4·v1 + 0,4·v2 + 0,2·v3<small>v1: similitud de Levenshtein entre el bien y la necesidad · v2: cobertura donado/pendiente (si sobra, 1/r) · v3: extraordinaria 1, recurrente 0,5</small>' },
-  sub: { f: n => ({ s: 1 / (1 + K * n.n), det: `${n.n} donaciones recibidas en el trimestre` }),
+  sub: { f: n => ({ s: 1 / (1 + K * n.n), det: `${n.n} ${n.n === 1 ? 'donación recibida' : 'donaciones recibidas'} en el trimestre` }),
     formula: 'S = 1 / (1 + k·n)   con k = 0,1<small>n: donaciones que recibió la entidad en el último trimestre. Quien menos recibió, primero.</small>' },
 };
 const rk = $('#ranking'); const filas = NECS.map(n => { const d = H(rk, 'div', { class: 'fila-r' }, `<span class="pos"></span><span class="nombre"><b>${n.ent}</b><small>necesita “${n.desc}” · ${n.pend} pendientes · ${n.tipo}</small></span><span class="valor"></span><span class="barra-r"><i></i></span>`); return d; });
 function rankear(a) {
   const res = NECS.map((n, i) => ({ i, ...ALG[a].f(n) })).sort((x, y) => y.s - x.s);
-  const alto = filas[0].offsetHeight + 10;
-  res.forEach((r, pos) => { const f = filas[r.i]; f.style.transform = `translateY(${(pos - r.i) * alto}px)`; $('.pos', f).textContent = pos + 1; $('.valor', f).textContent = r.s.toFixed(2); $('.barra-r i', f).style.width = (r.s * 100) + '%'; $('small', f).textContent = `${NECS[r.i].desc} · ${r.det}`; f.setAttribute('aria-label', `Puesto ${pos + 1}: ${NECS[r.i].ent}, puntaje ${r.s.toFixed(2)}`); });
+  const antes = new Map(filas.map(f => [f, f.getBoundingClientRect().top]));
+  res.forEach((r, pos) => { const f = filas[r.i]; $('.pos', f).textContent = pos + 1; $('.valor', f).textContent = r.s.toFixed(2); $('.barra-r i', f).style.width = (r.s * 100) + '%'; $('small', f).textContent = `${NECS[r.i].desc} · ${r.det}`; f.setAttribute('aria-label', `Puesto ${pos + 1}: ${NECS[r.i].ent}, puntaje ${r.s.toFixed(2)}`); rk.appendChild(f); });
+  if (!RM) filas.forEach(f => { const dy = antes.get(f) - f.getBoundingClientRect().top; if (Math.abs(dy) > 1) f.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
   $('#formula').innerHTML = ALG[a].formula;
 }
 pulsar($('[data-escena=strategy]'), 'data-algo', rankear);
-rankear('sem'); addEventListener('resize', () => rankear($('[data-algo][aria-pressed=true]').dataset.algo));
+rankear('sem');
 
 /* ---------------------------------------------------------------- Template Method: necesidades por mes */
 const MESES = ['Diciembre', 'Enero', 'Febrero'];
@@ -1368,10 +1281,10 @@ pulsar($('#svg-hex').parentElement, 'data-adapt', v => {
 });
 
 /* ---------------------------------------------------------------- máquina de estados */
-const POS_E = { EN_DEPOSITO: [95, 200], ASIGNADA: [235, 70], LISTA_PARA_ENTREGAR: [420, 70], EN_TRASLADO: [545, 200], ENTREGADA: [545, 340], ENTREGA_FALLIDA: [330, 250], VENCIDA: [175, 340] };
+const POS_E = { EN_DEPOSITO: [97, 200], ASIGNADA: [215, 70], LISTA_PARA_ENTREGAR: [425, 70], EN_TRASLADO: [543, 200], ENTREGADA: [543, 340], ENTREGA_FALLIDA: [320, 270], VENCIDA: [150, 340] };
 const se = $('#svg-estados');
 E(se, 'defs').innerHTML = '<marker id="pe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#858c97"/></marker><marker id="pea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b4a8b"/></marker>';
-const ANCHO_E = 150, ALTO_E = 44;
+const ANCHO_E = 186, ALTO_E = 44;
 function borde([x, y], [x2, y2]) { const dx = x2 - x, dy = y2 - y; const tx = (ANCHO_E / 2) / Math.abs(dx || 1e-9), ty = (ALTO_E / 2) / Math.abs(dy || 1e-9); const t = Math.min(tx, ty); return [x + dx * t, y + dy * t]; }
 const aristas = [];
 Object.entries(SIG).forEach(([a, bs]) => bs.forEach(b => {
@@ -1459,7 +1372,7 @@ function modoOb(m) {
   $('#ob-accion').textContent = m === 'don' ? 'Confirmar asignación' : 'Iniciar ruta';
   $('#ob-caida').hidden = m !== 'log'; OB.caida = false; $('#ob-caida').setAttribute('aria-pressed', 'false');
   $('#ob-dato').className = 'reg vacio'; $('#ob-dato').textContent = 'sin cambios todavía';
-  regOutbox(); recibidos(); resOb('neutro', m === 'don' ? 'Confirmá una asignación: el cambio y el mensaje se guardan juntos.' : 'En Logística, la ruta y el evento son dos escrituras: activá la caída para ver el riesgo.');
+  regOutbox(); recibidos(); resOb('neutro', m === 'don' ? 'En Donaciones, el cambio y el mensaje se guardan juntos.' : 'En Logística, la ruta y el evento son dos escrituras separadas.');
 }
 pulsar($('#ob-accion').closest('.tablero'), 'data-ob-modo', modoOb);
 $('#ob-accion').addEventListener('click', () => {
@@ -1487,7 +1400,7 @@ $('#ob-dup').addEventListener('click', () => {
 });
 setInterval(() => {
   OB.tick++;
-  $('#ob-reloj').textContent = `Despachador · ciclo ${OB.tick} · cada 3 s (acelerado)`;
+  $('#ob-reloj').textContent = `Despachador · ciclo ${OB.tick}`;
   const p = OB.pend.find(m => m.estado === 'pendiente'); if (!p) return;
   if (p.prox > 0) { p.prox--; regOutbox(); return; }
   if (!OB.brokerOn) { p.intentos++; p.espera = Math.min(30, 3 * 2 ** (p.intentos - 1)); p.prox = Math.min(3, p.intentos); regOutbox(); resOb('neutro', `Intento ${p.intentos} falló: el broker no responde. Espera ${p.espera} s y vuelve a probar, sin límite de intentos.`); return; }
@@ -1552,10 +1465,9 @@ R.validacion = (sc, i) => {
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   if (e.target.id === 'matriz') e.target.classList.add('vista');
-  if (e.target.id === 'cierre-hilo') $$('li', e.target).forEach((li, i) => setTimeout(() => li.classList.add('on'), RM ? 0 : 250 * i));
   io.unobserve(e.target);
 }), { threshold: .35 });
-io.observe($('#matriz')); io.observe($('#cierre-hilo'));
+io.observe($('#matriz'));
 
 actualizar();
 escenas.forEach(sc => { if (sc._i == null) { sc._i = 0; generico(sc, 0); R[sc.dataset.escena]?.(sc, 0); } });

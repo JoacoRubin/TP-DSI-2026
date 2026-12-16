@@ -6,13 +6,13 @@ Seis bloques de entre 3 y 5 minutos, y el de patrones, el más importante de la 
 
 | Minuto | Integrante | Bloque | Concepto de la materia | Sección del HTML | Compu secundaria |
 | --- | --- | --- | --- | --- | --- |
-| 0:00–4:00 | Integrante 1 | Problema y atributos de calidad | Requerimientos, ISO/IEC 25010 (producto y uso), impulsores de arquitectura | Portada, *1 · Problema y calidad* y *El hilo* | Portada pública con la última entrega |
+| 0:00–4:00 | Integrante 1 | Problema y atributos de calidad | Requerimientos, ISO/IEC 25010 (producto y uso), impulsores de arquitectura | Portada y *1 · Problema y calidad* | Portada pública con la última entrega |
 | 4:00–9:00 | Integrante 2 | Arquitectura | Enlatados integrados por API y SSO, cohesión y acoplamiento, estilos de arquitectura, hexagonal, BFF, SSR vs. SPA | *2 · Arquitectura*, con la pregunta de la entrega 5 | Login |
 | 9:00–12:30 | Integrante 3A | Dominio | Modelo rico contra anémico y Transaction Script, Value Object, servicio de dominio | *3 · Dominio* | Asignaciones y matchmaking como admin (el bloque 3 del recorrido corre entero durante 3A y 3B) |
 | 12:30–19:00 | Integrante 3B | Patrones de diseño | Strategy, Template Method, Repository y Adapter, enum contra State, fábricas con nombre contra Factory Method y Builder | *3 · Patrones* | (sigue el bloque 3) |
 | 19:00–23:30 | Integrante 4 | Persistencia e integración | ORM de Ambler, DER, NoSQL, mensajería, Observer, outbox, idempotencia | *4 · Persistencia* | Planificación, ruta del chofer y seguimiento del camión |
 | 23:30–27:00 | Integrante 5 | Seguridad y privacidad | OWASP Top 10:2025 y para LLM, cinco fallas típicas contra DonaTrack, OAuth 2.0, Ley 25.326 | *5 · Seguridad* | Panel de la donante y el acceso denegado a una donación ajena |
-| 27:00–30:00 | Integrante 6 | Validación y cierre | Pruebas, observabilidad, GraphQL, despliegue, límites reconocidos | *6 · Validación* y *Llegada* | Grafana, la entidad recibe y la portada |
+| 27:00–30:00 | Integrante 6 | Validación y cierre | Pruebas, observabilidad, GraphQL, despliegue | *6 · Validación* y *Llegada* | Grafana, la entidad recibe y la portada |
 
 Reemplacen "Integrante N" por los nombres. Los tiempos salen de contar las palabras de `speech-paso-a-paso.md` a unas 140 por minuto, un ritmo tranquilo: 459, 609, 415 (3A), 819 (3B), 558, 417 y 412 palabras, unos 26 minutos de texto. Los otros 4 son para los clics, la demo de la otra pantalla y los pases. Ensayen con cronómetro, y 3A y 3B tienen que ensayar juntos el pase del paso 28 al 29.
 
@@ -132,7 +132,7 @@ Si preguntan **por qué no State ni Factory Method**: el HTML de la presentació
 >
 > Logística usa **MongoDB**, y esa fue la pregunta de la entrega 4: ¿NoSQL es un acierto o un capricho? Un acierto, por la forma de los datos. Una ruta tiene paradas y cada parada tiene entregas: es un árbol que se lee y se escribe completo. En relacional serían tres JOINs para ver un camión, y las posiciones del GPS se agregan al documento con una sola operación atómica.
 >
-> La pregunta de la entrega 3 fue ¿GPS dedicado o app? Elegimos la **app**: el chofer reporta su posición desde el navegador del celular, sin hardware extra. Cedemos precisión y dependemos de la batería, pero para una ONG el costo manda.
+> La pregunta de la entrega 3 fue ¿GPS dedicado o app? Elegimos la **app**: el chofer reporta su posición desde el navegador del celular, sin hardware extra. Cedemos algo de precisión frente a un GPS dedicado, pero para una ONG el costo manda.
 >
 > ¿Cómo se entera Donaciones de que el camión salió? Logística publica "ruta iniciada" en una cola y Donaciones lo consume. Es el patrón **Observer** llevado a sistemas distribuidos: el que publica no conoce a quién escucha. Con la misma idea, cada donación registrada le llega a Incentivos, que cuenta las misiones del donante y, cuando gana una insignia, dispara un flujo de n8n que genera la imagen para difundirla.
 >
@@ -182,18 +182,16 @@ Si preguntan **qué numeración usan**: la del OWASP Top 10:2025, la del apunte 
 >
 > El **despliegue** está listo para la nube con Docker Compose: un contenedor por servicio, MongoDB real y Caddy como única puerta de entrada, con HTTPS automático. La demo de hoy corre local, con un script.
 >
-> Cierro con la **honestidad técnica**. En la nube sería una sola máquina virtual, un único punto de falla, aceptable para la escala de una ONG. El planificador de rutas es una simulación, no un optimizador real. El outbox de Logística no es atómico, porque eso necesita Mongo con réplica. Y los microservicios del bonus están como propuesta, no implementados. Cada límite tiene su próximo paso escrito.
->
 > Y como ve en pantalla, los fideos que Ana donó al principio ya llegaron al comedor: es el mismo remito con el que arrancamos. Empezamos por los atributos de calidad, elegimos la arquitectura comparando alternativas, aplicamos patrones donde resolvían un problema real, persistimos según la forma de los datos y protegimos todo con el OWASP como guía. Lo que nos llevamos de la materia es eso: diseñar es decidir y poder justificar cada decisión.
 >
 > Muchas gracias, profe.
 
-**Si se traba:** "682 tests, observabilidad con alertas y un vigilante que reinicia, GraphQL por los filtros del admin, despliegue listo en Docker y los límites documentados", y pasar directo al resumen final.
+**Si se traba:** "682 tests, observabilidad con alertas y un vigilante que reinicia, GraphQL por los filtros del admin y despliegue listo en Docker", y pasar directo al resumen final.
 
 ## Cómo manejar el HTML en la pantalla principal
 
 1. **Abrirlo en Chrome** con doble clic en `docs/presentacion/donatrack-de-punta-a-punta.html` y ponerlo en pantalla completa con **F11**. No necesita internet: todo está dentro del archivo.
-2. **Avanzar con → y retroceder con ←** (o con el clicker, que manda esas teclas). Cada toque centra el paso siguiente: las tarjetas de cada escena, las preguntas de la consigna, la tabla del parcial y la línea de la ISO. Son 67 pasos en total, uno cada 25 segundos más o menos, y el speech está cortado con los mismos números.
+2. **Avanzar con → y retroceder con ←** (o con el clicker, que manda esas teclas). Cada toque centra el paso siguiente: las tarjetas de cada escena, las preguntas de la consigna, la tabla del parcial y la línea de la ISO. Son 66 pasos en total, uno cada 25 segundos más o menos, y el speech está cortado con los mismos números.
 3. **Las escenas son interactivas.** Algunas tienen botones que conviene tocar en vivo: modelo anémico contra rico, el CUIT que valida, los dos algoritmos del matchmaking, los estilos de arquitectura, las cuentas del seguimiento y la casilla de consentimiento. Quien habla los toca, o lo pide.
 4. **El menú de la derecha** muestra en qué bloque están y sirve para saltar a uno si se pierden. El desplazamiento tarda alrededor de un segundo.
 5. **"Abrir la app ↗"** abre `localhost:8080`, así que la app tiene que estar levantada.

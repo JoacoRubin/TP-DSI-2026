@@ -1,6 +1,6 @@
 # DonaTrack — Speech paso a paso, siguiendo el HTML
 
-Este es el speech completo, cortado según lo que muestra [`donatrack-de-punta-a-punta.html`](donatrack-de-punta-a-punta.html) en cada toque de flecha. Son **67 pasos** con → (o el clicker). Dura **unos 30 minutos**: 26 de texto y el resto para clics, demo y pases. El bloque 3 lo cuentan dos personas: **3A, dominio** (pasos 21 a 28, unos 3 minutos y medio) y **3B, patrones** (pasos 29 a 39, unos 6 y medio).
+Este es el speech completo, cortado según lo que muestra [`donatrack-de-punta-a-punta.html`](donatrack-de-punta-a-punta.html) en cada toque de flecha. Son **66 pasos** con → (o el clicker). Dura **unos 30 minutos**: 26 de texto y el resto para clics, demo y pases. El bloque 3 lo cuentan dos personas: **3A, dominio** (pasos 21 a 28, unos 3 minutos y medio) y **3B, patrones** (pasos 29 a 39, unos 6 y medio).
 
 ## Cómo leerlo
 
@@ -80,9 +80,9 @@ Las comparaciones salen de [`docs/justificaciones.md`](../justificaciones.md), d
 > Y del segundo parcial aplica el tema de **enlatados**, en lo que no es el núcleo. Para el login social, los SMS, la difusión de insignias y el monitoreo usamos productos que ya existen: Google, Twilio, n8n y Grafana. 📚 *Como dice el apunte, a un enlatado no se le toca el código: se lo integra por su API.* Y 📚 *para no replicar usuarios con otra contraseña, el apunte pide SSO*: el login con Google va por OpenID Connect."
 
 **→ 10 · Cinco estilos sobre la mesa**
-> "Pusimos cinco estilos sobre la mesa. El **monolito en capas** tiene una sola base, y el enunciado pide una documental y una relacional. **Serverless** no corre bien en local, que es donde va la demo.
+> "Pusimos cinco estilos sobre la mesa. El **monolito en capas** tiene una sola base, y el enunciado pide una documental y una relacional. **Serverless** no corre bien en local, que es donde va la demo, ni encaja con lotes de 20.000 filas.
 >
-> [Clic en *monolito modular*.] El **monolito modular** fue el que más nos tentó, pero es un solo proceso, sin cola real ni bases separadas. [Clic en *microservicios*.] Y los **microservicios finos**: *mejoran el escalado y el despliegue independiente, pero suman latencia de red y consistencia distribuida.* Serían decenas de procesos y transacciones distribuidas para un equipo de seis."
+> [Clic en *monolito modular*.] El **monolito modular** fue el que más nos tentó, pero es un solo proceso, sin cola real ni bases separadas. [Clic en *microservicios*.] Y los **microservicios finos**: *mejoran el escalado y el despliegue independiente, pero suman latencia de red y consistencia distribuida.* Serían decenas de procesos y transacciones distribuidas para un equipo de seis. [Clic en *servicios por área*.] Nos quedamos con **servicios por área**, porque cumple lo que fija el enunciado con la menor cantidad de piezas."
 
 **→ 11 · Arquitectura basada en servicios**
 > "Elegimos la **arquitectura basada en servicios**: seis servicios de grano grueso, uno por área del negocio, cada uno con su base. *Nadie hace un JOIN contra la base de otro: lo pide por la API o lo recibe por un evento.* Lo que cedemos es la simplicidad de un solo proceso.
@@ -262,7 +262,7 @@ Este es el bloque central de la materia: va con tiempo. Para cada patrón, el or
 > "A la pregunta de la entrega 4: NoSQL en Logística es un acierto, por la forma de los datos, no por moda."
 
 **→ 47 · Pregunta de la entrega 3**
-> "Y la de la entrega 3: ¿GPS dedicado o app? El GPS suma hardware y abono para una ONG, cuando el chofer ya lleva un celular. Elegimos la **app**, cediendo precisión y batería, y la plataforma valida cada posición. Si mañana compran GPS, la API es la misma."
+> "Y la de la entrega 3: ¿GPS dedicado o app? El GPS suma hardware y abono para una ONG, cuando el chofer ya lleva un celular. Elegimos la **app**, cediendo algo de precisión, y la plataforma valida cada posición. Si mañana compran GPS, la API es la misma."
 
 **→ 48 · Quien publica no conoce a quien escucha**
 > "Para integrar usamos **Observer** entre servicios. 📚 *El apunte dice que se usa cuando un cambio en un objeto requiere actualizar otros, manteniendo bajo acoplamiento, y que aporta compatibilidad.* Logística publica 'ruta iniciada' en una cola y Donaciones la consume cuando puede. Igual con Incentivos, que cuenta misiones y dispara un flujo de n8n para la insignia. *Si n8n se cae, la insignia se otorga igual.*"
@@ -286,7 +286,7 @@ Este es el bloque central de la materia: va con tiempo. Para cada patrón, el or
 | Llamar a Logística antes del commit | Si después había rollback, quedaba una entrega huérfana. Por eso el comando también pasa por el outbox. |
 | Reintentar el outbox un número fijo de veces | Antes eran 20 intentos con tope de 5 min, y una caída de más de una hora perdía el mensaje para siempre. |
 | Un módulo compartido para el outbox | Acoplaría a servicios que no usan JPA y mezclaría tablas de distintos dueños. Por eso está replicado. |
-| Outbox atómico en Logística | Necesita transacciones de Mongo, que requieren réplica. Es un límite documentado. |
+| Outbox atómico en Logística | Necesita transacciones de Mongo, que requieren réplica. Está documentado en las justificaciones. |
 | Inyección NoSQL en Mongo | 📚 El apunte la nombra dentro de A05. Las consultas se arman con `Criteria` de Spring Data, no con texto concatenado. No hay `BasicQuery` ni `$where`. |
 
 ---
@@ -326,7 +326,7 @@ Este es el bloque central de la materia: va con tiempo. Para cada patrón, el or
 
 ---
 
-## Integrante 6 — Validación y cierre (pasos 57 a 67)
+## Integrante 6 — Validación y cierre (pasos 57 a 66)
 
 **→ 57 · Si no se puede comprobar, no lo afirmamos.**
 > "Gracias. Yo cuento cómo sabemos que todo esto es cierto, y qué no hicimos."
@@ -352,13 +352,10 @@ Este es el bloque central de la materia: va con tiempo. Para cada patrón, el or
 **→ 64 · Pregunta de la entrega 6**
 > "La pregunta de la entrega 6: ¿gRPC o GraphQL? gRPC brilla entre servicios, pero lo crítico ya va por cola. GraphQL brilla cuando una pantalla combina filtros, como el tablero del admin: *con REST haría falta un endpoint por combinación de filtros.* Por eso, **GraphQL en Logística**: el cliente pide solo los campos que muestra, *y `/graphql` exige rol de administración, así que no abre una puerta nueva.*"
 
-**→ 65 · Límites conocidos**
-> "Y con honestidad técnica, los límites: el outbox de Logística no es atómico, el planificador es una simulación, el rate limiting vive en memoria, el esquema se actualiza solo, la nube es una sola máquina y los microservicios del bonus están propuestos, no implementados. Cada límite tiene escrito su próximo paso."
-
-**→ 66 · ISO · Integrante 6**
+**→ 65 · ISO · Integrante 6**
 > "Las pruebas son la evidencia de los cuatro atributos de calidad: fiabilidad, seguridad, mantenibilidad y usabilidad."
 
-**→ 67 · Diseñar es decidir y poder justificar por qué.**
+**→ 66 · Diseñar es decidir y poder justificar por qué.**
 > "Y en la otra pantalla, los fideos que Ana donó al principio ya llegaron al comedor.
 >
 > Empezamos por los atributos de calidad, elegimos la arquitectura, aplicamos patrones donde resolvían un problema real, persistimos según la forma de los datos y protegimos todo con el OWASP. En cada decisión pusimos las alternativas en la mesa y escribimos qué cedíamos. Diseñar es decidir y poder justificar por qué.
